@@ -26,9 +26,10 @@ async def test_the_list_needs_a_session(client):
     assert (await client.get("/api/whats-new")).status_code == 401
 
 
-async def test_the_list_is_every_entry(client, member):
+async def test_the_list_is_every_entry_but_retired_ones(client, member):
     body = (await client.get("/api/whats-new")).json()
-    assert [e["id"] for e in body] == [e.id for e in load_whats_new()]
+    assert [e["id"] for e in body] == [e.id for e in load_whats_new() if not e.retired]
+    assert "rest-timer" not in {e["id"] for e in body}
     assert set(body[0]) == {"id", "date", "link"}
 
 
@@ -45,7 +46,7 @@ async def test_everything_new_arrives_as_one_notification(client, member, db_ses
     assert item["key"] == "n_whats_new"
     assert item["link"] == "/whats-new"
     assert item["actor"] is None
-    entries = load_whats_new()
+    entries = [e for e in load_whats_new() if not e.retired]
     assert item["vars"] == {"n": len(entries), "feature": entries[0].id}
 
 

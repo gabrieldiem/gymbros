@@ -46,6 +46,8 @@ class RulesResponse(BaseModel):
     duel_win: int
     rank_step: int
     rank_count: int
+    # The points at each all-time camp, Rookie (0) to the summit. rank_step is the first gap.
+    camps: list[int]
     swim_km_factor: float
     quests: list[RuleQuestModel]
     badges: list[RuleBadgeModel]

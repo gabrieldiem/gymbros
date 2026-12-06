@@ -8,6 +8,16 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'higher-camps': {
+    title: 'wn_higher_camps_title',
+    body: 'wn_higher_camps_body',
+    points: 'wn_higher_camps_points',
+  },
+  'finish-in-reach': {
+    title: 'wn_finish_title',
+    body: 'wn_finish_body',
+    points: 'wn_finish_points',
+  },
   'weekly-events': {
     title: 'wn_weekly_events_title',
     body: 'wn_weekly_events_body',
@@ -71,11 +81,6 @@ export const WHATS_NEW_COPY: Record<
   photos: { title: 'wn_photos_title', body: 'wn_photos_body', points: 'wn_photos_points' },
   profile: { title: 'wn_profile_title', body: 'wn_profile_body', points: 'wn_profile_points' },
   gyms: { title: 'wn_gyms_title', body: 'wn_gyms_body', points: 'wn_gyms_points' },
-  'rest-timer': {
-    title: 'wn_rest_timer_title',
-    body: 'wn_rest_timer_body',
-    points: 'wn_rest_timer_points',
-  },
   stretching: {
     title: 'wn_stretching_title',
     body: 'wn_stretching_body',

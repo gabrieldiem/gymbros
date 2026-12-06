@@ -31,9 +31,12 @@ function notice(vars: Record<string, string | number>): Notification {
 describe('What’s new', () => {
   it('has copy for every entry the API can send, in both languages', () => {
     const path = resolve(__dirname, '../../api/src/resources/whats_new.json');
-    const file = JSON.parse(readFileSync(path, 'utf-8')) as { entries: { id: string }[] };
+    const file = JSON.parse(readFileSync(path, 'utf-8')) as {
+      entries: { id: string; retired?: boolean }[];
+    };
     expect(file.entries.length).toBeGreaterThan(0);
-    for (const { id } of file.entries) {
+    // A retired entry is a feature that's gone; the API never sends it.
+    for (const { id } of file.entries.filter((e) => !e.retired)) {
       const copy = WHATS_NEW_COPY[id];
       expect(copy, id).toBeDefined();
       expect(en[copy?.title ?? 'n_unknown']).toBeTruthy();

@@ -65,11 +65,13 @@ class ImprovementModel(BaseModel):
 
 
 class ClimbResponse(BaseModel):
-    """The ATUS Climb tab. Camps are `camp_step` apart; the summit is at `summit` points."""
+    """The ATUS Climb tab. `camps` holds the points at each camp, from Rookie (0) to the summit.
+    `camp_step` (the first gap) and `summit` are kept for clients that predate it."""
 
     mode: Literal["all", "week"]
     camp_step: int
     summit: int
+    camps: list[int]
     weekly_target: int
     standings: list[StandingModel]
     me: MyStandingModel

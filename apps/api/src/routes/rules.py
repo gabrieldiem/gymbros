@@ -19,9 +19,7 @@ async def get_rules(
     settings: Settings = Depends(get_settings),
 ) -> RulesResponse:
     """Points per task, quests, achievements and three sample sessions. No sign-in needed."""
-    public = build_public_rules(
-        load_catalog(), rules, settings.game_rank_step, settings.game_rank_count
-    )
+    public = build_public_rules(load_catalog(), rules, settings.all_time_camps())
     return RulesResponse(
         points=public.points,
         crew_quest=settings.scoring_crew_quest,
@@ -30,6 +28,7 @@ async def get_rules(
         duel_win=settings.scoring_duel_win,
         rank_step=public.rank_step,
         rank_count=public.rank_count,
+        camps=list(public.camps),
         swim_km_factor=public.swim_km_factor,
         quests=[RuleQuestModel(id=q.id, goal=q.goal, bonus=q.bonus) for q in public.quests],
         badges=[

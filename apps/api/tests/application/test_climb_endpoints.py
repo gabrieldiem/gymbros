@@ -51,7 +51,8 @@ async def test_climb_orders_the_crew_by_points_with_camps_and_gaps(
 
     body = (await client.get("/api/climb")).json()
     assert body["mode"] == "all"
-    assert (body["camp_step"], body["summit"], body["weekly_target"]) == (1500, 9000, 3)
+    assert (body["camp_step"], body["summit"], body["weekly_target"]) == (1500, 50000, 3)
+    assert body["camps"] == [0, 1500, 3000, 4500, 6000, 7500, 9000, 12000, 18000, 30000, 50000]
     assert [(s["display_name"], s["points"], s["camp"]) for s in body["standings"]] == [
         ("Maxo", 4310, 2),
         ("Gabi", 3880, 2),
@@ -65,6 +66,14 @@ async def test_climb_orders_the_crew_by_points_with_camps_and_gaps(
     assert me["next_camp"] == {"camp": 3, "points_needed": 620}
 
 
+async def test_past_unstoppable_the_camps_grow_further_apart(client, member, crew, db_session):
+    await give_points(db_session, member["id"], crew.id, 9100)
+
+    me = (await client.get("/api/climb")).json()["me"]
+    assert me["camp"] == 6
+    assert me["next_camp"] == {"camp": 7, "points_needed": 2900}
+
+
 async def test_week_mode_counts_only_this_week_on_a_1500_point_scale(
     client, member, crew, db_session
 ):
@@ -75,6 +84,7 @@ async def test_week_mode_counts_only_this_week_on_a_1500_point_scale(
 
     body = (await client.get("/api/climb", params={"mode": "week"})).json()
     assert (body["camp_step"], body["summit"]) == (250, 1500)
+    assert body["camps"] == [0, 250, 500, 750, 1000, 1250, 1500]
     assert body["me"]["points"] == 540
     assert body["me"]["camp"] == 2
     assert (await client.get("/api/climb")).json()["me"]["points"] == 3540

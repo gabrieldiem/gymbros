@@ -369,8 +369,8 @@ def build_climb_service(session: AsyncSession) -> ClimbService:
         workouts=WorkoutRepository(session),
         records=PersonalRecordRepository(session),
         scales={
-            "all": CampScale(settings.game_rank_step, settings.game_rank_count),
-            "week": CampScale(week_step, settings.game_rank_count),
+            "all": settings.all_time_camps(),
+            "week": CampScale.linear(week_step, settings.game_rank_count),
         },
         weekly_target=settings.game_weekly_target,
     )

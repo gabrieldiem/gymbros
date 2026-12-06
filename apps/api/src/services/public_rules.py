@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from services.badges import Badge, load_badges
 from services.catalog import Catalog
+from services.climb_rules import CampScale
 from services.quests import Quest, load_quests
 from services.scoring_service import History, WeekState, WorkoutLog, score_workout
 from services.scoring_types import LoggedExercise, ScoreResult, ScoringRules
@@ -36,6 +37,7 @@ class PublicRules:
     points: ScoringRules
     rank_step: int
     rank_count: int
+    camps: tuple[int, ...]
     swim_km_factor: float
     quests: tuple[Quest, ...]
     badges: tuple[Badge, ...]
@@ -71,15 +73,14 @@ def _sample_sessions(catalog: Catalog, rules: ScoringRules) -> tuple[SampleSessi
     )
 
 
-def build_public_rules(
-    catalog: Catalog, rules: ScoringRules, rank_step: int, rank_count: int
-) -> PublicRules:
+def build_public_rules(catalog: Catalog, rules: ScoringRules, camps: CampScale) -> PublicRules:
     """Everything the landing page lists."""
     swim = catalog.exercise("swim")
     return PublicRules(
         points=rules,
-        rank_step=rank_step,
-        rank_count=rank_count,
+        rank_step=camps.step,
+        rank_count=len(camps.points),
+        camps=camps.points,
         swim_km_factor=swim.km_factor if swim else 1.0,
         quests=load_quests(),
         badges=load_badges(),

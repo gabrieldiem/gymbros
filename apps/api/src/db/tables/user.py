@@ -26,6 +26,8 @@ class User(Base):  # pylint: disable=too-few-public-methods
     avatar_version: Mapped[int | None] = mapped_column(Integer)
     color: Mapped[str] = mapped_column(String(16))
     language: Mapped[str] = mapped_column(String(2))
+    # Unused since the rest timer was removed; kept so the previous release still runs on this
+    # schema. A later migration drops it.
     rest_seconds: Mapped[int] = mapped_column(Integer, default=90, server_default="90")
     # The weekly digest and messages from admins. Invites and the welcome email aren't optional.
     email_updates: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")

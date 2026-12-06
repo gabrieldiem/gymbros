@@ -15,20 +15,43 @@ from services.climb_rules import (
     workouts_change,
 )
 
-ALL_TIME = CampScale(step=1500, count=7)
-WEEK = CampScale(step=250, count=7)
+ALL_TIME = CampScale.linear(1500, 7, higher=(12000, 18000, 30000, 50000))
+WEEK = CampScale.linear(250, 7)
 
 
 @pytest.mark.parametrize(
-    ("points", "rank"), [(0, 0), (1499, 0), (1500, 1), (3880, 2), (8999, 5), (9000, 6), (25000, 6)]
+    ("points", "rank"), [(0, 0), (1499, 0), (1500, 1), (3880, 2), (8999, 5), (9000, 6)]
 )
-def test_ranks_are_camps_at_1500_point_steps_capped_at_the_summit(points, rank):
+def test_ranks_are_camps_at_1500_point_steps_up_to_unstoppable(points, rank):
     assert rank_for(points, ALL_TIME) == rank
 
 
+@pytest.mark.parametrize(
+    ("points", "rank"),
+    [(11999, 6), (12000, 7), (17999, 7), (18000, 8), (30000, 9), (49999, 9), (50000, 10)],
+)
+def test_higher_camps_come_after_unstoppable(points, rank):
+    assert rank_for(points, ALL_TIME) == rank
+
+
+def test_ranks_are_capped_at_the_summit():
+    assert rank_for(250000, ALL_TIME) == 10
+    assert rank_for(25000, WEEK) == 6
+
+
+def test_each_higher_camp_is_further_than_the_last():
+    gaps = [b - a for a, b in zip(ALL_TIME.points[6:], ALL_TIME.points[7:])]
+    assert gaps == [3000, 6000, 12000, 20000]
+
+
 def test_summit_is_the_last_camp():
-    assert ALL_TIME.summit == 9000
+    assert ALL_TIME.summit == 50000
     assert WEEK.summit == 1500
+
+
+def test_step_is_the_first_gap():
+    assert ALL_TIME.step == 1500
+    assert WEEK.step == 250
 
 
 def test_this_week_mode_scales_the_camps_to_a_1500_point_week():
@@ -39,7 +62,17 @@ def test_this_week_mode_scales_the_camps_to_a_1500_point_week():
 def test_next_camp_and_points_needed():
     assert next_camp(3880, ALL_TIME) == (3, 620)
     assert next_camp(0, ALL_TIME) == (1, 1500)
-    assert next_camp(9000, ALL_TIME) is None
+    assert next_camp(9000, ALL_TIME) == (7, 3000)
+    assert next_camp(31000, ALL_TIME) == (10, 19000)
+    assert next_camp(50000, ALL_TIME) is None
+    assert next_camp(1500, WEEK) is None
+
+
+def test_camps_must_climb():
+    with pytest.raises(ValueError):
+        CampScale.linear(1500, 7, higher=(9000,))
+    with pytest.raises(ValueError):
+        CampScale.linear(1500, 7, higher=(20000, 15000))
 
 
 def test_rank_order_is_by_points_then_name():

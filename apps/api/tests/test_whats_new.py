@@ -37,3 +37,21 @@ def test_a_brand_new_account_starts_with_no_old_news():
 
 def test_an_unknown_id_tells_nothing_new():
     assert unseen_entries(ENTRIES, "removed", JOINED_LONG_AGO) == ()
+
+
+RETIRED = WhatsNewEntry("retired", date(2026, 11, 5), "/train", retired=True)
+
+
+def test_a_retired_entry_is_never_announced():
+    entries = (NEWEST, RETIRED, OLDEST)
+    assert unseen_entries(entries, "oldest", JOINED_LONG_AGO) == (NEWEST,)
+    assert unseen_entries((RETIRED, OLDEST), "oldest", JOINED_LONG_AGO) == ()
+
+
+def test_an_account_last_told_about_a_retired_entry_still_hears_whats_newer():
+    assert unseen_entries((NEWEST, RETIRED, OLDEST), "retired", JOINED_LONG_AGO) == (NEWEST,)
+
+
+def test_the_rest_timer_is_retired():
+    retired = {e.id for e in load_whats_new() if e.retired}
+    assert retired == {"rest-timer"}

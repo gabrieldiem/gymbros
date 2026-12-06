@@ -21,17 +21,17 @@ vi.mock('../src/features/steps/StepsCalendar', () => ({
 vi.mock('../src/features/climb/TrailMap', () => ({
   TrailMap: ({
     standings,
-    campStep,
+    camps,
     campValue,
     corner,
   }: {
     standings: { display_name: string; points: number }[];
-    campStep: number;
+    camps: number[];
     campValue?: (value: number) => string;
     corner?: ReactNode;
   }) => (
     <div data-testid="map">
-      {standings.map((s) => `${s.display_name}:${s.points}`).join()}|{campValue?.(campStep)}
+      {standings.map((s) => `${s.display_name}:${s.points}`).join()}|{campValue?.(camps[1] ?? 0)}
       {corner}
     </div>
   ),

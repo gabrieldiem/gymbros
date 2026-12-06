@@ -12,7 +12,7 @@ Five friends (Gabi, Santi, Maxo, Jose, Matex) train at the gym and want friendly
 |---|---|---|
 | ATUS Climb | ATUS Climb / ATUS Climb | Trail map leaderboard, your standing, weekly goal, "you vs 4 weeks ago", who is training now, rope order list |
 | Activity | Activity / Actividad | What the rest of the crew is doing. Feed (workouts, PRs, badges, nudges) with reactions and comments; Hall of fame (most improved, crew records) |
-| Train | Train / Entrenar | Pick a routine or empty workout, log sets, a rest timer you start when you want, plate calculator, finish → points breakdown → climb animation |
+| Train | Train / Entrenar | Pick a routine or empty workout, log sets, plate calculator, Finish always in reach, finish → points breakdown → climb animation |
 | Quests | Quests / Retos | Three sections: this week (crew quest, weekly quests, duels), achievements (each one's condition, reward and your progress), points (what every task pays and an hour of each sport) |
 | You | You / Tú | Profile stats, you vs 4 weeks ago, heatmap, weekly tonnage chart, PRs with progress chart, rank ladder, history (tap a workout for its exercises, sets and points), settings |
 
@@ -94,9 +94,9 @@ Alone, it pays only those points. It isn't a workout: it doesn't count towards t
 - **Remove a row:** the trash button at the end of the row. An exercise always keeps one row; to drop it, remove the exercise.
 - **Disks and bar:** on a barbell lift you enter the total weight of the disks, the number shown everywhere you read a barbell lift ("40 kg + bar × 5"). The bar sits beside it and can be 20, 15 or 10 kg, and the row you're on shows the full weight and the kg per side. Points, PRs and badges read the whole weight, bar included, so changing how it's shown changed no scores. Reps with no disks count as the empty bar. Other lifts show plain kg.
 
-## Rest timer
+## Logging stays about tracking
 
-Logging a set doesn't start anything. A button in the logger starts the rest with your length from settings, and it can be adjusted or skipped. At zero the whole screen flashes three slow times and the phone vibrates, so it can be seen from a distance; with reduced motion it's one still screen. There's no rest timer when logging a past workout or stretching alone.
+The logger only records what you did: there's no rest timer (it was removed because it crowded the screen while logging). **Finish workout** is always in reach: it sticks to the bottom of the screen, above the dock, while you scroll through the exercises, and settles after the last one. Discard sits below it.
 
 ## Editing a workout
 
@@ -138,7 +138,7 @@ The logger shows your current PR on each exercise, the last-time values per set 
 
 ## Ranks (lifetime, ATUS Climb camps)
 
-Seven camps at 1,500-point steps, with the summit at 9,000. In "This week" mode the map scales to a 1,500-point week.
+Seven camps at 1,500-point steps up to Unstoppable at 9,000 (`game.rank_step`, `game.rank_count`), then four higher camps, each further than the one before (`game.high_camps`), with the summit, Legend, at 50,000, the same as the Legend badge. Adding the higher camps changed nobody's rank. The camps sit evenly along the trail, so a marker's place is read between the two camps around it. In "This week" mode the map keeps seven even camps on a 1,500-point week.
 
 | # | EN | ES | From |
 |---|---|---|---|
@@ -149,10 +149,14 @@ Seven camps at 1,500-point steps, with the summit at 9,000. In "This week" mode 
 | 4 | Beast | Bestia | 6,000 |
 | 5 | Titan | Titán | 7,500 |
 | 6 | Unstoppable | Imparable | 9,000 |
+| 7 | Colossus | Coloso | 12,000 (+3,000) |
+| 8 | Mythic | Mítico | 18,000 (+6,000) |
+| 9 | Immortal | Inmortal | 30,000 (+12,000) |
+| 10 | Legend | Leyenda | 50,000 (+20,000) |
 
 ## ATUS Climb (the leaderboard)
 
-- A topographic SVG map with a winding trail from Rookie (bottom) to Unstoppable (summit). Each person's marker sits along the trail by points. Markers that would overlap are nudged along the trail's normal.
+- A topographic SVG map with a winding trail from Rookie (bottom) to Legend (summit). Each person's marker sits along the trail by points. Markers that would overlap are nudged along the trail's normal.
 - Toggle between **All time** and **This week**.
 - Your marker is volt yellow with a halo. A red dot means training now. 🎯 marks the bounty target.
 - After finishing a workout, your marker animates up the trail, and a toast announces who you passed.
@@ -316,7 +320,7 @@ The code is open and anyone can run a copy, so the legal pages never name a pers
 The avatar opens a menu with your profile, achievements, what's new, Profile and settings, feedback, inviting friends and log out. Profile and settings is also a button on the You tab, and it's one place for everything about you.
 
 - **Your profile:** your name; your picture, either uploaded or up to two characters as a person counts them, so emoji work (a family emoji is one); and your color, from eleven presets or any color from the picker. A new name changes your characters only if you never chose your own. An uploaded picture is cropped square and resized on your device before it's sent, which also drops its metadata, and only you, your crew and admins can see it.
-- **Settings, in the same sheet:** your gyms, language and rest time, downloading your data, and deleting your account and everything in it by typing your email.
+- **Settings, in the same sheet:** your gyms and language, downloading your data, and deleting your account and everything in it by typing your email.
 - **Your data:** Download my data gives you a JSON file with every finished session (its sets as logged, gym, day and what it paid), your PRs and your gyms. Photos appear as links, which need you signed in.
 - **Send feedback:** in the menu, an idea, a bug or anything else, up to 10 a day. Admins read it in the backoffice and it goes when the account goes.
 

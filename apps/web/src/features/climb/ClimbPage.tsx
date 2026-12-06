@@ -15,6 +15,7 @@ import { useShareInvite } from '../../components/useShareInvite';
 import { TimedEventChip } from '../../components/TimedEvent';
 import { useI18n } from '../../i18n/context';
 import type { MessageKey } from '../../i18n/en';
+import { campsOf, trailFraction } from './camps';
 import { ClimbNav } from './ClimbNav';
 import styles from './ClimbPage.module.css';
 import { RopeOrder } from './RopeOrder';
@@ -51,6 +52,7 @@ export function ClimbPage() {
   const week = useWeek().data;
   const [recapOpen, setRecapOpen] = useState(false);
   const change = (location.state as ClimbState)?.climb;
+  const camps = climb.data ? campsOf(climb.data) : [];
 
   const handleClimbDone = () => {
     if (!change) return;
@@ -90,12 +92,9 @@ export function ClimbPage() {
           <TrailMap
             key={mode}
             standings={climb.data.standings}
-            summit={climb.data.summit}
-            campStep={climb.data.camp_step}
+            camps={camps}
             climbFrom={
-              change && mode === 'all'
-                ? Math.min(1, change.points_before / climb.data.summit)
-                : undefined
+              change && mode === 'all' ? trailFraction(change.points_before, camps) : undefined
             }
             onClimbDone={handleClimbDone}
             corner={modeToggle}

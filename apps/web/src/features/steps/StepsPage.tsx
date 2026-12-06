@@ -20,6 +20,7 @@ import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/toast';
 import { useI18n } from '../../i18n/context';
 import { formatDay } from '../../i18n/formatDay';
+import { evenCamps } from '../climb/camps';
 import { ClimbNav } from '../climb/ClimbNav';
 import { TrailMap } from '../climb/TrailMap';
 import { addDays, rangeIsFree, type DayRange } from './stepDates';
@@ -193,8 +194,7 @@ export function StepsPage() {
               <TrailMap
                 key={mode}
                 standings={onTheMap(data)}
-                summit={data.summit}
-                campStep={data.camp_step}
+                camps={evenCamps(data.camp_step, data.summit)}
                 campValue={(value) => t('steps_n', { n: n(value) })}
                 corner={
                   <Segmented

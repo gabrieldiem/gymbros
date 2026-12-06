@@ -1,8 +1,9 @@
 import type { Standing } from '../../api/climb';
+import { campAt } from '../climb/camps';
 
-/** Made-up standings for the public page. Never real members. Camps are 1,500 points apart. */
-export const SAMPLE_CAMP_STEP = 1500;
-export const SAMPLE_SUMMIT = SAMPLE_CAMP_STEP * 6;
+/** Made-up standings for the public page. Never real members. The same ladder as the game's. */
+export const SAMPLE_CAMPS = [0, 1500, 3000, 4500, 6000, 7500, 9000, 12000, 18000, 30000, 50000];
+export const SAMPLE_SUMMIT = SAMPLE_CAMPS[SAMPLE_CAMPS.length - 1] ?? 0;
 export const SAMPLE_WEEKLY_TARGET = 3;
 export const SAMPLE_YOU = 'alex';
 
@@ -82,7 +83,7 @@ export function rankSample(gained: number, finished: number): Standing[] {
           ...member,
           points: member.points + gained,
           workouts_this_week: member.workouts_this_week + finished,
-          camp: Math.floor((member.points + gained) / SAMPLE_CAMP_STEP),
+          camp: campAt(member.points + gained, SAMPLE_CAMPS),
         }
       : member,
   )

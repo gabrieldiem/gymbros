@@ -260,10 +260,13 @@ async def test_my_stats_heatmap_tonnage_prs_and_history(client, member):
     assert (await client.get("/api/me/prs/nope")).status_code == 404
 
 
-async def test_rest_timer_setting(client, member):
-    assert (await client.get("/api/me")).json()["rest_seconds"] == 90
-    assert (await client.patch("/api/me", json={"rest_seconds": 120})).json()["rest_seconds"] == 120
-    assert (await client.patch("/api/me", json={"rest_seconds": 5})).status_code == 422
+async def test_there_is_no_rest_timer_setting_and_an_old_app_sending_one_is_not_refused(
+    client, member
+):
+    assert "rest_seconds" not in (await client.get("/api/me")).json()
+    response = await client.patch("/api/me", json={"rest_seconds": 120, "display_name": "Gabi R"})
+    assert response.status_code == 200
+    assert response.json()["display_name"] == "Gabi R"
 
 
 async def test_a_crew_quest_paid_to_everyone_is_not_passing_anyone(

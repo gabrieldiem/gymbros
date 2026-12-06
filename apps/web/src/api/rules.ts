@@ -31,6 +31,7 @@ export type Rules = {
   duel_win: number;
   rank_step: number;
   rank_count: number;
+  camps?: number[];
   swim_km_factor: number;
   quests: RuleQuest[];
   badges: RuleBadge[];

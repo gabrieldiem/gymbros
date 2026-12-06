@@ -104,18 +104,26 @@
   max-width: 740px;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
+/* Finish is always in reach: it sticks just above the dock (clear of its raised Train button). */
+.finishBar {
+  position: sticky;
+  bottom: calc(var(--nav-h) + 30px + var(--safe-bottom));
+  z-index: 20;
   margin-top: 22px;
   max-width: 740px;
 }
 
-.actions > :first-child {
-  flex: 1;
-  min-width: 200px;
+.finishBar > button {
+  box-shadow:
+    0 0 0 6px var(--iron),
+    0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  max-width: 740px;
 }
 
 .status {
@@ -137,6 +145,10 @@
 }
 
 @media (min-width: 960px) {
+  .finishBar {
+    bottom: 24px;
+  }
+
   .head {
     margin: 0 0 20px;
     padding: 14px 0;

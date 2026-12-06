@@ -19,7 +19,6 @@ export type Me = {
   avatar_url?: string | null;
   color: CrewColor;
   language: Language;
-  rest_seconds: number;
   email_updates?: boolean;
   crew: Crew | null;
   is_admin?: boolean;
@@ -32,5 +31,5 @@ export type AuthOptions = { google: boolean; dev_login: boolean };
 export type DevLoginBody = { email: string; language: Language };
 
 export type UpdateMeBody = Partial<
-  Pick<Me, 'display_name' | 'initials' | 'color' | 'language' | 'rest_seconds' | 'email_updates'>
+  Pick<Me, 'display_name' | 'initials' | 'color' | 'language' | 'email_updates'>
 >;

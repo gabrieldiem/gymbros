@@ -34,6 +34,8 @@ export type Climb = {
   mode: ClimbMode;
   camp_step: number;
   summit: number;
+  /** The points at each camp, Rookie (0) to the summit. Missing from servers that predate it. */
+  camps?: number[];
   weekly_target: number;
   standings: Standing[];
   me: {

@@ -40,7 +40,7 @@ export const es = {
   w1_title: 'Entrena 3 veces por semana.',
   w1_body: 'Esa es la meta. Si la superas, sigues sumando.',
   w2_title: 'Sube de rango.',
-  w2_body: 'De Novato a Imparable. Cada set, rep y PR te sube.',
+  w2_body: 'De Novato a Leyenda. Cada set, rep y PR te sube.',
   w3_title: 'Pícate con tus amigos.',
   w3_body: 'Duelos, recompensas, retos y mucho pique.',
   w_title: 'Esto es {crew}',
@@ -232,7 +232,7 @@ export const es = {
     'Usamos una cookie para mantener tu sesión hasta 30 días y otra durante un máximo de 10 minutos mientras entras. Tu navegador también guarda tu idioma, un código de invitación mientras lo usas y algunas preferencias de la app. Para que la app funcione sin señal, también guarda una copia de tu perfil, la clasificación de tu equipo y cualquier entreno aún sin enviar, hasta una semana. Al salir se borra. Nada se usa para rastrearte.',
   privacy_rights_h: 'Qué puedes hacer',
   privacy_rights:
-    'Puedes cambiar tu nombre, foto, color, gimnasios, idioma, tiempo de descanso y emails en la app, y descargar todo tu entrenamiento en un archivo desde Ajustes. Para corregir cualquier otra cosa, escribe a {email}.',
+    'Puedes cambiar tu nombre, foto, color, gimnasios, idioma y emails en la app, y descargar todo tu entrenamiento en un archivo desde Ajustes. Para corregir cualquier otra cosa, escribe a {email}.',
   privacy_kids_h: 'Menores',
   privacy_kids: 'GYMBROS no está pensado para menores de 13 años.',
   privacy_changes_h: 'Cambios y contacto',
@@ -314,7 +314,6 @@ export const es = {
   dur_dh: '{d} d {h} h',
   dur_hm: '{h} h {m} min',
   dur_m: '{m} min',
-  rest_start: 'Descanso {x}',
   empty_title: 'Arma tu entreno',
   repeat_title: 'Repite un entreno reciente',
   repeat_verb: 'Repetir',
@@ -423,6 +422,15 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_higher_camps_title: 'La montaña creció',
+  wn_higher_camps_body:
+    'Imparable ya no es la cima. Arriba esperan cuatro campamentos nuevos: Coloso, Mítico, Inmortal y Leyenda.',
+  wn_higher_camps_points:
+    'Cada campamento nuevo está más lejos que el anterior\nNadie bajó de rango: los campamentos que conoces siguen donde estaban\nMira cuánto te falta para el siguiente en la pestaña Tú',
+  wn_finish_title: 'Terminar entreno, siempre a mano',
+  wn_finish_body: 'El registro ahora es solo para anotar.',
+  wn_finish_points:
+    'Terminar entreno se queda abajo en la pantalla mientras registras\nYa no hay temporizador de descanso, así nada se mete entre tus sets',
   wn_weekly_events_title: 'Un evento nuevo cada semana',
   wn_weekly_events_body:
     'Leg day x2 ahora se turna con Push day x2, Pull day x2 y Cardio x2: un evento por semana, hasta el domingo por la noche.',
@@ -669,11 +677,6 @@ export const es = {
   refreshing: 'Actualizando…',
   saving: 'Guardando…',
   save_failed: 'Guardado en este teléfono. Se enviará solo cuando haya señal.',
-  rest: 'Descanso',
-  rest_minus: '15 segundos menos',
-  rest_plus: '15 segundos más',
-  skip: 'Saltar',
-  rest_over: 'Se acabó el descanso. Siguiente set.',
   search_ex: 'Buscar ejercicios',
   no_match: 'Ningún ejercicio coincide. Prueba con algo más corto.',
   close: 'Cerrar',
@@ -763,6 +766,10 @@ export const es = {
   rank_4: 'Bestia',
   rank_5: 'Titán',
   rank_6: 'Imparable',
+  rank_7: 'Coloso',
+  rank_8: 'Mítico',
+  rank_9: 'Inmortal',
+  rank_10: 'Leyenda',
   ln_history: 'Entrenos anteriores',
   climb_failed: 'No se pudo cargar ATUS Climb.',
   crew_sub: 'Lo último de {crew}.',
@@ -872,10 +879,6 @@ export const es = {
   wn_gyms_body: 'Guarda los gimnasios a los que vas y tu equipo puede ver en cuál estás.',
   wn_gyms_points:
     'Añade hasta 10 en ajustes\nElige uno predeterminado, y se selecciona solo cada vez\nSe ve mientras entrenas y en tus publicaciones',
-  wn_rest_timer_title: 'Un descanso que controlas tú',
-  wn_rest_timer_body: 'El temporizador de descanso ya no arranca solo.',
-  wn_rest_timer_points:
-    'Toca Descanso cuando lo quieras\nAjústalo o sáltalo sobre la marcha\nLa pantalla destella cuando toca el siguiente set',
   wn_stretching_title: 'Estirar ahora da puntos',
   wn_stretching_body: 'Estirar da puntos fijos una vez al día.',
   wn_stretching_points:
@@ -1146,10 +1149,7 @@ export const es = {
   history_empty: 'Aún no hay entrenos.',
   history_row: '{sets} sets, {kg} kg, {min} min',
   settings: 'Perfil y ajustes',
-  rest_set: 'Descanso',
-  rest_hint: 'Cuánto dura el descanso cuando lo inicias.',
   language_hint: 'Español o inglés.',
-  seconds_n: '{n} s',
   stats_failed: 'No se pudieron cargar tus números.',
   install_title: 'Instala GYMBROS',
   install_body:

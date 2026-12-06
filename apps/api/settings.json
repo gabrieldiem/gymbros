@@ -7,6 +7,7 @@
     "steps_all_summit": 1500000,
     "rank_step": 1500,
     "rank_count": 7,
+    "high_camps": "12000,18000,30000,50000",
     "week_scale": 1500,
     "bodyweight_kg": 80,
     "weekly_events": "leg_day_x2,push_day_x2,pull_day_x2,cardio_x2",

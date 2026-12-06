@@ -34,9 +34,9 @@ test('log a Push day and finish it', async ({ page }, testInfo) => {
   if (!(await load.inputValue())) await load.fill('60');
   if (!(await reps.inputValue())) await reps.fill('5');
   await expect(page.getByTestId('live-points')).not.toHaveText('0', { timeout: 5000 });
-  await expect(page.getByRole('timer', { name: 'Rest' })).toHaveCount(0);
-  await page.getByRole('button', { name: /^Rest \d/ }).click();
-  await expect(page.getByRole('timer', { name: 'Rest' })).toBeVisible();
+  // Only tracking: no rest timer, and Finish is in view without scrolling to the end.
+  await expect(page.getByRole('button', { name: /^Rest/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Finish workout' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()?.width,
   );

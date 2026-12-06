@@ -142,7 +142,6 @@ class DemoSeedService:
             initials=member["initials"],
             color=member["color"],
             language=member["language"],
-            rest_seconds=90,
         )
         await self._repos.users.add(user)
         await self._repos.crews.add_member(crew.id, user.id)

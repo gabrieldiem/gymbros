@@ -15,6 +15,7 @@ import type { MessageKey } from '../../i18n/en';
 import { ordinal } from '../../i18n/ordinal';
 import { timeAgo } from '../../i18n/timeAgo';
 import { formatLift } from '../train/format';
+import { campsOf } from '../climb/camps';
 import { WorkoutDetailSheet } from './WorkoutDetailSheet';
 import { heatLevel } from './charts';
 import styles from './Me.module.css';
@@ -43,31 +44,33 @@ function Heatmap({ days }: { days: MeStats['heatmap'] }) {
 
 function RankLadder({ climb }: { climb: MeStats['climb'] }) {
   const { t, n } = useI18n();
-  const camps = Math.round(climb.summit / climb.camp_step) + 1;
+  const camps = campsOf(climb);
   const here = climb.me.camp;
   const next = climb.me.next_camp;
   return (
     <ol className={styles.ladder} reversed>
-      {Array.from({ length: camps }, (_, i) => camps - 1 - i).map((camp) => (
-        <li
-          key={camp}
-          className={cx(
-            camp <= here && styles.got,
-            camp === here && styles.here,
-            camp === next?.camp && styles.next,
-          )}
-        >
-          <i aria-hidden="true" />
-          <span>{t(`rank_${camp}` as MessageKey)}</span>
-          <span>
-            {camp === here
-              ? t('ladder_here')
-              : camp === next?.camp
-                ? t('ladder_next', { n: n(next.points_needed) })
-                : t('pts_n', { n: n(camp * climb.camp_step) })}
-          </span>
-        </li>
-      ))}
+      {camps
+        .map((_, i) => camps.length - 1 - i)
+        .map((camp) => (
+          <li
+            key={camp}
+            className={cx(
+              camp <= here && styles.got,
+              camp === here && styles.here,
+              camp === next?.camp && styles.next,
+            )}
+          >
+            <i aria-hidden="true" />
+            <span>{t(`rank_${camp}` as MessageKey)}</span>
+            <span>
+              {camp === here
+                ? t('ladder_here')
+                : camp === next?.camp
+                  ? t('ladder_next', { n: n(next.points_needed) })
+                  : t('pts_n', { n: n(camps[camp] ?? 0) })}
+            </span>
+          </li>
+        ))}
     </ol>
   );
 }

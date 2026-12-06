@@ -1,5 +1,7 @@
 {
   "entries": [
+    { "id": "higher-camps", "date": "2026-12-06", "link": "/climb" },
+    { "id": "finish-in-reach", "date": "2026-12-06", "link": "/train" },
     { "id": "weekly-events", "date": "2026-12-06", "link": "/quests" },
     { "id": "elite-badges", "date": "2026-11-22", "link": "/quests/achievements" },
     { "id": "activity-badges", "date": "2026-11-22", "link": "/quests/achievements" },
@@ -19,7 +21,7 @@
     { "id": "photos", "date": "2026-11-02", "link": "/train" },
     { "id": "profile", "date": "2026-11-02", "link": "/me" },
     { "id": "gyms", "date": "2026-11-02", "link": "/train" },
-    { "id": "rest-timer", "date": "2026-11-02", "link": "/train" },
+    { "id": "rest-timer", "date": "2026-11-02", "link": "/train", "retired": true },
     { "id": "stretching", "date": "2026-11-02", "link": "/train" },
     { "id": "workout-details", "date": "2026-11-02", "link": "/me" },
     { "id": "faster-sets", "date": "2026-11-02", "link": "/train" },

@@ -8,10 +8,12 @@ import httpx
 import pytest
 
 from clients.resend_client import SEND_URL, ResendEmailClient
+from services.climb_rules import CampScale
 from services.welcome_email import GameNumbers, StopLinks, welcome_email
 
 LOGGER = logging.getLogger("test-email")
-NUMBERS = GameNumbers(50, 5, 100, 150, 3, 1500)
+CAMPS = CampScale.linear(1500, 7, (12000, 18000, 30000, 50000)).points
+NUMBERS = GameNumbers(50, 5, 100, 150, 3, CAMPS)
 MESSAGE = welcome_email("gabi@example.com", "Gabi", "en", "https://app.example.com", NUMBERS)
 
 
@@ -35,10 +37,21 @@ def test_a_name_cannot_inject_html():
 
 def test_the_email_says_what_the_game_really_pays():
     message = welcome_email(
-        "a@b.co", "Gabi", "es", "https://x", GameNumbers(77, 7, 123, 456, 4, 2000)
+        "a@b.co",
+        "Gabi",
+        "es",
+        "https://x",
+        GameNumbers(77, 7, 123, 456, 4, CampScale.linear(2000, 7, (20000,)).points),
     )
-    for number in ("+77", "+7", "+123", "+456", "por 4 entrenos", "12.000 pts"):
+    for number in ("+77", "+7", "+123", "+456", "por 4 entrenos", "12.000 pts", "20.000 pts"):
         assert number in message.html
+    assert "8 campamentos hasta la cima" in message.html
+
+
+def test_the_ladder_climbs_to_the_highest_camp():
+    assert "11 camps to the summit" in MESSAGE.html
+    assert MESSAGE.html.index("Legend") < MESSAGE.html.index("Unstoppable")
+    assert "50,000 pts" in MESSAGE.html
 
 
 def test_the_artwork_follows_the_language_and_says_it_in_words_too():

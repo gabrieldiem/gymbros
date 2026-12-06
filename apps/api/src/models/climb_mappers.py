@@ -76,6 +76,7 @@ def to_climb_response(view: ClimbView) -> ClimbResponse:
         mode=view.mode,
         camp_step=view.camp_step,
         summit=view.summit,
+        camps=list(view.camps),
         weekly_target=view.weekly_target,
         standings=[_standing(s, view.me.position) for s in view.standings],
         me=_my_standing(view),
