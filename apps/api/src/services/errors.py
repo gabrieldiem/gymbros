@@ -227,3 +227,7 @@ class StepEntryNotFound(DomainError):
 
 class StepsEditExpired(DomainError):
     """It's too late to remove this entry."""
+
+
+class TermsOutdated(DomainError):
+    """The terms being accepted aren't the current ones (the app is out of date)."""

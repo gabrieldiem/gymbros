@@ -61,6 +61,8 @@ def to_export_response(export: Export, catalog: Catalog) -> ExportResponse:
             language=user.language,
             crew=export.crew.name if export.crew else None,
             created_at=user.created_at,
+            terms_accepted_version=user.terms_accepted_version,
+            terms_accepted_at=user.terms_accepted_at,
         ),
         gyms=[to_gym_model(g) for g in export.gyms],
         personal_records=[

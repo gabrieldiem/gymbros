@@ -7,6 +7,30 @@ const member = makeMe();
 const noCrew = makeMe({ crew: null });
 
 describe('gateRedirect', () => {
+  it('asks for the terms before anything else once signed in', () => {
+    const pending = makeMe({ terms_accepted: false });
+    for (const allow of ['guest', 'join', 'hello', 'member', 'admin'] as const) {
+      expect(gateRedirect(allow, pending, false)).toBe('/accept');
+      expect(gateRedirect(allow, makeMe({ terms_accepted: false, crew: null }), false)).toBe(
+        '/accept',
+      );
+    }
+    expect(gateRedirect('terms', pending, false)).toBeNull();
+  });
+
+  it('leaves the terms step once they are accepted, for wherever comes next', () => {
+    expect(gateRedirect('terms', makeMe({ terms_accepted: true }), false)).toBe('/climb');
+    expect(gateRedirect('terms', makeMe({ terms_accepted: true, crew: null }), false)).toBe(
+      '/join',
+    );
+    expect(gateRedirect('terms', null, false)).toBe('/');
+  });
+
+  it('asks nothing of a server that predates the terms step', () => {
+    expect(gateRedirect('member', makeMe(), false)).toBeNull();
+    expect(gateRedirect('terms', makeMe(), false)).toBe('/climb');
+  });
+
   it('takes an invited admin to the join screen, not the backoffice', () => {
     const admin = makeMe({ is_admin: true, crew: null });
     expect(gateRedirect('member', admin, false, true)).toBe('/join');

@@ -82,10 +82,13 @@ class DemoSeedService:
         steps_pay: tuple[int, int],
         data: dict[str, Any] | None = None,
         badges: tuple[BadgeService, BadgeRepository] | None = None,
+        terms_version: str | None = None,
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._repos = repos
         self._now = now
+        # Demo and e2e accounts start with the terms accepted, so they open straight to the app.
+        self._terms_version = terms_version
         self._weekly_target = weekly_target
         self._bodyweight_kg = bodyweight_kg
         self._steps_pay = steps_pay
@@ -142,6 +145,8 @@ class DemoSeedService:
             initials=member["initials"],
             color=member["color"],
             language=member["language"],
+            terms_accepted_version=self._terms_version,
+            terms_accepted_at=self._now() if self._terms_version else None,
         )
         await self._repos.users.add(user)
         await self._repos.crews.add_member(crew.id, user.id)

@@ -13,6 +13,7 @@ import { MePage } from './features/me/MePage';
 import { NotFoundPage } from './features/NotFoundPage';
 import { AdminPage } from './features/admin/AdminPage';
 import { LandingPage } from './features/landing/LandingPage';
+import { AcceptTermsPage } from './features/legal/AcceptTermsPage';
 import { PrivacyPage, TermsPage } from './features/legal/LegalPages';
 import { QuestsPage } from './features/quests/QuestsPage';
 import { StepsPage } from './features/steps/StepsPage';
@@ -41,6 +42,9 @@ export function App() {
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="unsubscribe" element={<UnsubscribePage />} />
+          <Route element={<Gate allow="terms" />}>
+            <Route path="accept" element={<AcceptTermsPage />} />
+          </Route>
           <Route element={<Gate allow="join" />}>
             <Route path="join" element={<JoinPage />} />
           </Route>

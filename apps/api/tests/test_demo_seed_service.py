@@ -15,6 +15,7 @@ from db.repositories.step_repository import StepRepository
 from db.repositories.user_repository import UserRepository
 from db.tables.point_event import PointEvent
 from services.demo_seed_service import DEMO_CREW_PATH, DemoSeedService
+from settings import Settings
 
 
 def _service(db_session) -> DemoSeedService:
@@ -34,6 +35,14 @@ async def test_seed_is_idempotent(db_session):
     second = await _service(db_session).seed()
     assert second.crew.id == first.crew.id
     assert second.created_members == ()
+
+
+async def test_seeded_members_have_accepted_the_current_terms(db_session):
+    await _service(db_session).seed()
+    user = await UserRepository(db_session).get_by_email("maxo@demo.gymbros.app")
+    assert user is not None
+    assert user.terms_accepted_version == Settings.get_settings().legal_terms_version
+    assert user.terms_accepted_at is not None
 
 
 async def test_seeded_members_have_no_password(db_session):

@@ -149,6 +149,7 @@ export function WorkoutLogger(props: Props) {
           {t('discard')}
         </Button>
       </div>
+      <p className={styles.risk}>{t('train_own_risk')}</p>
 
       {changingDay && week && (
         <PastDaySheet

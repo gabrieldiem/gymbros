@@ -49,6 +49,7 @@ def build_demo_seed(session: AsyncSession, data: dict[str, Any] | None = None) -
         steps_pay=(settings.scoring_steps_per_point, settings.scoring_steps_daily_cap),
         data=data,
         badges=(build_badge_service(session), BadgeRepository(session)),
+        terms_version=settings.legal_terms_version,
     )
 
 

@@ -16,6 +16,7 @@ const CODE_MESSAGES: Record<string, MessageKey> = {
   member_has_no_crew: 'err_member_has_no_crew',
   cannot_delete_self: 'err_cannot_delete_self',
   delete_not_confirmed: 'err_delete_not_confirmed',
+  terms_outdated: 'err_terms_outdated',
   invite_code_not_found: 'err_invite_code_not_found',
   already_in_crew: 'err_already_in_crew',
   workout_empty: 'err_workout_empty',

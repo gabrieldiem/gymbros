@@ -155,6 +155,7 @@ export const en = {
   err_member_has_no_crew: 'That member isn’t in a crew.',
   err_cannot_delete_self: 'Delete your own account from your settings.',
   err_delete_not_confirmed: 'That email doesn’t match this account.',
+  err_terms_outdated: 'The terms changed while this page was open. Reload to read the new ones.',
   landing_sample: 'A sample crew. The names and points are made up.',
   landing_source: 'Source code on GitHub',
   landing_intro:
@@ -198,6 +199,24 @@ export const en = {
   legal_updated: 'Last updated: 6 December 2026',
   legal_contact_fallback: 'whoever runs this copy of GYMBROS',
   legal_back: 'Back to GYMBROS',
+  accept_title: 'Before you train',
+  accept_sub:
+    'GYMBROS is a hobby project, not a company, a gym or a coach. It records what you do; it doesn’t watch over you.',
+  accept_point_risk:
+    'Exercise can cause injury, including serious injury, and you take on that risk yourself.',
+  accept_point_yours:
+    'You alone decide what, how much and how you train, and you’re responsible for it. Nobody behind GYMBROS supervises you or is liable for what happens.',
+  accept_point_advice:
+    'Nothing in the app is medical or coaching advice. Suggested weights, routines and points are only a game.',
+  accept_point_doctor: 'Ask a doctor before you start, and stop if anything hurts.',
+  accept_point_game: 'Points are never a reason to train hurt, ill or past your limits.',
+  accept_read: 'The full text:',
+  accept_checkbox:
+    'I’ve read and accept the terms of service and the privacy policy. I understand that I train at my own risk and that I alone am responsible for what I do.',
+  accept_cta: 'Accept and continue',
+  accepting: 'Saving…',
+  accept_decline: 'I don’t accept, log out',
+  train_own_risk: 'You train at your own risk. Stop if something hurts.',
   privacy_intro:
     'GYMBROS is a gym tracker for small crews of friends. Its code is open, so whoever runs a copy of it is responsible for the data on that copy, and “we” below means them. This policy explains what data it accesses, how it uses, stores, shares and protects that data, and how you can delete it.',
   privacy_google_h: 'Google user data we access',
@@ -446,6 +465,11 @@ export const en = {
   err_steps_out_of_range: 'Steps can only go on today and the last few days.',
   err_steps_too_many: 'That’s more steps than a day can hold. Check the number.',
   err_steps_edit_expired: 'It’s too late to remove these steps.',
+  wn_terms_title: 'New terms: you train at your own risk',
+  wn_terms_body:
+    'The terms of service and the privacy policy are clearer about who is responsible for what.',
+  wn_terms_points:
+    'You accept them once, with a tick, before carrying on\nYou train at your own risk, and only you decide how\nNothing in the app is medical or coaching advice',
   wn_higher_camps_title: 'The mountain got taller',
   wn_higher_camps_body:
     'Unstoppable is no longer the summit. Four new camps wait above it: Colossus, Mythic, Immortal and Legend.',

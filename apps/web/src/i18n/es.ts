@@ -159,6 +159,8 @@ export const es = {
   err_crew_not_found: 'Ese equipo ya no existe.',
   err_member_has_no_crew: 'Ese miembro no está en un equipo.',
   err_cannot_delete_self: 'Borra tu propia cuenta desde tus ajustes.',
+  err_terms_outdated:
+    'Los términos cambiaron mientras esta página estaba abierta. Recarga para leer los nuevos.',
   err_delete_not_confirmed: 'Ese email no coincide con esta cuenta.',
   landing_sample: 'Un equipo de ejemplo. Los nombres y los puntos son inventados.',
   landing_source: 'Código fuente en GitHub',
@@ -203,6 +205,25 @@ export const es = {
   legal_privacy: 'Política de privacidad',
   legal_updated: 'Última actualización: 6 de diciembre de 2026',
   legal_contact_fallback: 'quien gestiona esta copia de GYMBROS',
+  accept_title: 'Antes de entrenar',
+  accept_sub:
+    'GYMBROS es un proyecto personal, no una empresa, un gimnasio ni un entrenador. Registra lo que haces; no te vigila ni te cuida.',
+  accept_point_risk:
+    'Hacer ejercicio puede causar lesiones, incluso graves, y ese riesgo lo asumes tú.',
+  accept_point_yours:
+    'Solo tú decides qué, cuánto y cómo entrenas, y eres responsable de ello. Nadie detrás de GYMBROS te supervisa ni responde de lo que pase.',
+  accept_point_advice:
+    'Nada en la app es consejo médico ni de entrenamiento. Los pesos sugeridos, las rutinas y los puntos son solo un juego.',
+  accept_point_doctor: 'Consulta a un médico antes de empezar, y para si algo te duele.',
+  accept_point_game:
+    'Los puntos nunca son motivo para entrenar lesionado, enfermo o por encima de tus límites.',
+  accept_read: 'El texto completo:',
+  accept_checkbox:
+    'He leído y acepto los términos del servicio y la política de privacidad. Entiendo que entreno bajo mi propio riesgo y que solo yo soy responsable de lo que hago.',
+  accept_cta: 'Aceptar y continuar',
+  accepting: 'Guardando…',
+  accept_decline: 'No acepto, cerrar sesión',
+  train_own_risk: 'Entrenas bajo tu propio riesgo. Para si algo te duele.',
   legal_back: 'Volver a GYMBROS',
   privacy_intro:
     'GYMBROS es un registro de entrenos para pequeños equipos de amigos. Su código es abierto, así que quien gestiona una copia es responsable de los datos de esa copia, y “nosotros” significa esa persona. Esta política explica a qué datos accede, cómo los usa, guarda, comparte y protege, y cómo puedes borrarlos.',
@@ -455,6 +476,11 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_terms_title: 'Nuevos términos: entrenas bajo tu propio riesgo',
+  wn_terms_body:
+    'Los términos del servicio y la política de privacidad dejan más claro quién es responsable de qué.',
+  wn_terms_points:
+    'Los aceptas una vez, marcando una casilla, antes de seguir\nEntrenas bajo tu propio riesgo, y solo tú decides cómo\nNada en la app es consejo médico ni de entrenamiento',
   wn_higher_camps_title: 'La montaña creció',
   wn_higher_camps_body:
     'Imparable ya no es la cima. Arriba esperan cuatro campamentos nuevos: Coloso, Mítico, Inmortal y Leyenda.',

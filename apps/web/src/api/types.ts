@@ -22,6 +22,9 @@ export type Me = {
   email_updates?: boolean;
   crew: Crew | null;
   is_admin?: boolean;
+  /** False until the current terms are accepted. Missing from servers that predate it. */
+  terms_accepted?: boolean;
+  terms_version?: string;
 };
 
 export type Invite = { crew_name: string; members: number };

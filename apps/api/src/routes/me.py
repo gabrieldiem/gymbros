@@ -20,7 +20,7 @@ from models.errors import error_responses
 from models.export import ExportResponse
 from models.export_mappers import to_export_response
 from models.mappers import to_me_response
-from models.me import DeleteAccountRequest, MeResponse, UpdateMeRequest
+from models.me import AcceptTermsRequest, DeleteAccountRequest, MeResponse, UpdateMeRequest
 from routes.session_cookie import clear_session_cookie
 from routes.uploads import read_upload
 from services.avatar_service import AvatarService
@@ -53,6 +53,17 @@ async def update_me(
     """Change display name, initials, color or language."""
     changes = ProfileChanges(**body.model_dump(exclude_unset=True))
     return to_me_response(await profiles.update(user, changes))
+
+
+@router.post("/terms", response_model=MeResponse, responses=error_responses(401, 409))
+async def accept_terms(
+    body: AcceptTermsRequest,
+    user: User = Depends(get_current_user),
+    profiles: ProfileService = Depends(get_profile_service),
+) -> MeResponse:
+    """Accept the terms of service and privacy policy, including training at your own risk.
+    The time and version are recorded. 409 `terms_outdated` if they aren't the current ones."""
+    return to_me_response(await profiles.accept_terms(user, body.version))
 
 
 @router.post("/delete", status_code=status.HTTP_204_NO_CONTENT, responses=error_responses(401, 422))
