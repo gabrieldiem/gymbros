@@ -1,0 +1,24 @@
+{
+  "_comment": "Weekly events (docs/PRODUCT.md → Weekly event): one twist per crew-local week, taken in turn from game.weekly_events. `boost` names what it pays extra for, in services/weekly_events.py: `sets` pays scoring.event_set_bonus per completed set of an exercise matching `group` and/or `ppl`; `cardio_minutes` pays scoring.event_cardio_minute_bonus per cardio minute. An id stored in weekly_events rows must stay here as long as those weeks can still be scored.",
+  "events": [
+    {
+      "id": "leg_day_x2",
+      "boost": "sets",
+      "group": "Legs"
+    },
+    {
+      "id": "push_day_x2",
+      "boost": "sets",
+      "ppl": "push"
+    },
+    {
+      "id": "pull_day_x2",
+      "boost": "sets",
+      "ppl": "pull"
+    },
+    {
+      "id": "cardio_x2",
+      "boost": "cardio_minutes"
+    }
+  ]
+}

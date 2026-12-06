@@ -24,7 +24,8 @@ from services.member import Member
 from services.repeat_workout import recent_workouts, repeated_entries
 from services.scoring_service import score_workout
 from services.scoring_context import ScoringContextBuilder
-from services.scoring_types import ScoringRules
+from services.scoring_types import ScoreResult, ScoringRules
+from services.weekly_events import WeeklyEvent
 from services.training_rules import (
     LoggedSet,
     local_noon,
@@ -237,16 +238,17 @@ class WorkoutService:
             )
             for entry in entries
         )
-        return WorkoutView(
-            workout=workout, exercises=exercises, live=await self._live(member, workout)
-        )
+        live, event = await self._live(member, workout)
+        return WorkoutView(workout=workout, exercises=exercises, live=live, event=event)
 
-    async def _live(self, member: Member, workout: Workout):
+    async def _live(
+        self, member: Member, workout: Workout
+    ) -> tuple[ScoreResult, WeeklyEvent | None]:
         log = to_workout_log(workout, self._catalog)
         moment = performed_at(workout.performed_on, member.crew.time_zone, self._now())
         history = await self._context.history(member, workout, moment)
         week = await self._context.week(member, moment)
-        return score_workout(log, history, week, self._rules)
+        return score_workout(log, history, week, self._rules), week.event
 
     async def _prefilled(
         self, member: Member, exercise_ids: list[str], performed_on: date | None

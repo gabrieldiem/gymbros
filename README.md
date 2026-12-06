@@ -15,7 +15,7 @@ Stack: FastAPI (Python 3.13) + Postgres in `apps/api`, React + TypeScript (Vite)
 - **ATUS Climb**: the trail-map leaderboard (all time or this week), your standing, gaps, next camp, you vs 4 weeks ago, who is training now, and the weekly recap stories.
 - **Crew**: the feed of finished workouts, PRs, rank-ups and badges, with 👊/🔥 reactions, comments and quick replies, nudges for members who stopped training, and the hall of fame.
 - **Train**: routines pre-filled to beat last time, the set logger with live points from the server, rest timer, plate calculator, and the finish screen with every line item.
-- **Quests**: the crew quest, weekly quests, the Leg day x2 event, the bounty, duels, and 15 badges.
+- **Quests**: the crew quest, weekly quests, a weekly event that rotates (Leg, Push and Pull day x2, Cardio x2), the bounty, duels, and 15 badges.
 - **You**: stats, a 12-week heatmap, weekly tonnage, PRs with progress charts, the rank ladder, history and settings.
 - Installable as a PWA, English and Spanish, notifications inbox with toasts.
 

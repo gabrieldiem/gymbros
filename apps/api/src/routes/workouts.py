@@ -26,6 +26,7 @@ from models.workout_mappers import (
     to_workout_response,
     to_workout_template,
 )
+from models.weekly_events import to_weekly_event
 from models.workouts import (
     RecentWorkoutModel,
     FinishResponse,
@@ -106,8 +107,8 @@ async def get_week(
     return WeekResponse(
         workouts=week.workouts_before,
         target=settings.game_weekly_target,
-        leg_event_active=week.leg_event_active,
-        event_ends_at=week_end(now, member.crew.time_zone) if week.leg_event_active else None,
+        event=to_weekly_event(week.event),
+        event_ends_at=week_end(now, member.crew.time_zone) if week.event else None,
         past_days=[
             PastDayModel(day=p.day, workouts=p.workouts) for p in await workouts.past_days(member)
         ],

@@ -15,7 +15,7 @@ _LIFT_SETS = 16
 _LIFT_KG = 75
 _LIFT_REPS = 10
 _NO_HISTORY = History(personal_records={}, previous_routine_volume_kg=None)
-_FIRST_OF_WEEK = WeekState(workouts_before=0, previous_goal_streak=0, leg_event_active=False)
+_FIRST_OF_WEEK = WeekState(workouts_before=0, previous_goal_streak=0)
 
 
 @dataclass(frozen=True, slots=True)

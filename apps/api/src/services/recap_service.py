@@ -15,6 +15,7 @@ from services.member import Member
 from services.quest_service import QuestService
 from services.social_types import ImprovedMember
 from services.training_rules import week_start
+from services.weekly_event_calendar import WeeklyEventCalendar
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,14 +58,14 @@ class RecapService:
         repos: tuple[PointEventRepository, WorkoutRepository, CrewRepository],
         hall: HallOfFameService,
         quests: QuestService,
-        weekly: tuple[int, str | None],
+        weekly: tuple[int, WeeklyEventCalendar],
         now: Callable[[], datetime],
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._events, self._workouts, self._crews = repos
         self._hall = hall
         self._quests = quests
-        self._weekly_target, self._weekly_event = weekly
+        self._weekly_target, self._weekly_events = weekly
         self._now = now
 
     async def recap(self, member: Member) -> Recap:
@@ -98,8 +99,13 @@ class RecapService:
             most_improved=improved[0] if improved else None,
             bounty_target=bounty.target,
             bounty_points=bounty.points,
-            weekly_event=self._weekly_event,
+            weekly_event=await self._event_id(member, this_week),
         )
+
+    async def _event_id(self, member: Member, week: date) -> str | None:
+        """The event of the week the recap leads into: its last slide is about this week."""
+        event = await self._weekly_events.event_for(member.crew, week)
+        return event.id if event else None
 
     @staticmethod
     def _biggest(points, counts, users, week) -> tuple[User, int, int] | None:

@@ -5,12 +5,11 @@ from dataclasses import asdict
 from fastapi import APIRouter, Depends
 
 from db.tables.user import User
-from dependencies import get_current_user, get_scoring_rules, get_settings
+from dependencies import get_current_user, get_scoring_rules
 from models.catalog import CatalogResponse, ExerciseModel, RoutineModel
 from models.errors import error_responses
 from services.catalog import load_catalog
 from services.scoring_types import ScoringRules
-from settings import Settings
 
 router = APIRouter(prefix="/catalog", tags=["Train"])
 
@@ -19,7 +18,6 @@ router = APIRouter(prefix="/catalog", tags=["Train"])
 async def get_catalog(
     _user: User = Depends(get_current_user),
     rules: ScoringRules = Depends(get_scoring_rules),
-    settings: Settings = Depends(get_settings),
 ) -> CatalogResponse:
     """Exercises (English names, Spanish search aliases), routines and point values."""
     catalog = load_catalog()
@@ -33,5 +31,4 @@ async def get_catalog(
             for r in catalog.routines
         ],
         points=rules,
-        weekly_event=settings.game_weekly_event or None,
     )

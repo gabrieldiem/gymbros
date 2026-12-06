@@ -57,7 +57,7 @@ async def test_catalog_lists_exercises_routines_and_points(client, member):
         "stretch",
     ]
     assert body["points"]["showed_up"] == 50
-    assert body["weekly_event"] == "leg_day_x2"
+    assert body["points"]["event_set_bonus"] == 5
 
 
 async def test_catalog_requires_a_session(client):
@@ -132,6 +132,12 @@ async def test_live_points_include_the_leg_day_event(client, member):
     workout = (await start(client)).json()
     response = await save(client, workout["id"], [{"exercise_id": "squat", "sets": [done(60, 5)]}])
     assert response.json()["live_points"] == 50 + 5 + 5 + 3
+    assert response.json()["weekly_event"] == {
+        "id": "leg_day_x2",
+        "boost": "sets",
+        "group": "Legs",
+        "ppl": None,
+    }
 
 
 async def test_save_rejects_unknown_exercises_and_bad_numbers(client, member):
@@ -266,7 +272,8 @@ async def test_third_workout_of_the_week_pays_the_weekly_goal_and_streak(client,
     assert keys["ln_streak"] == ({"weeks": 1}, 20)
     assert body["workouts_this_week"] == 3
     week = (await client.get("/api/workouts/week")).json()
-    assert (week["workouts"], week["target"], week["leg_event_active"]) == (3, 3, True)
+    assert (week["workouts"], week["target"], week["event"]["id"]) == (3, 3, "leg_day_x2")
+    assert week["event_ends_at"] is not None
 
 
 # --- Discard and training now --------------------------------------------------------------

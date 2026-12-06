@@ -8,6 +8,7 @@ infrastructure (database, session secret) are env-only. `_validate()` fails fast
 import json
 import logging
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict
 from urllib.parse import quote
@@ -69,12 +70,15 @@ class Settings:
     game_rank_count: int = 7
     game_week_scale: int = 1500
     game_bodyweight_kg: int = 80
-    # The week's twist. v1 has one event, always on: "leg_day_x2". Empty turns it off.
-    game_weekly_event: str = "leg_day_x2"
+    # The week's twist, taken in turn from this list (ids in resources/weekly_events.json), one per
+    # crew-local week. "none" turns it off. The anchor is the Monday that gets the first one.
+    game_weekly_events: str = "leg_day_x2,push_day_x2,pull_day_x2,cardio_x2"
+    game_weekly_event_anchor: str = "2026-11-30"
 
     scoring_showed_up: int = 50
     scoring_completed_set: int = 5
-    scoring_leg_event_set_bonus: int = 5
+    scoring_event_set_bonus: int = 5
+    scoring_event_cardio_minute_bonus: int = 2
     scoring_volume_kg_per_point: int = 100
     scoring_cardio_minute: int = 2
     scoring_cardio_effort_km: int = 8
@@ -221,6 +225,13 @@ class Settings:
             raise ValueError("scoring.volume_kg_per_point must be positive")
         if self.social_notification_days < 1:
             raise ValueError("social.notification_days must be positive")
+        self._validate_weekly_events()
+
+    def _validate_weekly_events(self) -> None:
+        """The anchor is a Monday. The event ids are checked against their definitions when the
+        api starts (dependencies.weekly_event_rotation)."""
+        if date.fromisoformat(self.game_weekly_event_anchor).weekday() != 0:
+            raise ValueError("game.weekly_event_anchor must be a Monday (YYYY-MM-DD)")
 
     def is_admin(self, email: str) -> bool:
         """Whether this account may use the backoffice."""

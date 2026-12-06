@@ -5,6 +5,7 @@ from dataclasses import asdict
 from models.avatar import avatar_url
 from models.climb_mappers import to_climb_change
 from models.photos import photo_url
+from models.weekly_events import to_weekly_event
 from models.workouts import (
     RecentWorkoutModel,
     ExerciseOutput,
@@ -53,6 +54,7 @@ def to_workout_response(view: WorkoutView) -> WorkoutResponse:
             for e in view.exercises
         ],
         live_points=view.live.total,
+        weekly_event=to_weekly_event(view.event),
     )
 
 

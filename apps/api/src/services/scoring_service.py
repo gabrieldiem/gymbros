@@ -17,6 +17,7 @@ from services.scoring_types import (
     WeekState,
     WorkoutLog,
 )
+from services.weekly_events import CARDIO_MINUTES, WeeklyEvent
 from services.training_rules import (
     LoggedSet,
     effective_load,
@@ -47,7 +48,7 @@ _PR_EPSILON = 0.01
 class _Tally:
     # pylint: disable=too-many-instance-attributes
     completed_sets: int
-    leg_sets: int
+    event_sets: int
     volume_kg: float
     cardio_minutes: int
     cardio_km: float
@@ -63,7 +64,7 @@ def score_workout(
     log: WorkoutLog, history: History, week: WeekState, rules: ScoringRules
 ) -> ScoreResult:
     """Score a finished (or in-progress, for the live preview) workout."""
-    tally = _tally(log, rules)
+    tally = _tally(log, rules, week.event)
     stretch = _stretch_items(tally, history, rules) + _custom_items(tally)
     if tally.completed_sets == 0:
         return ScoreResult(stretch, sum(item.points for item in stretch), 0.0, 0, 0, None, ())
@@ -90,11 +91,11 @@ def score_workout(
 
 def best_sets(log: WorkoutLog, rules: ScoringRules) -> tuple[RecordSet, ...]:
     """The best set of each exercise in this workout, PR or not."""
-    return _tally(log, rules).bests
+    return _tally(log, rules, None).bests
 
 
-def _tally(log: WorkoutLog, rules: ScoringRules) -> _Tally:
-    sets = legs = minutes = 0
+def _tally(log: WorkoutLog, rules: ScoringRules, event: WeeklyEvent | None) -> _Tally:
+    sets = event_sets = minutes = 0
     volume = km = effort = 0.0
     bests: list[RecordSet] = []
     stretched = False
@@ -109,7 +110,7 @@ def _tally(log: WorkoutLog, rules: ScoringRules) -> _Tally:
             stretched = stretched or bool(done)
             continue
         sets += len(done)
-        legs += len(done) if logged.exercise.group == "Legs" else 0
+        event_sets += len(done) if event and event.boosts(logged.exercise) else 0
         if logged.exercise.is_cardio:
             minutes += sum(s.minutes or 0 for s in done)
             km += sum(s.km or 0 for s in done)
@@ -125,7 +126,7 @@ def _tally(log: WorkoutLog, rules: ScoringRules) -> _Tally:
             bests.append(best)
     return _Tally(
         sets,
-        legs,
+        event_sets,
         volume,
         minutes,
         km,
@@ -209,9 +210,7 @@ def _base_items(tally: _Tally, week: WeekState, rules: ScoringRules) -> tuple[Li
             "ln_sets", {"n": tally.completed_sets}, tally.completed_sets * rules.completed_set
         ),
     ]
-    if week.leg_event_active and tally.leg_sets:
-        bonus = tally.leg_sets * rules.leg_event_set_bonus
-        items.append(LineItem("ln_leg_event", {"n": tally.leg_sets}, bonus))
+    items.extend(_event_items(tally, week.event, rules))
     volume_points = math.floor(tally.volume_kg / rules.volume_kg_per_point)
     if volume_points > 0:
         items.append(LineItem("ln_vol", {"kg": round(tally.volume_kg)}, volume_points))
@@ -227,6 +226,26 @@ def _base_items(tally: _Tally, week: WeekState, rules: ScoringRules) -> tuple[Li
     if timed_points > 0:
         items.append(LineItem("ln_intensity", {"minutes": tally.timed_minutes}, timed_points))
     return tuple(items)
+
+
+def _event_items(
+    tally: _Tally, event: WeeklyEvent | None, rules: ScoringRules
+) -> tuple[LineItem, ...]:
+    """The week's event: extra points for the sets, or the cardio minutes, it boosts."""
+    if event is None:
+        return ()
+    if event.boost == CARDIO_MINUTES:
+        minutes = tally.cardio_minutes
+        bonus = minutes * rules.event_cardio_minute_bonus
+        return (
+            (LineItem("ln_event_cardio", {"event": event.id, "minutes": minutes}, bonus),)
+            if minutes
+            else ()
+        )
+    if not tally.event_sets:
+        return ()
+    bonus = tally.event_sets * rules.event_set_bonus
+    return (LineItem("ln_event", {"event": event.id, "n": tally.event_sets}, bonus),)
 
 
 def _pr_items(

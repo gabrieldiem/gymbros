@@ -118,3 +118,18 @@ def test_admin_emails_are_read_loosely_and_compared_without_case(monkeypatch):
 def test_no_admins_by_default(monkeypatch):
     monkeypatch.setenv("ADMIN_EMAILS", "")
     assert not Settings().is_admin("boss@example.com")
+
+
+def test_the_weekly_event_rotation_and_its_anchor_come_from_settings_json(monkeypatch):
+    loaded = Settings()
+    assert loaded.game_weekly_events == "leg_day_x2,push_day_x2,pull_day_x2,cardio_x2"
+    assert loaded.game_weekly_event_anchor == "2026-11-30"
+    monkeypatch.setenv("GAME_WEEKLY_EVENTS", "none")
+    assert Settings().game_weekly_events == "none"
+
+
+@pytest.mark.parametrize("anchor", ["2026-12-01", "next monday"])
+def test_the_weekly_event_anchor_must_be_a_monday(monkeypatch, anchor):
+    monkeypatch.setenv("GAME_WEEKLY_EVENT_ANCHOR", anchor)
+    with pytest.raises(ValueError):
+        Settings()

@@ -7,6 +7,7 @@ from datetime import date, datetime
 from db.tables.workout import Workout
 from services.climb_types import ClimbChange
 from services.scoring_types import LineItem, ScoreResult
+from services.weekly_events import WeeklyEvent
 from services.training_rules import LoggedSet
 
 
@@ -57,6 +58,8 @@ class WorkoutView:
     workout: Workout
     exercises: tuple[ExerciseView, ...]
     live: ScoreResult
+    # The event of the workout's week.
+    event: WeeklyEvent | None = None
 
 
 @dataclass(frozen=True, slots=True)

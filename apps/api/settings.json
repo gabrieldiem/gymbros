@@ -9,12 +9,14 @@
     "rank_count": 7,
     "week_scale": 1500,
     "bodyweight_kg": 80,
-    "weekly_event": "leg_day_x2"
+    "weekly_events": "leg_day_x2,push_day_x2,pull_day_x2,cardio_x2",
+    "weekly_event_anchor": "2026-11-30"
   },
   "scoring": {
     "showed_up": 50,
     "completed_set": 5,
-    "leg_event_set_bonus": 5,
+    "event_set_bonus": 5,
+    "event_cardio_minute_bonus": 2,
     "volume_kg_per_point": 100,
     "cardio_minute": 2,
     "cardio_effort_km": 8,
