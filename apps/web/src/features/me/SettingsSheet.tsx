@@ -11,6 +11,7 @@ import { TextField } from '../../components/TextField';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { Sheet } from '../../components/Sheet';
 import { useI18n } from '../../i18n/context';
+import { AgentKeysSection } from './AgentKeysSection';
 import { GymsSection } from './GymsSection';
 import { ProfileSection } from './ProfileSection';
 import styles from './Me.module.css';
@@ -72,7 +73,7 @@ function DeleteAccount() {
   );
 }
 
-/** Everything about you in one place: your profile, gyms, language, data and account. */
+/** Everything about you in one place: your profile, gyms, language, data, AI agents and account. */
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const me = useMe().data;
@@ -117,6 +118,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             {t('export_download')}
           </a>
         </div>
+        <AgentKeysSection />
         <Button
           icon={LogOut}
           variant="ghost"
