@@ -46,6 +46,17 @@ async def test_recent_lists_your_latest_workouts_once_each(client, member):
     assert recent[1]["custom_names"] == ["Muscle-up"]
 
 
+async def test_recent_carries_what_a_repeat_starts_with_for_a_phone_with_no_signal(client, member):
+    skipped = [{"exercise_id": "curl", "sets": [{"load_kg": 20, "reps": 10, "done": False}]}]
+    await finish(client, PUSH + skipped, "push")
+    recent = (await client.get("/api/workouts/recent")).json()[0]
+    bench, dips = recent["exercises"]
+    assert [(s["load_kg"], s["reps"], s["done"]) for s in bench["sets"]] == [(60, 5, True)] * 2
+    assert dips["exercise_id"] == "dips"
+    started = (await client.post("/api/workouts", json={"repeat_workout_id": recent["id"]})).json()
+    assert [e["sets"] for e in started["exercises"]] == [e["sets"] for e in recent["exercises"]]
+
+
 async def test_recent_is_empty_before_your_first_workout(client, member):
     assert (await client.get("/api/workouts/recent")).json() == []
 

@@ -116,6 +116,8 @@ class RecentWorkoutModel(BaseModel):
     exercise_ids: list[str]
     # The names of its custom exercises, in order.
     custom_names: list[str]
+    # What a repeat starts with, so a phone with no signal can start it too.
+    exercises: list[ExerciseOutput] = []
 
 
 class WorkoutTemplate(BaseModel):

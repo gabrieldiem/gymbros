@@ -1,4 +1,11 @@
-import type { Catalog, SetData, StartBody, Workout, WorkoutTemplate } from '../../api/train';
+import type {
+  Catalog,
+  RecentWorkout,
+  SetData,
+  StartBody,
+  Workout,
+  WorkoutTemplate,
+} from '../../api/train';
 import { forServer } from './barbell';
 import type { QueuedWorkout, StoredDraft } from './offlineStore';
 
@@ -8,14 +15,20 @@ function newId(): string {
   return crypto.randomUUID();
 }
 
-/** A routine or empty workout started with no signal, from what the phone already has. */
+/** A routine, a repeat or an empty workout started with no signal, from what the phone already
+ * has. A repeat starts with the sets the server said it would; one cached before it said so
+ * starts like its routine. */
 export function buildLocalWorkout(
   body: StartBody,
   catalog: Catalog | undefined,
   templates: WorkoutTemplate[] | undefined,
   defaultGym: string | null,
   now: Date,
+  recent?: RecentWorkout[],
 ): Workout {
+  const repeat = body.repeat_workout_id
+    ? recent?.find((r) => r.id === body.repeat_workout_id)?.exercises
+    : undefined;
   const template = templates?.find((t) => t.routine_id === body.routine_id);
   const routine = catalog?.routines.find((r) => r.id === body.routine_id);
   const fallback = (routine?.exercise_ids ?? []).map((exercise_id) => {
@@ -37,7 +50,7 @@ export function buildLocalWorkout(
     gym: body.gym === undefined ? defaultGym : body.gym,
     photo_url: null,
     started_at: now.toISOString(),
-    exercises: template?.exercises ?? fallback,
+    exercises: repeat?.length ? repeat : (template?.exercises ?? fallback),
     live_points: 0,
   };
 }

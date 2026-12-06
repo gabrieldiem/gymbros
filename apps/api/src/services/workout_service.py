@@ -119,7 +119,10 @@ class WorkoutService:
     async def recent(self, member: Member, limit: int = RECENT_LIMIT) -> tuple[RecentWorkout, ...]:
         """Your latest workouts to repeat, one per set of exercises, newest first."""
         window = await self._workouts.recent_finished(member.user.id, limit * RECENT_WINDOW)
-        return recent_workouts(window, limit)
+        return tuple(
+            replace(recent, repeat=repeated_entries(recent.workout, self._exercise))
+            for recent in recent_workouts(window, limit)
+        )
 
     async def _finished(self, member: Member, workout_id: uuid.UUID) -> Workout:
         workout = await self._workouts.get(workout_id)

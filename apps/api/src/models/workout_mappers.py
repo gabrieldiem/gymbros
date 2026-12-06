@@ -69,6 +69,15 @@ def to_recent_workout(recent: RecentWorkout) -> RecentWorkoutModel:
         performed_on=workout.performed_on,
         exercise_ids=[e.exercise_id for e in recent.entries],
         custom_names=[e.custom_name for e in recent.entries if e.custom_name],
+        exercises=[
+            ExerciseOutput(
+                exercise_id=e.exercise_id,
+                custom_name=e.custom_name,
+                sets=[_set(s) for s in e.sets],
+                previous_sets=[],
+            )
+            for e in recent.repeat
+        ],
     )
 
 
