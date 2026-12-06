@@ -14,4 +14,6 @@ router = APIRouter(prefix="/whats-new", tags=["Me"])
 @router.get("", response_model=list[WhatsNewModel], responses=error_responses(401))
 async def get_whats_new(_user: User = Depends(get_current_user)) -> list[WhatsNewModel]:
     """Every feature members have been told about."""
-    return [WhatsNewModel(id=e.id, date=e.date, link=e.link) for e in load_whats_new()]
+    return [
+        WhatsNewModel(id=e.id, date=e.date, link=e.link) for e in load_whats_new() if not e.retired
+    ]

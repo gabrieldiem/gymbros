@@ -34,7 +34,6 @@ class MeResponse(BaseModel):
     avatar_url: str | None = None
     color: Color
     language: Language
-    rest_seconds: int
     email_updates: bool = True
     crew: CrewResponse | None
     is_admin: bool = False
@@ -48,7 +47,6 @@ class UpdateMeRequest(BaseModel):
     initials: str | None = Field(default=None, max_length=64)
     color: Color | None = None
     language: Language | None = None
-    rest_seconds: int | None = Field(default=None, ge=30, le=300)
     email_updates: bool | None = None
 
 

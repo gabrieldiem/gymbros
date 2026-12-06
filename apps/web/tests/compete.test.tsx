@@ -236,19 +236,6 @@ describe('You tab', () => {
     const sheet = screen.getByRole('dialog', { name: 'Back squat' });
     expect(await within(sheet).findByRole('table')).toHaveTextContent('est. 1RM 150.5 kg');
   });
-
-  it('changes the rest timer in settings', async () => {
-    const fetchMock = api({ 'PATCH /api/me': (body) => [200, makeMe(body as object)] });
-    renderApp('/me');
-    await userEvent.click(await screen.findByRole('button', { name: 'Profile and settings' }));
-    await userEvent.click(screen.getByRole('button', { name: '120 s' }));
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        '/api/me',
-        expect.objectContaining({ body: '{"rest_seconds":120}' }),
-      ),
-    );
-  });
 });
 
 describe('chart helpers and new line items', () => {

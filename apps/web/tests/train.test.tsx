@@ -615,13 +615,8 @@ describe('Train: logging', () => {
       exercises: { sets: { done: boolean }[] }[];
     };
     expect(body.exercises[0]?.sets[0]?.done).toBe(true);
-    // Logging a set doesn't start anything: the rest timer is yours to start.
-    expect(screen.queryByRole('timer', { name: 'Rest' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Rest 1:30' }));
-    expect(screen.getByRole('timer', { name: 'Rest' })).toHaveTextContent('1:30');
-    await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
-    expect(screen.queryByRole('timer', { name: 'Rest' })).toBeNull();
-    expect(screen.queryByTestId('rest-flash')).toBeNull();
+    // The logger only tracks: there's no rest timer to start or skip.
+    expect(screen.queryByRole('button', { name: /^Rest/ })).toBeNull();
   });
 
   it('finds exercises by Spanish alias and adds them', async () => {

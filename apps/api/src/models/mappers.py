@@ -18,7 +18,6 @@ def to_me_response(profile: Profile) -> MeResponse:
             "avatar_url": avatar_url(user),
             "color": user.color,
             "language": user.language,
-            "rest_seconds": user.rest_seconds,
             "email_updates": user.email_updates,
             "crew": crew,
             "is_admin": profile.is_admin,

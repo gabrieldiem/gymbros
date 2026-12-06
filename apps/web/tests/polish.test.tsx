@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { timeLeftParts } from '../src/components/timeLeft';
 import { TimedEventChip } from '../src/components/TimedEvent';
 import { useKeyboardFit } from '../src/components/useKeyboardFit';
-import { RestTimer } from '../src/features/train/RestTimer';
 import { I18nProvider } from '../src/i18n/I18nProvider';
 import { makeMe, mockApi, renderApp } from './renderApp';
 import { useRef } from 'react';
@@ -36,41 +35,6 @@ describe('Server status', () => {
     renderApp('/me');
     const status = await screen.findByText('Server online');
     expect(status.closest('footer')).not.toBeNull();
-  });
-});
-
-describe('Rest timer', () => {
-  const props = { defaultSeconds: 90, onStart: vi.fn(), onAdjust: vi.fn(), onSkip: vi.fn() };
-  const rest = { endsAt: 1, totalMs: 90_000 };
-  afterEach(() => vi.useRealTimers());
-
-  it('offers to start when nothing is running', () => {
-    render(
-      <I18nProvider>
-        <RestTimer {...props} rest={null} leftMs={0} />
-      </I18nProvider>,
-    );
-    expect(screen.getByRole('button', { name: 'Rest 1:30' })).toBeVisible();
-    expect(screen.queryByTestId('rest-flash')).toBeNull();
-  });
-
-  it('flashes the screen at zero, then the flash goes away', () => {
-    vi.useFakeTimers();
-    const { rerender } = render(
-      <I18nProvider>
-        <RestTimer {...props} rest={rest} leftMs={1000} />
-      </I18nProvider>,
-    );
-    expect(screen.queryByTestId('rest-flash')).toBeNull();
-    rerender(
-      <I18nProvider>
-        <RestTimer {...props} rest={rest} leftMs={0} />
-      </I18nProvider>,
-    );
-    expect(screen.getByTestId('rest-flash')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Rest is over. Next set.');
-    act(() => vi.advanceTimersByTime(2000));
-    expect(screen.queryByTestId('rest-flash')).toBeNull();
   });
 });
 

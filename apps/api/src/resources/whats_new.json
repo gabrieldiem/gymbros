@@ -19,7 +19,7 @@
     { "id": "photos", "date": "2026-11-02", "link": "/train" },
     { "id": "profile", "date": "2026-11-02", "link": "/me" },
     { "id": "gyms", "date": "2026-11-02", "link": "/train" },
-    { "id": "rest-timer", "date": "2026-11-02", "link": "/train" },
+    { "id": "rest-timer", "date": "2026-11-02", "link": "/train", "retired": true },
     { "id": "stretching", "date": "2026-11-02", "link": "/train" },
     { "id": "workout-details", "date": "2026-11-02", "link": "/me" },
     { "id": "faster-sets", "date": "2026-11-02", "link": "/train" },

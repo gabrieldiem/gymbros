@@ -1,7 +1,6 @@
 import { CalendarDays, Flag, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { useMe } from '../../api/me';
 import type { Catalog, Week, Workout } from '../../api/train';
 import { CountUp } from '../../components/CountUp';
 import { Button } from '../../components/Button';
@@ -12,8 +11,6 @@ import { formatDay } from '../../i18n/formatDay';
 import { formatElapsed } from './format';
 import { GymSelect } from './GymSelect';
 import { PastDaySheet } from './PastDaySheet';
-import { RestTimer } from './RestTimer';
-import { DEFAULT_REST_S, useRestTimer } from './useRestTimer';
 import { useWorkoutDraft, type Draft } from './useWorkoutDraft';
 import { WorkoutExercises } from './WorkoutExercises';
 import { WorkoutPhoto } from './WorkoutPhoto';
@@ -66,8 +63,6 @@ export function WorkoutLogger(props: Props) {
   const [changingDay, setChangingDay] = useState(false);
   const elapsed = useElapsed(workout.started_at);
   const gain = usePointsGain(livePoints);
-  const rest = useRestTimer();
-  const restSeconds = useMe().data?.rest_seconds;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
   // A workout started with no signal has no week of its own from the server: this week's, then.
@@ -143,25 +138,18 @@ export function WorkoutLogger(props: Props) {
         {status === 'saving' ? t('saving') : status === 'error' ? t('save_failed') : ''}
       </p>
       <FormError error={finishError} />
-      <div className={styles.actions}>
-        <Button icon={Flag} onClick={() => onFinish(flush, draft)} disabled={finishing}>
+      {/* Sticks above the dock while you scroll, and settles here at the end of the workout. */}
+      <div className={styles.finishBar}>
+        <Button icon={Flag} wide onClick={() => onFinish(flush, draft)} disabled={finishing}>
           {finishing ? t('finishing') : t('finish')}
         </Button>
+      </div>
+      <div className={styles.actions}>
         <Button icon={Trash2} variant="quiet" onClick={() => setConfirmDiscard(true)}>
           {t('discard')}
         </Button>
       </div>
 
-      {!past && !stretchOnly && (
-        <RestTimer
-          rest={rest.rest}
-          leftMs={rest.leftMs}
-          defaultSeconds={restSeconds ?? DEFAULT_REST_S}
-          onStart={() => rest.start(restSeconds)}
-          onAdjust={rest.adjust}
-          onSkip={rest.skip}
-        />
-      )}
       {changingDay && week && (
         <PastDaySheet
           days={week.past_days}

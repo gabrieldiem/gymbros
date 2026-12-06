@@ -77,7 +77,6 @@ class AuthService:
                 initials=derive_initials(name),
                 color=COLORS[0],
                 language=language,
-                rest_seconds=90,
             )
         )
 

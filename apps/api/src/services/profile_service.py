@@ -28,7 +28,6 @@ class ProfileChanges:
     initials: str | None = None
     color: str | None = None
     language: str | None = None
-    rest_seconds: int | None = None
     email_updates: bool | None = None
 
 
@@ -72,8 +71,6 @@ class ProfileService:
             user.color = changes.color.lower()
         if changes.language is not None:
             user.language = changes.language
-        if changes.rest_seconds is not None:
-            user.rest_seconds = changes.rest_seconds
         if changes.email_updates is not None:
             user.email_updates = changes.email_updates
         await self._users.save(user)
