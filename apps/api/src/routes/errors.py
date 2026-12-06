@@ -16,6 +16,11 @@ from services.errors import (
     CrewNotFound,
     DeleteNotConfirmed,
     TermsOutdated,
+    TermsNotAccepted,
+    TooManyApiKeys,
+    ApiKeyNotFound,
+    ApiKeyReadOnly,
+    RateLimited,
     MemberHasNoCrew,
     AlreadyInCrew,
     CannotDuelSelf,
@@ -70,6 +75,11 @@ _STATUS_AND_CODE: dict[type[Exception], tuple[int, str]] = {
     CannotDeleteSelf: (status.HTTP_409_CONFLICT, "cannot_delete_self"),
     DeleteNotConfirmed: (status.HTTP_422_UNPROCESSABLE_CONTENT, "delete_not_confirmed"),
     TermsOutdated: (status.HTTP_409_CONFLICT, "terms_outdated"),
+    TermsNotAccepted: (status.HTTP_403_FORBIDDEN, "terms_not_accepted"),
+    TooManyApiKeys: (status.HTTP_409_CONFLICT, "too_many_api_keys"),
+    ApiKeyNotFound: (status.HTTP_404_NOT_FOUND, "api_key_not_found"),
+    ApiKeyReadOnly: (status.HTTP_403_FORBIDDEN, "api_key_read_only"),
+    RateLimited: (status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited"),
     InviteCodeNotFound: (status.HTTP_404_NOT_FOUND, "invite_code_not_found"),
     AlreadyInCrew: (status.HTTP_409_CONFLICT, "already_in_crew"),
     InviteCodeExpired: (status.HTTP_410_GONE, "invite_code_expired"),
@@ -129,3 +139,4 @@ async def handle_domain_error(_request: Request, error: Exception) -> JSONRespon
         raise error
     status_code, code = mapped
     return JSONResponse(status_code=status_code, content={"detail": {"code": code}})
+

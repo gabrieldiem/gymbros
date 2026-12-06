@@ -1,6 +1,7 @@
 """Dependency injection module: module-level singletons plus `Depends` providers."""
 
 import asyncio
+import time
 from functools import cache
 from datetime import date, timedelta
 from logging import Logger
@@ -22,6 +23,7 @@ from clients.nominatim_client import NominatimClient
 from clients.resend_client import ResendEmailClient
 from clock import utc_now
 from db.repositories.admin_repository import AdminRepository
+from db.repositories.api_key_repository import ApiKeyRepository
 from db.repositories.badge_repository import BadgeRepository
 from db.repositories.comment_photo_repository import CommentPhotoRepository
 from db.repositories.crew_repository import CrewRepository
@@ -43,8 +45,10 @@ from db.repositories.workout_repository import WorkoutRepository
 from db.repositories.workout_stats_repository import WorkoutStatsRepository
 from db.tables.user import User
 from initializers import init_logger
+from routes.agent_tools import AgentServices, AgentTools
 from services.activity_service import ActivityService
 from services.admin_service import AdminService
+from services.api_keys import AgentAccess, ApiKeyService
 from services.errors import AdminRequired
 from services.auth_service import AuthService
 from services.badge_service import BadgeService
@@ -72,6 +76,7 @@ from services.place_service import PlaceService
 from services.places import MapLinkResolver, PlaceSearch
 from services.profile_service import ProfileService
 from services.quest_service import QuestService
+from services.rate_limit import RateLimiter
 from services.recap_service import RecapService
 from services.scoring_context import ScoringContextBuilder
 from services.scoring_types import ScoringRules
@@ -651,3 +656,56 @@ def get_me_stats_service(session: AsyncSession = DB_SESSION) -> MeStatsService:
         timedelta(days=settings.game_edit_workout_days),
         build_weekly_event_calendar(session),
     )
+
+
+# --- API keys and the agent API (routes/agent.py, routes/mcp.py) ---
+
+_API_KEY_BEARER = HTTPBearer(
+    scheme_name="API key",
+    description="A personal API key (gbk_…) created in Settings → AI agents.",
+    auto_error=False,
+)
+# 120 requests a minute per key: plenty for an agent, little for a runaway loop.
+agent_rate_limiter = RateLimiter(120, 60.0, time.monotonic)
+
+
+def get_api_key_service(session: AsyncSession = DB_SESSION) -> ApiKeyService:
+    """FastAPI dependency provider for ApiKeyService."""
+    return ApiKeyService(
+        ApiKeyRepository(session),
+        UserRepository(session),
+        session_tokens,
+        settings.legal_terms_version,
+        utc_now,
+        agent_rate_limiter,
+    )
+
+
+async def get_agent_access(
+    bearer: HTTPAuthorizationCredentials | None = Security(_API_KEY_BEARER),
+    keys: ApiKeyService = Depends(get_api_key_service),
+) -> AgentAccess:
+    """The account behind an API key. Only a key works here: never a session or its cookie."""
+    return await keys.authenticate(bearer.credentials if bearer else None)
+
+
+async def get_agent_tools(
+    access: AgentAccess = Depends(get_agent_access),
+    session: AsyncSession = DB_SESSION,
+    workouts: WorkoutService = Depends(get_workout_service),
+    finisher: WorkoutFinisher = Depends(get_workout_finisher),
+) -> AgentTools:
+    """What the key can do, for its member. Raises NotInCrew (→ 403) before they join a crew."""
+    crew = await CrewRepository(session).get_crew_of(access.user.id)
+    if crew is None:
+        raise NotInCrew(str(access.user.id))
+    services = AgentServices(
+        workouts=workouts,
+        finisher=finisher,
+        stats=get_me_stats_service(session),
+        climb=build_climb_service(session),
+        steps=get_steps_service(session),
+        catalog=load_catalog(),
+        weekly_target=settings.game_weekly_target,
+    )
+    return AgentTools(access, Member(user=access.user, crew=crew), services, utc_now())

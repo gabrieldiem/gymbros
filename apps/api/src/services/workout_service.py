@@ -165,6 +165,30 @@ class WorkoutService:
         counts = Counter(moment.astimezone(ZoneInfo(zone)).date() for moment in finished)
         return tuple(PastDay(day, counts[day]) for day in days)
 
+    def check_day(self, member: Member, performed_on: date | None) -> None:
+        """Today (None) or one of the past days a workout can still be logged for."""
+        self._check_past_day(member, performed_on)
+
+    async def preview(
+        self, member: Member, entries: tuple[ExerciseEntry, ...], performed_on: date | None
+    ) -> ScoreResult:
+        """What these exercises would pay if they were finished now, without storing anything."""
+        self._check_past_day(member, performed_on)
+        for entry in entries:
+            if self._catalog.exercise(entry.exercise_id) is None:
+                raise UnknownExercise(entry.exercise_id)
+        draft = Workout(
+            id=uuid.uuid4(),
+            user_id=member.user.id,
+            crew_id=member.crew.id,
+            name="",
+            started_at=self._now(),
+            performed_on=performed_on,
+            sets=to_rows(entries),
+        )
+        live, _ = await self._live(member, draft)
+        return live
+
     def _check_past_day(self, member: Member, performed_on: date | None) -> None:
         if performed_on is None:
             return
