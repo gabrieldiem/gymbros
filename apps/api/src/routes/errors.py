@@ -140,3 +140,8 @@ async def handle_domain_error(_request: Request, error: Exception) -> JSONRespon
     status_code, code = mapped
     return JSONResponse(status_code=status_code, content={"detail": {"code": code}})
 
+
+def error_code(error: Exception) -> str | None:
+    """The machine code a domain error answers with, or None if it isn't mapped."""
+    mapped = _STATUS_AND_CODE.get(type(error))
+    return mapped[1] if mapped else None
