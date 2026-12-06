@@ -113,6 +113,25 @@ describe('A workout built with no signal', () => {
     expect(workout.exercises[0]?.sets).toHaveLength(3);
   });
 
+  it('repeats a workout with its sets as they were, logged, even without a routine', () => {
+    const recent = [
+      {
+        id: 'r1',
+        name: 'Park',
+        routine_id: null,
+        finished_at: '2026-11-01T10:00:00Z',
+        performed_on: null,
+        exercise_ids: ['bench'],
+        custom_names: [],
+        exercises: [{ exercise_id: 'bench', sets: [DONE, DONE], previous_sets: [] }],
+      },
+    ];
+    const repeatBody = { routine_id: null, name: 'Park', repeat_workout_id: 'r1' };
+    const workout = buildLocalWorkout(repeatBody, CATALOG, [], null, new Date(0), recent);
+    expect(workout.name).toBe('Park');
+    expect(workout.exercises[0]?.sets).toEqual([DONE, DONE]);
+  });
+
   it('gets its own id each time', () => {
     const one = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
     const two = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));

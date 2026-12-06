@@ -184,6 +184,8 @@ export type RecentWorkout = {
   performed_on: string | null;
   exercise_ids: string[];
   custom_names: string[];
+  /** What a repeat starts with: its sets as they were, already logged. */
+  exercises?: WorkoutExercise[];
 };
 
 export type WorkoutTemplate = {
@@ -273,6 +275,7 @@ export function useStartWorkout() {
           queryClient.getQueryData<WorkoutTemplate[]>(templatesKey),
           gyms?.find((gym) => gym.is_default)?.name ?? null,
           new Date(),
+          queryClient.getQueryData<RecentWorkout[]>(recentWorkoutsKey),
         );
         saveLocalWorkout(workout);
         return workout;

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { clearOfflineData } from '../src/features/train/offlineStore';
 import { makeMe, mockApi, renderApp } from './renderApp';
-import { CATALOG, FINISHED, LEG_DAY, makeWorkout, PUSH_DAY } from './trainFixtures';
+import { CATALOG, FINISHED, LEG_DAY, makeWorkout, PUSH_DAY, set } from './trainFixtures';
 
 const WEEK = {
   workouts: 1,
@@ -551,6 +551,26 @@ describe('Train: start screen', () => {
       name: 'Park',
       repeat_workout_id: 'r1',
     });
+  });
+
+  it('opens a repeat with its sets as real numbers, not greyed-out hints', async () => {
+    const repeated = makeWorkout({
+      exercises: [
+        {
+          exercise_id: 'bench',
+          sets: [set(60, 10, true), set(60, 7, true)],
+          previous_sets: [set(60, 10, true), set(60, 7, true)],
+        },
+      ],
+    });
+    trainApi({ 'GET /api/workouts/active': [200, repeated] });
+    renderApp('/train');
+    const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
+    const disks = bench.getByLabelText('Bench press, set 1, disks');
+    expect(disks).toHaveValue(40);
+    expect(disks).not.toHaveAttribute('placeholder');
+    expect(bench.getByLabelText('Bench press, set 2, reps')).toHaveValue(7);
+    expect(bench.queryByText('Loaded to beat last time')).toBeNull();
   });
 
   it('has nothing to repeat before your first workout', async () => {

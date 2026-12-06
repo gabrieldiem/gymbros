@@ -32,10 +32,12 @@ class ExerciseView:
 
 @dataclass(frozen=True, slots=True)
 class RecentWorkout:
-    """A finished workout offered to repeat, with its exercises in order."""
+    """A finished workout offered to repeat, with its exercises in order and the sets a repeat
+    starts with."""
 
     workout: Workout
     entries: tuple[ExerciseEntry, ...]
+    repeat: tuple[ExerciseEntry, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
