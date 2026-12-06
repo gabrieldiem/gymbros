@@ -1,5 +1,7 @@
 {
   "entries": [
+    { "id": "higher-camps", "date": "2026-12-06", "link": "/climb" },
+    { "id": "finish-in-reach", "date": "2026-12-06", "link": "/train" },
     { "id": "weekly-events", "date": "2026-12-06", "link": "/quests" },
     { "id": "elite-badges", "date": "2026-11-22", "link": "/quests/achievements" },
     { "id": "activity-badges", "date": "2026-11-22", "link": "/quests/achievements" },

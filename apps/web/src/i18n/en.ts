@@ -413,6 +413,15 @@ export const en = {
   err_steps_out_of_range: 'Steps can only go on today and the last few days.',
   err_steps_too_many: 'That’s more steps than a day can hold. Check the number.',
   err_steps_edit_expired: 'It’s too late to remove these steps.',
+  wn_higher_camps_title: 'The mountain got taller',
+  wn_higher_camps_body:
+    'Unstoppable is no longer the summit. Four new camps wait above it: Colossus, Mythic, Immortal and Legend.',
+  wn_higher_camps_points:
+    'Each new camp is further than the one before\nNobody’s rank went down: the camps you know stay where they were\nSee how far the next one is on the You tab',
+  wn_finish_title: 'Finish workout, always in reach',
+  wn_finish_body: 'The logger is only about tracking now.',
+  wn_finish_points:
+    'Finish workout stays at the bottom of the screen while you log\nThe rest timer is gone, so nothing gets in the way of your sets',
   wn_weekly_events_title: 'A new event every week',
   wn_weekly_events_body:
     'Leg day x2 now takes turns with Push day x2, Pull day x2 and Cardio x2: one event a week, until Sunday night.',
@@ -749,6 +758,9 @@ export const en = {
   rank_8: 'Mythic',
   rank_9: 'Immortal',
   rank_10: 'Legend',
+  ln_history: 'Earlier training',
+  climb_failed: 'Couldn’t load ATUS Climb.',
+  crew_sub: 'What {crew} has been up to.',
   tab_feed: 'Feed',
   tab_hof: 'Hall of fame',
   crew_view: 'Crew view',

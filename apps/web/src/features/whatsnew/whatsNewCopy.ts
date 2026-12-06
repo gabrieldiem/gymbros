@@ -8,6 +8,16 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'higher-camps': {
+    title: 'wn_higher_camps_title',
+    body: 'wn_higher_camps_body',
+    points: 'wn_higher_camps_points',
+  },
+  'finish-in-reach': {
+    title: 'wn_finish_title',
+    body: 'wn_finish_body',
+    points: 'wn_finish_points',
+  },
   'weekly-events': {
     title: 'wn_weekly_events_title',
     body: 'wn_weekly_events_body',

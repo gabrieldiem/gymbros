@@ -422,6 +422,15 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_higher_camps_title: 'La montaña creció',
+  wn_higher_camps_body:
+    'Imparable ya no es la cima. Arriba esperan cuatro campamentos nuevos: Coloso, Mítico, Inmortal y Leyenda.',
+  wn_higher_camps_points:
+    'Cada campamento nuevo está más lejos que el anterior\nNadie bajó de rango: los campamentos que conoces siguen donde estaban\nMira cuánto te falta para el siguiente en la pestaña Tú',
+  wn_finish_title: 'Terminar entreno, siempre a mano',
+  wn_finish_body: 'El registro ahora es solo para anotar.',
+  wn_finish_points:
+    'Terminar entreno se queda abajo en la pantalla mientras registras\nYa no hay temporizador de descanso, así nada se mete entre tus sets',
   wn_weekly_events_title: 'Un evento nuevo cada semana',
   wn_weekly_events_body:
     'Leg day x2 ahora se turna con Push day x2, Pull day x2 y Cardio x2: un evento por semana, hasta el domingo por la noche.',
@@ -761,6 +770,9 @@ export const es = {
   rank_8: 'Mítico',
   rank_9: 'Inmortal',
   rank_10: 'Leyenda',
+  ln_history: 'Entrenos anteriores',
+  climb_failed: 'No se pudo cargar ATUS Climb.',
+  crew_sub: 'Lo último de {crew}.',
   tab_feed: 'Muro',
   tab_hof: 'Salón de la fama',
   crew_view: 'Vista del equipo',
