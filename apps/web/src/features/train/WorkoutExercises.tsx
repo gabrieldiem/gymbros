@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-import type { Catalog, SetData } from '../../api/train';
+import type { Catalog, SetData, WeeklyEvent } from '../../api/train';
 import { Button } from '../../components/Button';
+import { eventBoosts } from '../../components/weeklyEvent';
 import { useI18n } from '../../i18n/context';
 import { ExerciseCard } from './ExerciseCard';
 import { ExercisePicker } from './ExercisePicker';
@@ -17,11 +18,12 @@ type Props = {
   catalog: Catalog;
   /** It already happened, so there's nothing to beat. */
   past: boolean;
-  legEvent: boolean;
+  /** The event of the workout's week: the exercises it boosts are marked x2. */
+  event: WeeklyEvent | null;
 };
 
 /** The exercises of a workout and adding more, in the logger and when editing a finished one. */
-export function WorkoutExercises({ exercises, onChange, catalog, past, legEvent }: Props) {
+export function WorkoutExercises({ exercises, onChange, catalog, past, event }: Props) {
   const { t } = useI18n();
   const [picking, setPicking] = useState(false);
   const [plates, setPlates] = useState<{ disks: number; bar: number } | null>(null);
@@ -78,7 +80,7 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, legEvent 
             onChange={(sets) => setSets(i, sets)}
             onRemove={() => removeExercise(i)}
             past={past}
-            legBonus={legEvent && exercise.group === 'Legs'}
+            bonus={eventBoosts(event, exercise.id)}
             onPlates={(disks, bar) => setPlates({ disks, bar })}
           />
         );
@@ -96,7 +98,7 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, legEvent 
       {picking && (
         <ExercisePicker
           exercises={catalog.exercises}
-          legBonus={legEvent}
+          event={event}
           onPick={addExercise}
           onPickCustom={(name) => addExercise('custom', name)}
           onClose={() => setPicking(false)}

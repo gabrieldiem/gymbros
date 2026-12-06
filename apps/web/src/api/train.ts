@@ -54,7 +54,8 @@ export type PointsTable = {
   steps_daily_cap: number;
   showed_up: number;
   completed_set: number;
-  leg_event_set_bonus: number;
+  event_set_bonus: number;
+  event_cardio_minute_bonus: number;
   volume_kg_per_point: number;
   cardio_minute: number;
   cardio_effort_km: number;
@@ -72,7 +73,13 @@ export type Catalog = {
   exercises: Exercise[];
   routines: Routine[];
   points: PointsTable;
-  weekly_event: string | null;
+};
+
+/** A week's event: what it boosts, and the exercises it boosts (the logger marks them x2). */
+export type WeeklyEvent = {
+  id: string;
+  boost: 'sets' | 'cardio_minutes';
+  exercise_ids: string[];
 };
 
 export type SetData = {
@@ -107,6 +114,8 @@ export type Workout = {
   started_at: string;
   exercises: WorkoutExercise[];
   live_points: number;
+  /** The event of the workout's own week, which for a past day can be last week's. */
+  weekly_event?: WeeklyEvent | null;
 };
 
 export type LineItem = { key: string; vars: Record<string, string | number>; points: number };
@@ -134,7 +143,8 @@ export type PastDay = { day: string; workouts: number };
 export type Week = {
   workouts: number;
   target: number;
-  leg_event_active: boolean;
+  /** This week's event, or null while there are none. */
+  event: WeeklyEvent | null;
   /** When the week's timed event ends, in crew time. */
   event_ends_at: string | null;
   /** The days a forgotten workout can be logged for, newest first. */

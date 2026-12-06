@@ -9,6 +9,7 @@ import { Button, ButtonLink } from '../../components/Button';
 import { cx } from '../../components/cx';
 import { ErrorBlock, LoadingBlock, QueryState } from '../../components/QueryState';
 import { TimedEventCard } from '../../components/TimedEvent';
+import { eventCopy } from '../../components/weeklyEvent';
 import { useI18n } from '../../i18n/context';
 import type { MessageKey } from '../../i18n/en';
 import { PointsList, SportsCompare } from '../landing/LandingSections';
@@ -33,6 +34,7 @@ function QuestsView() {
       <LoadingBlock />
     );
   }
+  const eventCta = eventCopy(board.weekly_event)?.cta;
   const winPoints = board.duel_points;
   const bounty = board.bounty;
   const members = board.crew_quest.shares.map((s) => s.member);
@@ -40,11 +42,11 @@ function QuestsView() {
     <>
       <CrewQuest crew={board.crew_quest} />
       <div className={`${styles.cards} stagger`}>
-        {board.weekly_event === 'leg_day_x2' && (
-          <TimedEventCard endsAt={board.ends_at}>
+        {eventCta && board.weekly_event && (
+          <TimedEventCard eventId={board.weekly_event} endsAt={board.ends_at}>
             <div className={styles.cta}>
               <ButtonLink icon={Dumbbell} to="/train" variant="ghost">
-                {t('weather_cta')}
+                {t(eventCta)}
               </ButtonLink>
             </div>
           </TimedEventCard>

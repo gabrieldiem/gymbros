@@ -1,10 +1,11 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-import type { Exercise, MuscleGroup } from '../../api/train';
+import type { Exercise, MuscleGroup, WeeklyEvent } from '../../api/train';
 import { Button } from '../../components/Button';
 import { Sheet } from '../../components/Sheet';
 import { TextField } from '../../components/TextField';
+import { eventBoosts } from '../../components/weeklyEvent';
 import { useI18n } from '../../i18n/context';
 import styles from './ExercisePicker.module.css';
 import { searchExercises } from './exerciseSearch';
@@ -13,8 +14,8 @@ type Props = {
   exercises: Exercise[];
   onPick: (id: string) => void;
   onClose: () => void;
-  /** A timed event pays extra for leg exercises. */
-  legBonus?: boolean;
+  /** The week's event, whose exercises are marked x2. */
+  event?: WeeklyEvent | null;
   onPickCustom: (name: string) => void;
 };
 
@@ -31,13 +32,7 @@ const GROUPS: MuscleGroup[] = [
 ];
 
 /** Search the catalog by English name or Spanish alias ("sentadilla" finds Back squat). */
-export function ExercisePicker({
-  exercises,
-  legBonus = false,
-  onPick,
-  onClose,
-  onPickCustom,
-}: Props) {
+export function ExercisePicker({ exercises, event = null, onPick, onClose, onPickCustom }: Props) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [customName, setCustomName] = useState('');
@@ -77,8 +72,8 @@ export function ExercisePicker({
                 onClick={() => onPick(exercise.id)}
               >
                 {exercise.name}
-                {legBonus && exercise.group === 'Legs' && (
-                  <span className={styles.bonus}>{t('leg_bonus')}</span>
+                {eventBoosts(event, exercise.id) && (
+                  <span className={styles.bonus}>{t('event_bonus')}</span>
                 )}
               </button>
             ))}

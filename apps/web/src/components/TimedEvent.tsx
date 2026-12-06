@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/context';
 import { cx } from './cx';
 import styles from './TimedEvent.module.css';
 import { timeLeftParts } from './timeLeft';
+import { eventCopy } from './weeklyEvent';
 
 const WEEK_MS = 7 * 24 * 3_600_000;
 
@@ -47,13 +48,21 @@ function useLeftText(endsAt: string | null | undefined): { text: string | null; 
 }
 
 /** A timed event as a small chip: its name and how long it has left. */
-export function TimedEventChip({ endsAt }: { endsAt: string | null | undefined }) {
+export function TimedEventChip({
+  eventId,
+  endsAt,
+}: {
+  eventId: string;
+  endsAt: string | null | undefined;
+}) {
   const { t } = useI18n();
   const { text } = useLeftText(endsAt);
+  const copy = eventCopy(eventId);
+  if (!copy) return null;
   return (
     <span className={styles.chip}>
       <ClockIcon />
-      <b>{t('leg_event_name')}</b>
+      <b>{t(copy.name)}</b>
       {text && <span>{text}</span>}
     </span>
   );
@@ -61,24 +70,28 @@ export function TimedEventChip({ endsAt }: { endsAt: string | null | undefined }
 
 /** A timed event as a card: what it pays, and a bar of the week running out. */
 export function TimedEventCard({
+  eventId,
   endsAt,
   className,
   children,
 }: {
+  eventId: string;
   endsAt: string | null | undefined;
   className?: string;
   children?: React.ReactNode;
 }) {
   const { t } = useI18n();
   const { text, elapsed } = useLeftText(endsAt);
+  const copy = eventCopy(eventId);
+  if (!copy) return null;
   return (
     <article className={cx(styles.card, className)}>
       <p className={styles.kicker}>
         <ClockIcon />
         {t('event_kicker')}
       </p>
-      <h3>{t('leg_event_name')}</h3>
-      <p>{t('weather_desc')}</p>
+      <h3>{t(copy.name)}</h3>
+      <p>{t(copy.desc)}</p>
       {text && (
         <div className={styles.time}>
           <span className={styles.left}>{text}</span>

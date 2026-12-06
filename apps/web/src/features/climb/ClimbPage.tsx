@@ -48,7 +48,6 @@ export function ClimbPage() {
   const shareInvite = useShareInvite();
   const training = Boolean(useActiveWorkout().data);
   const catalog = useCatalog().data;
-  const legEvent = catalog?.weekly_event === 'leg_day_x2';
   const week = useWeek().data;
   const [recapOpen, setRecapOpen] = useState(false);
   const change = (location.state as ClimbState)?.climb;
@@ -80,9 +79,9 @@ export function ClimbPage() {
           <span>{t('hero1')}</span> <span className={styles.volt}>{t('hero2')}</span>
         </h1>
         <p>{t('hero_sub')}</p>
-        {legEvent && (
+        {week?.event && (
           <div className={styles.row}>
-            <TimedEventChip endsAt={week?.event_ends_at} />
+            <TimedEventChip eventId={week.event.id} endsAt={week.event_ends_at} />
           </div>
         )}
       </section>

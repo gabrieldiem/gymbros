@@ -159,6 +159,17 @@ describe('lineItemText', () => {
       'Leg day x2: 4 sets de piernas',
     );
     expect(
+      lineItemText(item('ln_event', { event: 'pull_day_x2', n: 6 }), EXERCISES, en.t, en.n),
+    ).toBe('Pull day x2: 6 sets');
+    expect(
+      lineItemText(
+        item('ln_event_cardio', { event: 'cardio_x2', minutes: 45 }),
+        EXERCISES,
+        es.t,
+        es.n,
+      ),
+    ).toBe('Cardio x2: 45 minutos de cardio');
+    expect(
       lineItemText(
         item('ln_pr', { exercise_id: 'squat', load_kg: 137.5, reps: 5 }),
         EXERCISES,

@@ -7,6 +7,7 @@ import { useMe } from '../../api/me';
 import type { Exercise } from '../../api/train';
 import { ButtonLink } from '../../components/Button';
 import { cx } from '../../components/cx';
+import { eventCopy } from '../../components/weeklyEvent';
 import { ErrorBlock, LoadingBlock } from '../../components/QueryState';
 import { inkOn, memberColorHex } from '../../components/memberColor';
 import { useI18n } from '../../i18n/context';
@@ -23,6 +24,7 @@ type Slide = { bg: string; fg: string; body: ReactNode };
 function useSlides(recap: Recap, exercises: Exercise[], onClose: () => void): Slide[] {
   const { t, n, lang } = useI18n();
   const crewName = useMe().data?.crew?.name ?? '';
+  const event = eventCopy(recap.weekly_event);
   const lift = (pr: NonNullable<Recap['heaviest_pr']>) =>
     `${exercises.find((e) => e.id === pr.exercise_id)?.name ?? pr.exercise_id} ${formatLift(
       exercises.find((e) => e.id === pr.exercise_id),
@@ -143,13 +145,13 @@ function useSlides(recap: Recap, exercises: Exercise[], onClose: () => void): Sl
     body: (
       <>
         <p className={styles.kicker}>{t('r_event_kicker')}</p>
-        {recap.weekly_event && (
+        {event && (
           <div className={styles.huge} style={{ color: '#00D1FF' }}>
-            {t('leg_event_name')}
+            {t(event.name)}
           </div>
         )}
         <p className={styles.sub}>
-          {recap.weekly_event ? t('weather_desc') : ''}{' '}
+          {event ? t(event.desc) : ''}{' '}
           {recap.bounty_target
             ? t('r_bounty', { n: recap.bounty_points, name: recap.bounty_target.display_name })
             : ''}

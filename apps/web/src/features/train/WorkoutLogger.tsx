@@ -70,7 +70,8 @@ export function WorkoutLogger(props: Props) {
   const restSeconds = useMe().data?.rest_seconds;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
-  const legEvent = week?.leg_event_active ?? catalog.weekly_event === 'leg_day_x2';
+  // A workout started with no signal has no week of its own from the server: this week's, then.
+  const event = workout.weekly_event ?? week?.event ?? null;
   const stretchOnly =
     draft.exercises.length > 0 &&
     draft.exercises.every((e) => exerciseById(e.exercise_id)?.type === 's');
@@ -133,7 +134,7 @@ export function WorkoutLogger(props: Props) {
         onChange={(change) => update((d) => ({ ...d, exercises: change(d.exercises) }))}
         catalog={catalog}
         past={past !== null}
-        legEvent={legEvent}
+        event={event}
       />
 
       {!workout.local && <WorkoutPhoto workoutId={workout.id} url={workout.photo_url} />}

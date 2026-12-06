@@ -28,6 +28,21 @@ function api(extra: Parameters<typeof mockApi>[0] = {}) {
 }
 
 describe('Quests tab', () => {
+  it("shows this week's event, whichever it is", async () => {
+    api({ 'GET /api/quests': [200, { ...BOARD, weekly_event: 'cardio_x2' }] });
+    renderApp('/quests');
+    expect(await screen.findByRole('heading', { name: 'Cardio x2' })).toBeVisible();
+    expect(screen.getByText(/Every cardio minute pays double/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Do some cardio' })).toBeVisible();
+  });
+
+  it('shows no event card in a week without one', async () => {
+    api({ 'GET /api/quests': [200, { ...BOARD, weekly_event: null }] });
+    renderApp('/quests');
+    await screen.findByRole('region', { name: 'Crew climbs 4,000 pts this week' });
+    expect(screen.queryByText('Timed event')).toBeNull();
+  });
+
   it('shows the crew quest, event, bounty and weekly quests', async () => {
     api();
     renderApp('/quests');
@@ -35,6 +50,7 @@ describe('Quests tab', () => {
     expect(crew).toHaveTextContent('1,345 pts to go.');
     expect(within(crew).getByText(/Maxo 620/)).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Leg day x2' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Train legs' })).toBeVisible();
     expect(screen.getByText(/Maxo leads with 4,310 pts/)).toBeVisible();
     const legs = screen.getByRole('progressbar', { name: 'Leg day, twice' });
     expect(legs).toHaveAttribute('aria-valuenow', '1');
