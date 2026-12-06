@@ -1,5 +1,6 @@
 """Pure ATUS Climb rules: camps, order, goal streaks and 'you vs 4 weeks ago'."""
 
+from bisect import bisect_right
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -13,28 +14,43 @@ STRENGTH_LIFTS = ("squat", "bench", "deadlift")
 
 @dataclass(frozen=True, slots=True)
 class CampScale:
-    """Camps every `step` points; the last of `count` camps is the summit."""
+    """The points at each camp, from Rookie at 0 up to the summit, always climbing."""
 
-    step: int
-    count: int
+    points: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.points) < 2 or self.points[0] != 0:
+            raise ValueError("camps start at 0 and need a summit")
+        if any(b <= a for a, b in zip(self.points, self.points[1:])):
+            raise ValueError("each camp needs more points than the one below")
+
+    @classmethod
+    def linear(cls, step: int, count: int, higher: tuple[int, ...] = ()) -> "CampScale":
+        """`count` camps every `step` points, then the `higher` ones further up."""
+        return cls(tuple(step * i for i in range(count)) + higher)
+
+    @property
+    def step(self) -> int:
+        """Points to the first camp; how far apart the lower camps are."""
+        return self.points[1]
 
     @property
     def summit(self) -> int:
         """Points at the top camp."""
-        return self.step * (self.count - 1)
+        return self.points[-1]
 
 
 def rank_for(points: int, scale: CampScale) -> int:
     """The camp index reached with these points (0 = Rookie)."""
-    return max(0, min(scale.count - 1, points // scale.step))
+    return max(0, bisect_right(scale.points, points) - 1)
 
 
 def next_camp(points: int, scale: CampScale) -> tuple[int, int] | None:
     """(next camp index, points still needed), or None at the summit."""
     rank = rank_for(points, scale)
-    if rank >= scale.count - 1:
+    if rank >= len(scale.points) - 1:
         return None
-    return rank + 1, (rank + 1) * scale.step - points
+    return rank + 1, scale.points[rank + 1] - points
 
 
 def rank_order(entries: Iterable[T], key: Callable[[T], tuple[int, str]]) -> list[T]:

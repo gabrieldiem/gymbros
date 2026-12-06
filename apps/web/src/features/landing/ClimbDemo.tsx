@@ -12,7 +12,7 @@ import { lineItemText } from '../train/format';
 import styles from './LandingPage.module.css';
 import {
   rankSample,
-  SAMPLE_CAMP_STEP,
+  SAMPLE_CAMPS,
   SAMPLE_SUMMIT,
   SAMPLE_WEEKLY_TARGET,
   SAMPLE_YOU,
@@ -55,7 +55,7 @@ export function ClimbDemo({
 
   return (
     <>
-      {map(<TrailMap standings={standings} summit={SAMPLE_SUMMIT} campStep={SAMPLE_CAMP_STEP} />)}
+      {map(<TrailMap standings={standings} camps={SAMPLE_CAMPS} />)}
       <section className={styles.demo} aria-labelledby="demo-title">
         <h2 id="demo-title">{t('landing_demo_title')}</h2>
         <p className={styles.muted}>{t('landing_demo_sub')}</p>

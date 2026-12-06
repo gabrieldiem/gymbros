@@ -15,6 +15,8 @@ from urllib.parse import quote
 
 from dotenv import load_dotenv
 
+from services.climb_rules import CampScale
+
 load_dotenv()
 
 APP_ENVS = ("development", "test", "production")
@@ -68,6 +70,8 @@ class Settings:
     scoring_steps_daily_cap: int = 20_000
     game_rank_step: int = 1500
     game_rank_count: int = 7
+    # Camps above the last of the evenly spaced ones, each further than the one before.
+    game_high_camps: str = "12000,18000,30000,50000"
     game_week_scale: int = 1500
     game_bodyweight_kg: int = 80
     # The week's twist, taken in turn from this list (ids in resources/weekly_events.json), one per
@@ -226,6 +230,21 @@ class Settings:
         if self.social_notification_days < 1:
             raise ValueError("social.notification_days must be positive")
         self._validate_weekly_events()
+        self._validate_camps()
+
+    def _validate_camps(self) -> None:
+        """The all-time camps parse and climb (CampScale checks the order)."""
+        if self.game_rank_count < 2:
+            raise ValueError("game.rank_count needs a camp above Rookie")
+        try:
+            self.all_time_camps()
+        except ValueError as error:
+            raise ValueError(f"game.high_camps: {error}") from error
+
+    def all_time_camps(self) -> CampScale:
+        """The all-time climb: `rank_count` camps `rank_step` apart, then `high_camps`."""
+        higher = tuple(int(p) for p in self.game_high_camps.split(",") if p.strip())
+        return CampScale.linear(self.game_rank_step, self.game_rank_count, higher)
 
     def _validate_weekly_events(self) -> None:
         """The anchor is a Monday. The event ids are checked against their definitions when the

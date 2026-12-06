@@ -55,6 +55,7 @@ class ClimbService:
             mode=mode,
             camp_step=scale.step,
             summit=scale.summit,
+            camps=scale.points,
             weekly_target=self._weekly_target,
             standings=standings,
             me=me,

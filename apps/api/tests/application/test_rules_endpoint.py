@@ -14,6 +14,8 @@ async def test_rules_need_no_sign_in_and_match_the_settings(client):
     assert body["bounty"] == 150
     assert body["duel_win"] == 150
     assert body["rank_step"] == 1500
+    assert body["camps"][-1] == 50000
+    assert body["rank_count"] == len(body["camps"]) == 11
     assert body["swim_km_factor"] == 4
 
 

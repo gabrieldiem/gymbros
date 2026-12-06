@@ -8,7 +8,7 @@ Use these names in code (tables, classes, endpoints), API fields and UI copy. Ad
 | Member | A user inside a crew | `member` |
 | Invite code | The code a member shares so a friend can join the crew (case-insensitive, 8 characters when generated) | `invite_code` |
 | ATUS Climb | The trail-map leaderboard. Also the name of the first tab | `climb` |
-| Camp | A rank checkpoint on the trail (Rookie … Unstoppable) | `rank` (index 0 to 6) |
+| Camp | A rank checkpoint on the trail (Rookie … Legend) | `rank` (index 0 to 10; 0 to 6 in week mode) |
 | Rope order | The ranked list of members under the map | `standings` |
 | Climb change | How a finished workout moved you on the all-time rope: points and camp before and after, who you passed | `climb` |
 | What's new | The list of shipped features, and the one quiet notification that announces them | `whats_new` |

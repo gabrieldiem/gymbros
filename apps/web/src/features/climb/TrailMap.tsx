@@ -15,6 +15,7 @@ import {
   type Point,
   type TagSide,
 } from './trail';
+import { trailFraction, type Camps } from './camps';
 import styles from './TrailMap.module.css';
 import { useClimbAnimation } from './useClimbAnimation';
 import { inkOn, memberColorHex } from '../../components/memberColor';
@@ -27,12 +28,11 @@ const TAG_AT: Record<TagSide, { x?: number; y: number; textAnchor?: 'start' | 'e
   right: { x: 24, y: 1, textAnchor: 'start' },
 };
 const CONTOURS = buildContours();
-const CAMPS = 7;
 
 type Props = {
   standings: Standing[];
-  summit: number;
-  campStep: number;
+  /** The value at each camp, Rookie first; the last is the summit. */
+  camps: Camps;
   /** Your all-time fraction before the workout you just finished, to animate the climb. */
   climbFrom?: number | undefined;
   /** How a camp's value reads, for a climb that isn't in points. */
@@ -42,21 +42,22 @@ type Props = {
   corner?: ReactNode;
 };
 
-function Camps({
-  campStep,
+function CampMarks({
+  camps,
   campValue,
 }: {
-  campStep: number;
+  camps: Camps;
   campValue?: ((value: number) => string) | undefined;
 }) {
   const { t, n } = useI18n();
+  const last = camps.length - 1;
   return (
     <g>
-      {Array.from({ length: CAMPS }, (_, i) => {
-        const p = TRAIL.pointAt(i / (CAMPS - 1));
+      {camps.map((value, i) => {
+        const p = TRAIL.pointAt(i / last);
         const name = t(`rank_${i}` as MessageKey);
-        const pts = campValue ? campValue(campStep * i) : t('pts_n', { n: n(campStep * i) });
-        if (i === CAMPS - 1) {
+        const pts = campValue ? campValue(value) : t('pts_n', { n: n(value) });
+        if (i === last) {
           return (
             <g key={i}>
               <path d={`M${p.x} ${p.y + 2}V${p.y - 36}`} stroke="#F2F2EE" strokeWidth="3" />
@@ -97,19 +98,11 @@ function Camps({
 }
 
 /** The topographic trail map with every member's marker placed by points. */
-export function TrailMap({
-  standings,
-  summit,
-  campStep,
-  climbFrom,
-  onClimbDone,
-  campValue,
-  corner,
-}: Props) {
+export function TrailMap({ standings, camps, climbFrom, onClimbDone, campValue, corner }: Props) {
   const { t, n } = useI18n();
   const targets = useMemo(
-    () => Object.fromEntries(standings.map((s) => [s.user_id, Math.min(1, s.points / summit)])),
-    [standings, summit],
+    () => Object.fromEntries(standings.map((s) => [s.user_id, trailFraction(s.points, camps)])),
+    [standings, camps],
   );
   const me = standings.find((s) => s.is_me);
   const climbing = climbFrom !== undefined && me !== undefined;
@@ -196,7 +189,7 @@ export function TrailMap({
             strokeDashoffset={1 - myFraction}
           />
         )}
-        <Camps campStep={campStep} campValue={campValue} />
+        <CampMarks camps={camps} campValue={campValue} />
         <g aria-hidden="true">
           {drawOrder.map((index) => {
             const s = standings[index];

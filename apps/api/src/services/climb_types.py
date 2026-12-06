@@ -39,6 +39,7 @@ class ClimbView:
     mode: Mode
     camp_step: int
     summit: int
+    camps: tuple[int, ...]
     weekly_target: int
     standings: tuple[Standing, ...]
     me: Standing

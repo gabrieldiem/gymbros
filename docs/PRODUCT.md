@@ -138,7 +138,7 @@ The logger shows your current PR on each exercise, the last-time values per set 
 
 ## Ranks (lifetime, ATUS Climb camps)
 
-Seven camps at 1,500-point steps, with the summit at 9,000. In "This week" mode the map scales to a 1,500-point week.
+Seven camps at 1,500-point steps up to Unstoppable at 9,000 (`game.rank_step`, `game.rank_count`), then four higher camps, each further than the one before (`game.high_camps`), with the summit, Legend, at 50,000, the same as the Legend badge. Adding the higher camps changed nobody's rank. The camps sit evenly along the trail, so a marker's place is read between the two camps around it. In "This week" mode the map keeps seven even camps on a 1,500-point week.
 
 | # | EN | ES | From |
 |---|---|---|---|
@@ -149,10 +149,14 @@ Seven camps at 1,500-point steps, with the summit at 9,000. In "This week" mode 
 | 4 | Beast | Bestia | 6,000 |
 | 5 | Titan | Titán | 7,500 |
 | 6 | Unstoppable | Imparable | 9,000 |
+| 7 | Colossus | Coloso | 12,000 (+3,000) |
+| 8 | Mythic | Mítico | 18,000 (+6,000) |
+| 9 | Immortal | Inmortal | 30,000 (+12,000) |
+| 10 | Legend | Leyenda | 50,000 (+20,000) |
 
 ## ATUS Climb (the leaderboard)
 
-- A topographic SVG map with a winding trail from Rookie (bottom) to Unstoppable (summit). Each person's marker sits along the trail by points. Markers that would overlap are nudged along the trail's normal.
+- A topographic SVG map with a winding trail from Rookie (bottom) to Legend (summit). Each person's marker sits along the trail by points. Markers that would overlap are nudged along the trail's normal.
 - Toggle between **All time** and **This week**.
 - Your marker is volt yellow with a halo. A red dot means training now. 🎯 marks the bounty target.
 - After finishing a workout, your marker animates up the trail, and a toast announces who you passed.

@@ -52,7 +52,7 @@ class GameNumbers:
     pr: int
     weekly_goal: int
     weekly_target: int
-    rank_step: int
+    camps: tuple[int, ...]
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "GameNumbers":
@@ -63,7 +63,7 @@ class GameNumbers:
             pr=settings.scoring_pr,
             weekly_goal=settings.scoring_weekly_goal,
             weekly_target=settings.game_weekly_target,
-            rank_step=settings.game_rank_step,
+            camps=settings.all_time_camps().points,
         )
 
 
@@ -96,10 +96,22 @@ _COPY: dict[str, dict[str, Any]] = {
         "pays_set": "for every set",
         "pays_pr": "for every PR",
         "pays_goal": "for {target} workouts in a week",
-        "camps": "Seven camps to the summit",
+        "camps": "{count} camps to the summit",
         "here": "you start here",
         "pts": "{points} pts",
-        "ranks": ["Rookie", "Grinder", "Iron", "Steel", "Beast", "Titan", "Unstoppable"],
+        "ranks": [
+            "Rookie",
+            "Grinder",
+            "Iron",
+            "Steel",
+            "Beast",
+            "Titan",
+            "Unstoppable",
+            "Colossus",
+            "Mythic",
+            "Immortal",
+            "Legend",
+        ],
         "tagline": "Better than yesterday.",
         "why": "You're getting this because you created a GYMBROS account.",
         "stop": "Stop these emails",
@@ -124,10 +136,22 @@ _COPY: dict[str, dict[str, Any]] = {
         "pays_set": "por cada set",
         "pays_pr": "por cada PR",
         "pays_goal": "por {target} entrenos en una semana",
-        "camps": "Siete campamentos hasta la cima",
+        "camps": "{count} campamentos hasta la cima",
         "here": "empiezas aquí",
         "pts": "{points} pts",
-        "ranks": ["Novato", "Guerrero", "Hierro", "Acero", "Bestia", "Titán", "Imparable"],
+        "ranks": [
+            "Novato",
+            "Guerrero",
+            "Hierro",
+            "Acero",
+            "Bestia",
+            "Titán",
+            "Imparable",
+            "Coloso",
+            "Mítico",
+            "Inmortal",
+            "Leyenda",
+        ],
         "tagline": "Mejor que ayer.",
         "why": "Recibes este email porque creaste una cuenta en GYMBROS.",
         "stop": "No recibir más estos emails",
@@ -140,11 +164,19 @@ def _thousands(language: str, value: int) -> str:
 
 
 def _camps(copy: dict, language: str, numbers: GameNumbers) -> list[tuple[str, str]]:
+    """From the summit down. A camp with no name yet is left out rather than misnamed."""
     ranks = copy["ranks"]
     return [
-        (ranks[i], copy["pts"].format(points=_thousands(language, i * numbers.rank_step)))
-        for i in range(len(ranks) - 1, -1, -1)
+        (ranks[i], copy["pts"].format(points=_thousands(language, points)))
+        for i, points in reversed(list(enumerate(numbers.camps[: len(ranks)])))
     ]
+
+
+def _camp_block(copy: dict, language: str, numbers: GameNumbers) -> str:
+    camps = _camps(copy, language, numbers)
+    return block(
+        title(copy["camps"].format(count=len(camps))) + ladder(camps, copy["here"]), top=44
+    )
 
 
 def _moves(copy: dict) -> list[tuple[str, str]]:
@@ -178,7 +210,7 @@ def welcome_email(  # pylint: disable=too-many-arguments,too-many-positional-arg
         block(button(copy["cta"], app_url), top=24),
         block(title(copy["moves"]) + steps(_moves(copy)), top=44),
         block(title(copy["pays"]) + scoreboard(pays), top=14),
-        block(title(copy["camps"]) + ladder(_camps(copy, code, numbers), copy["here"]), top=44),
+        _camp_block(copy, code, numbers),
         '<tr><td height="34" style="height:34px;font-size:0;line-height:0;">&nbsp;</td></tr>',
         band(app_url, code, copy["tagline"], button(copy["cta"], app_url, on_volt=True)),
         footer(copy["why"], stop_link(copy["stop"], stop.url) if stop else ""),
