@@ -139,7 +139,8 @@ describe('Quests sections', () => {
       points: {
         showed_up: 50,
         completed_set: 5,
-        leg_event_set_bonus: 5,
+        event_set_bonus: 5,
+        event_cardio_minute_bonus: 2,
         volume_kg_per_point: 100,
         cardio_minute: 2,
         cardio_effort_km: 8,

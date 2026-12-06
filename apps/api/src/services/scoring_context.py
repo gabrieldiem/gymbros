@@ -9,10 +9,10 @@ from db.tables.workout import Workout
 from services.member import Member
 from services.scoring_types import History, WeekState
 from services.training_rules import goal_streak_before, local_noon, week_start
+from services.weekly_event_calendar import WeeklyEventCalendar
 
 # Goal streaks longer than a year pay the same capped amount; no need to look further back.
 _STREAK_LOOKBACK = timedelta(weeks=53)
-LEG_DAY_X2 = "leg_day_x2"
 
 
 class ScoringContextBuilder:
@@ -23,12 +23,12 @@ class ScoringContextBuilder:
         workouts: WorkoutRepository,
         records: PersonalRecordRepository,
         weekly_target: int,
-        weekly_event: str,
+        events: WeeklyEventCalendar,
     ) -> None:
         self._workouts = workouts
         self._records = records
         self._weekly_target = weekly_target
-        self._weekly_event = weekly_event
+        self._events = events
 
     async def history(
         self, member: Member, workout: Workout, moment: datetime, before: datetime | None = None
@@ -61,11 +61,12 @@ class ScoringContextBuilder:
         )
 
     async def week(self, member: Member, moment: datetime) -> WeekState:
-        """Workouts so far in the crew-local week of `moment` and the goal streak before it."""
+        """Workouts so far in the crew-local week of `moment`, the goal streak before it and the
+        week's event."""
         this_week = week_start(moment, member.crew.time_zone)
         counts = await self._workouts.count_by_week(member.user.id, this_week - _STREAK_LOOKBACK)
         return WeekState(
             workouts_before=counts.get(this_week, 0),
             previous_goal_streak=goal_streak_before(this_week, counts, self._weekly_target),
-            leg_event_active=self._weekly_event == LEG_DAY_X2,
+            event=await self._events.event_for(member.crew, this_week),
         )

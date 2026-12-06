@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Climb } from './climb';
 import { apiRequest } from './client';
 import type { Actor, PostedSet } from './social';
+import type { WeeklyEvent } from './train';
 import type { LineItem } from './train';
 import { liveInterval } from './liveInterval';
 
@@ -135,6 +136,8 @@ export type WorkoutDetail = {
   line_items: LineItem[];
   /** Until when you can edit it. Null: you can't any more. */
   editable_until?: string | null;
+  /** While it can be changed: the event of its week, so the editor marks what it boosts. */
+  weekly_event?: WeeklyEvent | null;
 };
 
 export type LiftPoint = { week_start: string; e1rm: number };

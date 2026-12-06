@@ -11,6 +11,7 @@ from services.catalog import CUSTOM_EXERCISE
 from models.climb import ClimbChangeModel
 from models.gyms import GymName
 from models.me import Color
+from models.weekly_events import WeeklyEventModel
 
 WorkoutName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 
@@ -100,6 +101,8 @@ class WorkoutResponse(BaseModel):
     started_at: datetime
     exercises: list[ExerciseOutput]
     live_points: int
+    # The event of the workout's week, which for a past day can be last week's.
+    weekly_event: WeeklyEventModel | None = None
 
 
 class RecentWorkoutModel(BaseModel):
@@ -172,7 +175,8 @@ class WeekResponse(BaseModel):
 
     workouts: int
     target: int
-    leg_event_active: bool
+    # This week's event, or None while events are off.
+    event: WeeklyEventModel | None
     event_ends_at: datetime | None
     past_days: list[PastDayModel]
 

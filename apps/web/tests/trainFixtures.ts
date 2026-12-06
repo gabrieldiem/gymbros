@@ -1,4 +1,4 @@
-import type { Catalog, FinishResult, SetData, Workout } from '../src/api/train';
+import type { Catalog, FinishResult, SetData, WeeklyEvent, Workout } from '../src/api/train';
 
 export const CATALOG: Catalog = {
   exercises: [
@@ -66,7 +66,8 @@ export const CATALOG: Catalog = {
   points: {
     showed_up: 50,
     completed_set: 5,
-    leg_event_set_bonus: 5,
+    event_set_bonus: 5,
+    event_cardio_minute_bonus: 2,
     volume_kg_per_point: 100,
     cardio_minute: 2,
     cardio_effort_km: 8,
@@ -81,7 +82,14 @@ export const CATALOG: Catalog = {
     stretching: 25,
     weekly_target: 3,
   },
-  weekly_event: 'leg_day_x2',
+};
+
+/** This week's event, as the server sends it: Leg day x2, boosting the catalog's squat. */
+export const LEG_DAY: WeeklyEvent = { id: 'leg_day_x2', boost: 'sets', exercise_ids: ['squat'] };
+export const PUSH_DAY: WeeklyEvent = {
+  id: 'push_day_x2',
+  boost: 'sets',
+  exercise_ids: ['bench', 'ohp'],
 };
 
 export const set = (load_kg: number | null, reps: number | null, done = false): SetData => ({

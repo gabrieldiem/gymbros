@@ -22,6 +22,8 @@ from services.errors import UnknownExerciseForHistory, WorkoutNotFound
 from services.member import Member
 from services.training_rules import estimated_1rm, is_completed, week_start
 from services.workout_mapping import to_entries, to_workout_log
+from services.weekly_event_calendar import WeeklyEventCalendar
+from services.weekly_events import WeeklyEvent
 from services.workout_types import ExerciseEntry
 
 HEATMAP_DAYS = 84
@@ -62,6 +64,8 @@ class WorkoutDetail:
     line_items: tuple[PointEvent, ...]
     # Until when you can change it. None: you can't any more.
     editable_until: datetime | None = None
+    # While it can be changed: the event of its week, which the editor marks.
+    event: WeeklyEvent | None = None
 
 
 class MeStatsService:
@@ -77,9 +81,11 @@ class MeStatsService:
         now: Callable[[], datetime],
         events: PointEventRepository,
         edit_window: timedelta,
+        weekly_events: WeeklyEventCalendar,
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._events = events
+        self._weekly_events = weekly_events
         self._edit_window = edit_window
         self._climb = climb
         self._workouts, self._stats, self._records, self._badges = repos
@@ -102,12 +108,17 @@ class MeStatsService:
         )
         done = tuple(entry for entry in exercises if entry.sets)
         paid = tuple(await self._events.for_workout(workout.id))
+        editable_until = self._editable_until(paid)
+        event = None
+        if editable_until is not None:
+            event = await self._weekly_events.event_at(member.crew, workout.finished_at)
         return WorkoutDetail(
             workout=workout,
             sets=sum(len(entry.sets) for entry in done),
             exercises=done,
             line_items=paid,
-            editable_until=self._editable_until(paid),
+            editable_until=editable_until,
+            event=event,
         )
 
     def _editable_until(self, paid: tuple[PointEvent, ...]) -> datetime | None:

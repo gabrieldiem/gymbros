@@ -23,6 +23,7 @@ from models.compete import (
 )
 from models.photos import photo_url
 from models.social_mappers import to_actor
+from models.weekly_events import to_weekly_event
 from models.workouts import LineItemModel, SetModel
 from db.tables.workout import Workout
 from services.compete_types import BadgeView, QuestBoard
@@ -169,6 +170,7 @@ def to_workout_detail(detail: WorkoutDetail) -> WorkoutDetailResponse:
             LineItemModel(key=e.key, vars=e.vars, points=e.points) for e in detail.line_items
         ],
         editable_until=detail.editable_until,
+        weekly_event=to_weekly_event(detail.event),
     )
 
 

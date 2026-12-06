@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'weekly-events': {
+    title: 'wn_weekly_events_title',
+    body: 'wn_weekly_events_body',
+    points: 'wn_weekly_events_points',
+  },
   'elite-badges': {
     title: 'wn_elite_badges_title',
     body: 'wn_elite_badges_body',

@@ -33,7 +33,8 @@ Points are computed server-side when a workout is finished. Values live in `apps
 |---|---|---|
 | Showed up | 50 | Workout with ≥1 completed set |
 | Completed set | 5 each | Cardio entries count as one set |
-| Leg day x2 event | +5 per leg set | Only while the weekly event is active |
+| Weekly event: a set event (Leg, Push or Pull day x2) | +5 per set it boosts | Only in a week with that event (see Weekly event) |
+| Weekly event: Cardio x2 | +2 per cardio minute | Only in a Cardio x2 week; doubles the cardio minute rate |
 | Volume | 1 per 100 kg | Σ load × reps; bodyweight load = 80 kg + added kg (v1: fixed 80, profile bodyweight later) |
 | Cardio time | 2 per minute | |
 | Cardio distance | 8 per run-equivalent km | A swim km counts as 4, a rowing km as 0.8. Capped at 20 km/h equivalent, so a typo can't pay |
@@ -183,7 +184,10 @@ Every uploaded image is rebuilt from its pixels on the server, so location, came
 - **Crew quest:** the crew climbs 4,000 pts in a week → +200 each. Shown as a stacked bar per person.
 - **Duels:** a 1v1 until Sunday night, by points or by bench volume, with a stake ("Loser buys the protein shakes"). The opponent accepts or declines. The winner gets 150 once the week is over (paid into the new week); a tie pays nobody.
 - **Bounty:** every week the bounty is on the all-time leader; the first member to pass them that week takes 150 (then it's claimed until Monday). Checked after quests and the crew quest, before badges.
-- **Weekly event:** one twist per week, shown as a timed event with how long it has left until Sunday night. v1 has only "Leg day x2" (EN prototype name "Leg storm"; the app uses "Leg day x2" in both languages until the backlog decision closes). Every set of a leg exercise pays the bonus, in any workout, whatever the routine: squat, RDL, leg press, lunge and leg curl (the catalog's Legs group), each marked x2 in the logger and the exercise picker. It is always on in v1 (`game.weekly_event` in settings.json).
+- **Weekly event:** one twist per crew-local week, shown as a timed event with how long it has left until Sunday night. The events take turns, in the order of `game.weekly_events` in settings.json: **Leg day x2** (every set of a Legs exercise), **Push day x2** and **Pull day x2** (every set of an exercise the catalog marks push or pull, whatever its group), each paying `scoring.event_set_bonus` (+5) per set, and **Cardio x2** (`scoring.event_cardio_minute_bonus`, +2 per cardio minute, which doubles the minute rate, so runners and swimmers get a week too). It pays in any workout, whatever the routine, and the exercises it boosts are marked x2 in the logger and the exercise picker. Stretching and custom exercises never count.
+  - **Schedule.** `game.weekly_event_anchor` (a Monday, 2026-11-30) gets the first event and each week after it the next, starting over at the end; weeks before the anchor count as Leg day x2, the only event before the rotation. The schedule depends only on the date, so a restart or a deploy picks up where the calendar is.
+  - **A week keeps its event.** The first time a crew's week is needed, its event is stored (`weekly_events`, one row per crew and week). A changed rotation only reaches weeks that haven't started, and a workout logged or edited into last week pays last week's event.
+  - `GAME_WEEKLY_EVENTS=none` turns events off. The definitions live in `resources/weekly_events.json`; names and descriptions in the web catalogs.
 
 ## Badges (45)
 

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from services.catalog import Exercise
 from services.training_rules import LoggedSet
+from services.weekly_events import WeeklyEvent
 from settings import Settings
 
 
@@ -37,11 +38,11 @@ class History:
 
 @dataclass(frozen=True, slots=True)
 class WeekState:
-    """The member's week before this workout, in crew time."""
+    """The member's week before this workout, in crew time, and that week's event (None: none)."""
 
     workouts_before: int
     previous_goal_streak: int
-    leg_event_active: bool
+    event: WeeklyEvent | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +52,7 @@ class ScoringRules:
 
     showed_up: int
     completed_set: int
-    leg_event_set_bonus: int
+    event_set_bonus: int
     volume_kg_per_point: int
     cardio_minute: int
     cardio_effort_km: int
@@ -66,6 +67,7 @@ class ScoringRules:
     bodyweight_kg: float
     steps_per_point: int = 250
     steps_daily_cap: int = 20_000
+    event_cardio_minute_bonus: int = 2
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "ScoringRules":
@@ -73,7 +75,7 @@ class ScoringRules:
         return cls(
             showed_up=settings.scoring_showed_up,
             completed_set=settings.scoring_completed_set,
-            leg_event_set_bonus=settings.scoring_leg_event_set_bonus,
+            event_set_bonus=settings.scoring_event_set_bonus,
             volume_kg_per_point=settings.scoring_volume_kg_per_point,
             cardio_minute=settings.scoring_cardio_minute,
             cardio_effort_km=settings.scoring_cardio_effort_km,
@@ -88,6 +90,7 @@ class ScoringRules:
             bodyweight_kg=settings.game_bodyweight_kg,
             steps_per_point=settings.scoring_steps_per_point,
             steps_daily_cap=settings.scoring_steps_daily_cap,
+            event_cardio_minute_bonus=settings.scoring_event_cardio_minute_bonus,
         )
 
 

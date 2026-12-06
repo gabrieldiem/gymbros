@@ -284,9 +284,31 @@ export const es = {
   goal_eq: 'Meta semanal cumplida. Cada entreno extra sigue sumando.',
   goal_gt: '{n} entrenos esta semana, {x} por encima de tu meta.',
   pips_label: '{n} de {target} entrenos esta semana',
-  leg_event_name: 'Leg day x2',
-  leg_event_tag: 'Los sets de piernas pagan el doble',
-  leg_bonus: 'x2',
+  ev_leg_day_x2: 'Leg day x2',
+  ev_leg_day_x2_desc:
+    'Cada set de un ejercicio de piernas paga el doble, en cualquier entreno, hasta el domingo por la noche.',
+  ev_leg_day_x2_tag: 'Los sets de piernas pagan el doble',
+  ev_leg_day_x2_earn: '{w}: cada set de piernas esta semana',
+  ev_leg_day_x2_cta: 'A hacer leg day',
+  ev_push_day_x2: 'Push day x2',
+  ev_push_day_x2_desc:
+    'Cada set de push, del Bench press a los Dips, paga el doble, en cualquier entreno, hasta el domingo por la noche.',
+  ev_push_day_x2_tag: 'Los sets de push pagan el doble',
+  ev_push_day_x2_earn: '{w}: cada set de push esta semana',
+  ev_push_day_x2_cta: 'A hacer push day',
+  ev_pull_day_x2: 'Pull day x2',
+  ev_pull_day_x2_desc:
+    'Cada set de pull, del Deadlift al Barbell curl, paga el doble, en cualquier entreno, hasta el domingo por la noche.',
+  ev_pull_day_x2_tag: 'Los sets de pull pagan el doble',
+  ev_pull_day_x2_earn: '{w}: cada set de pull esta semana',
+  ev_pull_day_x2_cta: 'A hacer pull day',
+  ev_cardio_x2: 'Cardio x2',
+  ev_cardio_x2_desc:
+    'Cada minuto de cardio paga el doble: correr, nadar, remar o boxear, hasta el domingo por la noche.',
+  ev_cardio_x2_tag: 'Los minutos de cardio pagan el doble',
+  ev_cardio_x2_earn: '{w}: cada minuto de cardio esta semana',
+  ev_cardio_x2_cta: 'A hacer cardio',
+  event_bonus: 'x2',
   event_kicker: 'Evento por tiempo limitado',
   event_left: 'Quedan {x}',
   dur_dh: '{d} d {h} h',
@@ -306,7 +328,6 @@ export const es = {
   up_to: '{per}, hasta {max}',
   e_better: 'Mejor que la última vez',
   e_pr: 'Un PR nuevo',
-  e_leg: '{w}: cada set de piernas esta semana',
   e_vol: 'Cada {kg} kg que mueves',
   e_cardio: 'Cada minuto de cardio',
   e_distance: 'Cada km corriendo (un km nadando vale {n})',
@@ -402,6 +423,11 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_weekly_events_title: 'Un evento nuevo cada semana',
+  wn_weekly_events_body:
+    'Leg day x2 ahora se turna con Push day x2, Pull day x2 y Cardio x2: un evento por semana, hasta el domingo por la noche.',
+  wn_weekly_events_points:
+    'Mira el evento de la semana en ATUS Climb y Retos\nLo que suma doble aparece con x2 al registrar\nCardio x2 duplica cada minuto de cardio, así quienes corren o nadan también tienen su semana',
   wn_steps_title: 'Tus pasos ya cuentan',
   wn_steps_body: 'Registra tus pasos de un día o de varios a la vez, y sube con tu equipo.',
   wn_steps_points:
@@ -680,6 +706,8 @@ export const es = {
   ln_set1: '1 set completado',
   ln_sets: '{n} sets completados',
   ln_leg_event: '{w}: {n} sets de piernas',
+  ln_event: '{w}: {n} sets',
+  ln_event_cardio: '{w}: {minutes} minutos de cardio',
   ln_vol: '{kg} kg movidos',
   ln_cardio: '{minutes} minutos de cardio',
   ln_pr: 'Nuevo PR: {x}',
@@ -917,9 +945,6 @@ export const es = {
   quest_cardio_d: 'Correr, nadar o remar: todo cuenta.',
   unit_t: '{n} t',
   unit_min: '{n} min',
-  weather_desc:
-    'Cada set de un ejercicio de piernas paga el doble, en cualquier entreno, hasta el domingo por la noche.',
-  weather_cta: 'A hacer leg day',
   bounty_title: 'Recompensa por {name}',
   bounty_body:
     '{name} lidera con {pts} pts. Supera a {name} antes del domingo por la noche y te llevas {n} pts extra.',

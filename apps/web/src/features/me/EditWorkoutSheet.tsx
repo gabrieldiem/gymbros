@@ -68,7 +68,7 @@ export function EditWorkoutSheet({ workout, onClose }: Props) {
             onChange={(change) => setDraft((d) => ({ ...d, exercises: change(d.exercises) }))}
             catalog={catalog}
             past
-            legEvent={catalog.weekly_event === 'leg_day_x2'}
+            event={workout.weekly_event ?? null}
           />
           <p className={styles.note}>{t('edit_hint')}</p>
           <FormError error={edit.error} />

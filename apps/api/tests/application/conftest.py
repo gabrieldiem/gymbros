@@ -18,6 +18,14 @@ def no_clock_badges(monkeypatch):
     monkeypatch.setattr("services.badges.DAWN_BEFORE_HOUR", 0)
 
 
+@pytest.fixture(autouse=True)
+def leg_day_every_week(monkeypatch):
+    """The rotation gives each week a different event, and these tests run at the real time, so
+    the points they expect would depend on the week the suite runs. Pinned to the one event they
+    were written for; the rotation has tests of its own."""
+    monkeypatch.setattr("dependencies.weekly_event_rotation", ("leg_day_x2",))
+
+
 @pytest.fixture
 async def crew(db_session):
     """A crew with invite code IRONRIDGE."""

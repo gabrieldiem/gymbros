@@ -28,7 +28,7 @@ import { CATALOG, FINISHED, makeWorkout } from './trainFixtures';
 const WEEK = {
   workouts: 1,
   target: 3,
-  leg_event_active: false,
+  event: null,
   event_ends_at: null,
   past_days: [],
 };

@@ -2,7 +2,7 @@
 
 import asyncio
 from functools import cache
-from datetime import timedelta
+from datetime import date, timedelta
 from logging import Logger
 from typing import AsyncIterator
 
@@ -37,6 +37,7 @@ from db.repositories.point_event_repository import PointEventRepository
 from db.repositories.session_repository import SessionRepository
 from db.repositories.step_repository import StepRepository
 from db.repositories.user_repository import UserRepository
+from db.repositories.weekly_event_repository import WeeklyEventRepository
 from db.repositories.workout_photo_repository import WorkoutPhotoRepository
 from db.repositories.workout_repository import WorkoutRepository
 from db.repositories.workout_stats_repository import WorkoutStatsRepository
@@ -82,6 +83,8 @@ from services.training_now_service import TrainingNowService
 from services.workout_finisher import WorkoutFinisher
 from services.workout_photo_service import WorkoutPhotoService
 from services.workout_service import WorkoutService
+from services.weekly_event_calendar import WeeklyEventCalendar
+from services.weekly_events import parse_rotation
 from services.whats_new import load_whats_new
 from settings import Settings
 
@@ -97,6 +100,9 @@ session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
     engine, expire_on_commit=False
 )
 session_tokens = SessionTokens(settings.session_secret)
+# Checked at import, so a rotation naming an event that doesn't exist stops the api from starting.
+weekly_event_rotation = parse_rotation(settings.game_weekly_events)
+weekly_event_anchor = date.fromisoformat(settings.game_weekly_event_anchor)
 
 
 def get_settings() -> Settings:
@@ -307,8 +313,20 @@ def _context(session: AsyncSession) -> ScoringContextBuilder:
         WorkoutRepository(session),
         PersonalRecordRepository(session),
         weekly_target=settings.game_weekly_target,
-        weekly_event=settings.game_weekly_event,
+        events=build_weekly_event_calendar(session),
     )
+
+
+def build_weekly_event_calendar(session: AsyncSession) -> WeeklyEventCalendar:
+    """WeeklyEventCalendar wired to a session and the rotation in settings."""
+    return WeeklyEventCalendar(
+        WeeklyEventRepository(session), weekly_event_rotation, weekly_event_anchor
+    )
+
+
+def get_weekly_event_calendar(session: AsyncSession = DB_SESSION) -> WeeklyEventCalendar:
+    """FastAPI dependency provider for WeeklyEventCalendar."""
+    return build_weekly_event_calendar(session)
 
 
 def _notifier(session: AsyncSession) -> Notifier:
@@ -499,9 +517,9 @@ def build_quest_service(session: AsyncSession) -> QuestService:
             "crew_quest": settings.scoring_crew_quest,
             "bounty": settings.scoring_bounty,
             "duel_win": settings.scoring_duel_win,
-            "weekly_event": settings.game_weekly_event,
         },
         utc_now,
+        build_weekly_event_calendar(session),
     )
 
 
@@ -564,7 +582,7 @@ def get_recap_service(session: AsyncSession = DB_SESSION) -> RecapService:
         (PointEventRepository(session), WorkoutRepository(session), CrewRepository(session)),
         get_hall_of_fame_service(session),
         build_quest_service(session),
-        (settings.game_weekly_target, settings.game_weekly_event or None),
+        (settings.game_weekly_target, build_weekly_event_calendar(session)),
         utc_now,
     )
 
@@ -625,4 +643,5 @@ def get_me_stats_service(session: AsyncSession = DB_SESSION) -> MeStatsService:
         utc_now,
         PointEventRepository(session),
         timedelta(days=settings.game_edit_workout_days),
+        build_weekly_event_calendar(session),
     )

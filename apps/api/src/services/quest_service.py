@@ -16,6 +16,7 @@ from services.member import Member
 from services.quests import WeekActivity, load_quests, quest_progress, week_activity
 from services.scoring_types import LineItem
 from services.training_rules import week_start
+from services.weekly_event_calendar import WeeklyEventCalendar
 from services.workout_mapping import to_workout_log
 
 QUEST_KEY = "ln_quest"
@@ -33,7 +34,9 @@ class QuestService:
         catalog: Catalog,
         settings: dict[str, int | float | str],
         now: Callable[[], datetime],
+        weekly_events: WeeklyEventCalendar,
     ) -> None:
+        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._workouts, self._events, self._crews, self._users = repos
         self._catalog = catalog
         self._bodyweight = float(settings["bodyweight_kg"])
@@ -41,7 +44,7 @@ class QuestService:
         self._crew_bonus = int(settings["crew_quest"])
         self._bounty = int(settings["bounty"])
         self._duel_points = int(settings["duel_win"])
-        self._weekly_event = str(settings["weekly_event"]) or None
+        self._weekly_events = weekly_events
         self._now = now
 
     async def board(self, member: Member) -> QuestBoard:
@@ -60,9 +63,13 @@ class QuestService:
             quests=tuple(quests),
             crew_quest=await self._crew_quest(member, week),
             bounty=await self.bounty(member),
-            weekly_event=self._weekly_event,
+            weekly_event=await self._event_id(member, week),
             duel_points=self._duel_points,
         )
+
+    async def _event_id(self, member: Member, week: date) -> str | None:
+        event = await self._weekly_events.event_for(member.crew, week)
+        return event.id if event else None
 
     async def claim_quests(self, member: Member, week: date) -> list[LineItem]:
         """Pay every quest completed that week and not paid yet."""

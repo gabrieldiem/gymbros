@@ -1,6 +1,7 @@
 import type { MessageKey } from '../../i18n/en';
 import type { Vars } from '../../i18n/translate';
 import type { Exercise, LineItem, SetData } from '../../api/train';
+import { eventCopy } from '../../components/weeklyEvent';
 import { DEFAULT_BAR_KG, disksOf } from './barbell';
 
 type T = (key: MessageKey, vars?: Vars) => string;
@@ -55,6 +56,12 @@ export function formatPrevious(exercise: Exercise, set: SetData | undefined, n: 
   return `${prefix} × ${set.reps ?? 0}`;
 }
 
+/** A weekly event's name, or its id if this build has no copy for it yet. */
+function eventName(t: T, id: string | number | undefined): string {
+  const copy = eventCopy(String(id ?? ''));
+  return copy ? t(copy.name) : String(id ?? '');
+}
+
 /** A score line item (key + vars from the API) as copy in the current language. */
 export function lineItemText(item: LineItem, exercises: Exercise[], t: T, n: N): string {
   const { key, vars } = item;
@@ -63,8 +70,13 @@ export function lineItemText(item: LineItem, exercises: Exercise[], t: T, n: N):
       return vars.n === 1 ? t('ln_set1') : t('ln_sets', { n: Number(vars.n) });
     case 'ln_streak':
       return vars.weeks === 1 ? t('ln_streak1') : t('ln_streak', { weeks: Number(vars.weeks) });
+    // Before the rotation, the only event: rows stored then keep this key.
     case 'ln_leg_event':
-      return t('ln_leg_event', { w: t('leg_event_name'), n: Number(vars.n) });
+      return t('ln_leg_event', { w: t('ev_leg_day_x2'), n: Number(vars.n) });
+    case 'ln_event':
+      return t('ln_event', { w: eventName(t, vars.event), n: Number(vars.n) });
+    case 'ln_event_cardio':
+      return t('ln_event_cardio', { w: eventName(t, vars.event), minutes: Number(vars.minutes) });
     case 'ln_pr': {
       const exercise = exercises.find((e) => e.id === vars.exercise_id);
       const bar = vars.bar_kg === undefined ? null : Number(vars.bar_kg);

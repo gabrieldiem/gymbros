@@ -13,9 +13,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router';
-import type { Catalog, RecentWorkout, Week } from '../../api/train';
+import type { Catalog, RecentWorkout, WeeklyEvent, Week } from '../../api/train';
 import { FormError } from '../../components/FormError';
 import { Pips } from '../../components/Pips';
+import { eventBoosts, eventCopy } from '../../components/weeklyEvent';
 import { useI18n } from '../../i18n/context';
 import { formatDay } from '../../i18n/formatDay';
 import { goalText } from './goalText';
@@ -57,10 +58,10 @@ export function RoutinePicker(props: Props) {
   const { catalog, week, starting, error, pastDay, gym, onGym } = props;
   const { onStart, onPickPastDay, onClearPastDay, recent, onRepeat } = props;
   const { t, lang } = useI18n();
-  const legEvent = week?.leg_event_active ?? catalog.weekly_event === 'leg_day_x2';
+  const event = week?.event ?? null;
+  const eventTag = eventCopy(event?.id)?.tag;
   const exerciseName = (id: string) => catalog.exercises.find((e) => e.id === id)?.name ?? id;
-  const hasLegs = (ids: string[]) =>
-    ids.some((id) => catalog.exercises.find((e) => e.id === id)?.group === 'Legs');
+  const boosted = (ids: string[]) => ids.some((id) => eventBoosts(event, id));
 
   return (
     <section aria-labelledby="page-title">
@@ -135,19 +136,19 @@ export function RoutinePicker(props: Props) {
                 {routine.name}
               </h3>
               <p>{routine.exercise_ids.map(exerciseName).join(', ')}</p>
-              {legEvent && hasLegs(routine.exercise_ids) && (
-                <span className={styles.tag}>{t('leg_event_tag')}</span>
+              {eventTag && boosted(routine.exercise_ids) && (
+                <span className={styles.tag}>{t(eventTag)}</span>
               )}
             </button>
           );
         })}
       </div>
-      <EarnList catalog={catalog} legEvent={legEvent} />
+      <EarnList catalog={catalog} event={event} />
     </section>
   );
 }
 
-function EarnList({ catalog, legEvent }: { catalog: Catalog; legEvent: boolean }) {
+function EarnList({ catalog, event }: { catalog: Catalog; event: WeeklyEvent | null }) {
   const { t, n } = useI18n();
   const p = catalog.points;
   const swimFactor = catalog.exercises.find((e) => e.id === 'swim')?.km_factor ?? 1;
@@ -165,7 +166,12 @@ function EarnList({ catalog, legEvent }: { catalog: Catalog; legEvent: boolean }
     [t('e_cardio'), n(p.cardio_minute)],
     [t('e_distance', { n: swimFactor }), n(p.cardio_effort_km)],
   ];
-  if (legEvent) rows.push([t('e_leg', { w: t('leg_event_name') }), `+${n(p.leg_event_set_bonus)}`]);
+  const copy = eventCopy(event?.id);
+  if (event && copy) {
+    const bonus =
+      event.boost === 'cardio_minutes' ? p.event_cardio_minute_bonus : p.event_set_bonus;
+    rows.push([t(copy.earn, { w: t(copy.name) }), `+${n(bonus)}`]);
+  }
   return (
     <>
       <h2>{t('earn_title')}</h2>

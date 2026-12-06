@@ -112,7 +112,10 @@ describe('Timed event', () => {
   it('says how long is left', () => {
     render(
       <I18nProvider>
-        <TimedEventChip endsAt={new Date(Date.now() + 2 * 86_400_000 + 3_660_000).toISOString()} />
+        <TimedEventChip
+          eventId="leg_day_x2"
+          endsAt={new Date(Date.now() + 2 * 86_400_000 + 3_660_000).toISOString()}
+        />
       </I18nProvider>,
     );
     expect(screen.getByText('Leg day x2')).toBeVisible();
@@ -122,7 +125,7 @@ describe('Timed event', () => {
   it('drops the countdown when the event has ended', () => {
     render(
       <I18nProvider>
-        <TimedEventChip endsAt={new Date(Date.now() - 1000).toISOString()} />
+        <TimedEventChip eventId="leg_day_x2" endsAt={new Date(Date.now() - 1000).toISOString()} />
       </I18nProvider>,
     );
     expect(screen.queryByText(/left$/)).toBeNull();

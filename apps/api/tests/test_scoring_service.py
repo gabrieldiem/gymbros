@@ -8,6 +8,7 @@ from dataclasses import replace
 import pytest
 
 from services.catalog import load_catalog
+from services.weekly_events import weekly_event
 from services.scoring_service import (
     History,
     LoggedExercise,
@@ -22,7 +23,7 @@ CATALOG = load_catalog()
 RULES = ScoringRules(
     showed_up=50,
     completed_set=5,
-    leg_event_set_bonus=5,
+    event_set_bonus=5,
     volume_kg_per_point=100,
     cardio_minute=2,
     cardio_effort_km=8,
@@ -35,9 +36,14 @@ RULES = ScoringRules(
     stretching=25,
     weekly_target=3,
     bodyweight_kg=80,
+    event_cardio_minute_bonus=2,
 )
+LEG_DAY = weekly_event("leg_day_x2")
+PUSH_DAY = weekly_event("push_day_x2")
+PULL_DAY = weekly_event("pull_day_x2")
+CARDIO_X2 = weekly_event("cardio_x2")
 NO_HISTORY = History(personal_records={}, previous_routine_volume_kg=None)
-FIRST_OF_WEEK = WeekState(workouts_before=0, previous_goal_streak=0, leg_event_active=False)
+FIRST_OF_WEEK = WeekState(workouts_before=0, previous_goal_streak=0)
 
 
 def lift(exercise_id: str, *sets: tuple[float, int], done: bool = True) -> LoggedExercise:
@@ -107,18 +113,66 @@ def test_completed_set_counts_a_cardio_entry_as_one_set():
     assert items(result)["ln_sets"] == ({"n": 1}, 5)
 
 
-# --- Leg day x2 event ---------------------------------------------------------------------
+# --- Weekly event -------------------------------------------------------------------------
 
 
 def test_leg_day_x2_pays_5_per_leg_set_while_the_event_is_active():
-    week = replace(FIRST_OF_WEEK, leg_event_active=True)
+    week = replace(FIRST_OF_WEEK, event=LEG_DAY)
     result = score(workout(lift("squat", (100, 5), (100, 5)), lift("bench", (60, 5))), week=week)
-    assert items(result)["ln_leg_event"] == ({"n": 2}, 10)
+    assert items(result)["ln_event"] == ({"event": "leg_day_x2", "n": 2}, 10)
 
 
-def test_leg_day_x2_pays_nothing_when_the_event_is_off():
-    result = score(workout(lift("squat", (100, 5))))
-    assert "ln_leg_event" not in items(result)
+def test_weekly_event_pays_nothing_when_there_is_no_event():
+    result = score(workout(lift("squat", (100, 5)), cardio("run", 30)))
+    assert "ln_event" not in items(result)
+    assert "ln_event_cardio" not in items(result)
+
+
+def test_push_day_x2_pays_5_per_push_set_from_any_group():
+    week = replace(FIRST_OF_WEEK, event=PUSH_DAY)
+    log = workout(lift("bench", (60, 5)), lift("ohp", (40, 5)), lift("row", (60, 5)))
+    assert items(score(log, week=week))["ln_event"] == ({"event": "push_day_x2", "n": 2}, 10)
+
+
+def test_pull_day_x2_pays_5_per_pull_set_from_any_group():
+    week = replace(FIRST_OF_WEEK, event=PULL_DAY)
+    log = workout(lift("row", (60, 5), (60, 5)), lift("curl", (20, 10)), lift("squat", (80, 5)))
+    assert items(score(log, week=week))["ln_event"] == ({"event": "pull_day_x2", "n": 3}, 15)
+
+
+def test_a_set_event_pays_nothing_for_a_workout_without_its_sets():
+    week = replace(FIRST_OF_WEEK, event=PULL_DAY)
+    assert "ln_event" not in items(score(workout(lift("bench", (60, 5))), week=week))
+
+
+def test_a_set_event_ignores_unchecked_sets():
+    week = replace(FIRST_OF_WEEK, event=LEG_DAY)
+    log = workout(lift("squat", (100, 5)), lift("squat", (100, 5), done=False))
+    assert items(score(log, week=week))["ln_event"] == ({"event": "leg_day_x2", "n": 1}, 5)
+
+
+def test_cardio_x2_pays_2_more_per_cardio_minute():
+    week = replace(FIRST_OF_WEEK, event=CARDIO_X2)
+    result = items(score(workout(cardio("run", 20), cardio("swim", 30)), week=week))
+    assert result["ln_event_cardio"] == ({"event": "cardio_x2", "minutes": 50}, 100)
+    assert result["ln_cardio"] == ({"minutes": 50}, 100)
+
+
+def test_cardio_x2_pays_nothing_for_lifts():
+    week = replace(FIRST_OF_WEEK, event=CARDIO_X2)
+    assert "ln_event_cardio" not in items(score(workout(lift("squat", (100, 5))), week=week))
+
+
+def test_weekly_event_bonus_comes_from_the_rules():
+    rules = replace(RULES, event_set_bonus=7, event_cardio_minute_bonus=3)
+    legs = score(
+        workout(lift("squat", (100, 5))), week=replace(FIRST_OF_WEEK, event=LEG_DAY), rules=rules
+    )
+    assert items(legs)["ln_event"][1] == 7
+    run = score(
+        workout(cardio("run", 10)), week=replace(FIRST_OF_WEEK, event=CARDIO_X2), rules=rules
+    )
+    assert items(run)["ln_event_cardio"][1] == 30
 
 
 # --- Volume -------------------------------------------------------------------------------
@@ -397,7 +451,7 @@ def test_weekly_goal_pays_nothing_before_the_third_workout():
 
 
 def test_goal_streak_pays_20_per_week_with_the_weekly_goal():
-    week = WeekState(workouts_before=2, previous_goal_streak=2, leg_event_active=False)
+    week = WeekState(workouts_before=2, previous_goal_streak=2)
     assert items(score(workout(lift("curl", (30, 10))), week=week))["ln_streak"] == (
         {"weeks": 3},
         60,
@@ -405,7 +459,7 @@ def test_goal_streak_pays_20_per_week_with_the_weekly_goal():
 
 
 def test_goal_streak_is_capped_at_100():
-    week = WeekState(workouts_before=2, previous_goal_streak=9, leg_event_active=False)
+    week = WeekState(workouts_before=2, previous_goal_streak=9)
     assert items(score(workout(lift("curl", (30, 10))), week=week))["ln_streak"] == (
         {"weeks": 10},
         100,
@@ -464,12 +518,12 @@ def test_better_than_last_time_needs_a_previous_session():
 
 def test_line_items_are_keys_and_vars_in_a_stable_order_and_total_is_their_sum():
     history = History(personal_records={"squat": 100.0}, previous_routine_volume_kg=500)
-    week = WeekState(workouts_before=2, previous_goal_streak=1, leg_event_active=True)
+    week = WeekState(workouts_before=2, previous_goal_streak=1, event=LEG_DAY)
     result = score(workout(lift("squat", (100, 5), (100, 5)), routine_id="legs"), history, week)
     assert [item.key for item in result.line_items] == [
         "ln_show",
         "ln_sets",
-        "ln_leg_event",
+        "ln_event",
         "ln_vol",
         "ln_pr",
         "ln_goal",
@@ -488,13 +542,13 @@ def test_point_values_come_from_the_rules_not_the_code():
 
 
 def test_leg_day_x2_pays_every_leg_exercise_in_any_workout():
-    week = replace(FIRST_OF_WEEK, leg_event_active=True)
+    week = replace(FIRST_OF_WEEK, event=LEG_DAY)
     # No routine at all, and a lunge among presses: what counts is the exercise.
     result = score(workout(lift("lunge", (20, 10), (20, 10)), lift("bench", (60, 5))), week=week)
-    assert items(result)["ln_leg_event"] == ({"n": 2}, 10)
+    assert items(result)["ln_event"] == ({"event": "leg_day_x2", "n": 2}, 10)
     for exercise_id in ("squat", "rdl", "legpress", "legcurl"):
         one = score(workout(lift(exercise_id, (40, 5))), week=week)
-        assert items(one)["ln_leg_event"] == ({"n": 1}, 5)
+        assert items(one)["ln_event"] == ({"event": "leg_day_x2", "n": 1}, 5)
 
 
 # --- Stretching ----------------------------------------------------------------------------
@@ -530,7 +584,7 @@ def test_stretching_alone_pays_only_the_fixed_points():
 
 
 def test_stretching_alone_doesnt_pay_the_weekly_goal():
-    week = WeekState(workouts_before=2, previous_goal_streak=3, leg_event_active=False)
+    week = WeekState(workouts_before=2, previous_goal_streak=3)
     result = score(workout(stretching()), week=week)
     assert [item.key for item in result.line_items] == ["ln_stretch"]
 

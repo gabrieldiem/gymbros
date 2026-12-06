@@ -4,12 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { clearOfflineData } from '../src/features/train/offlineStore';
 import { makeMe, mockApi, renderApp } from './renderApp';
-import { CATALOG, FINISHED, makeWorkout } from './trainFixtures';
+import { CATALOG, FINISHED, LEG_DAY, makeWorkout, PUSH_DAY } from './trainFixtures';
 
 const WEEK = {
   workouts: 1,
   target: 3,
-  leg_event_active: true,
+  event: LEG_DAY,
+  event_ends_at: '2026-11-08T02:59:59Z',
   past_days: [
     { day: '2026-11-01', workouts: 0 },
     { day: '2026-10-31', workouts: 1 },
@@ -261,6 +262,28 @@ describe('Train: the timed event', () => {
     const bench = within(screen.getByRole('article', { name: 'Bench press' }));
     expect(bench.queryByText('x2')).toBeNull();
   });
+
+  it("marks what the workout's own week boosts, which for a past day can be last week's", async () => {
+    trainApi({
+      'GET /api/workouts/active': [
+        200,
+        makeWorkout({
+          routine_id: null,
+          performed_on: '2026-11-01',
+          weekly_event: PUSH_DAY,
+          exercises: [
+            { exercise_id: 'squat', sets: [], previous_sets: [] },
+            { exercise_id: 'bench', sets: [], previous_sets: [] },
+          ],
+        }),
+      ],
+    });
+    renderApp('/train');
+    const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
+    expect(bench.getByText('x2')).toBeVisible();
+    const squat = within(screen.getByRole('article', { name: 'Back squat' }));
+    expect(squat.queryByText('x2')).toBeNull();
+  });
 });
 
 describe('Train: stretching', () => {
@@ -469,6 +492,26 @@ describe('Train: start screen', () => {
       'Bench press, Overhead press',
     );
     expect(screen.getByText('Hit 3 workouts in a week').nextSibling).toHaveTextContent('150');
+  });
+
+  it("tags the routines this week's event boosts and says what it pays", async () => {
+    trainApi({ 'GET /api/workouts/week': [200, { ...WEEK, event: PUSH_DAY }] });
+    renderApp('/train');
+    const pushDay = await screen.findByRole('button', { name: /Push day/ });
+    expect(within(pushDay).getByText('Push sets pay double')).toBeVisible();
+    const legDay = screen.getByRole('button', { name: /Leg day/ });
+    expect(within(legDay).queryByText(/pay double/)).toBeNull();
+    expect(screen.getByText('Push day x2: each push set this week').nextSibling).toHaveTextContent(
+      '+5',
+    );
+  });
+
+  it('shows no event when the week has none', async () => {
+    trainApi({ 'GET /api/workouts/week': [200, { ...WEEK, event: null, event_ends_at: null }] });
+    renderApp('/train');
+    await screen.findByRole('button', { name: /Push day/ });
+    expect(screen.queryByText(/pay double/)).toBeNull();
+    expect(screen.queryByText(/this week$/)).toBeNull();
   });
 
   it('puts building your own first, then steps, then the routines', async () => {

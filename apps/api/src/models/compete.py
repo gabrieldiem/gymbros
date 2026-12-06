@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from models.climb import ClimbResponse
 from models.social import ActorModel
+from models.weekly_events import WeeklyEventModel
 from models.workouts import LineItemModel, SetModel
 
 DuelMetric = Literal["points", "bench_volume"]
@@ -194,6 +195,8 @@ class WorkoutDetailResponse(BaseModel):
     exercises: list[WorkoutDetailExercise]
     line_items: list[LineItemModel]
     editable_until: datetime | None = None
+    # While it can be changed: the event of its week, so the editor can mark what it boosts.
+    weekly_event: WeeklyEventModel | None = None
 
 
 class MeStatsResponse(BaseModel):

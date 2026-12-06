@@ -49,4 +49,3 @@ class CatalogResponse(BaseModel):
     routines: list[RoutineModel]
     # Point values from settings.json, shown in "How you earn points". Never computed with.
     points: ScoringRules
-    weekly_event: str | None
