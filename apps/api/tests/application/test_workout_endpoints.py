@@ -132,12 +132,10 @@ async def test_live_points_include_the_leg_day_event(client, member):
     workout = (await start(client)).json()
     response = await save(client, workout["id"], [{"exercise_id": "squat", "sets": [done(60, 5)]}])
     assert response.json()["live_points"] == 50 + 5 + 5 + 3
-    assert response.json()["weekly_event"] == {
-        "id": "leg_day_x2",
-        "boost": "sets",
-        "group": "Legs",
-        "ppl": None,
-    }
+    event = response.json()["weekly_event"]
+    assert (event["id"], event["boost"]) == ("leg_day_x2", "sets")
+    assert {"squat", "rdl", "lunge"} <= set(event["exercise_ids"])
+    assert "bench" not in event["exercise_ids"]
 
 
 async def test_save_rejects_unknown_exercises_and_bad_numbers(client, member):

@@ -2,22 +2,23 @@
 
 from pydantic import BaseModel
 
+from services.catalog import load_catalog
 from services.weekly_events import WeeklyEvent
 
 
 class WeeklyEventModel(BaseModel):
-    """A weekly event: its id (copy lives in the web app), what it boosts (`sets` or
-    `cardio_minutes`), and for a set boost the exercises' `group` and/or `ppl` it matches, so the
-    logger can mark them. The points come from the server, never from these."""
+    """A weekly event: its id (the copy lives in the web app), what it boosts (`sets` or
+    `cardio_minutes`), and the catalog exercises it boosts, which the logger marks x2. The web app
+    never decides what counts; it shows this list."""
 
     id: str
     boost: str
-    group: str | None = None
-    ppl: str | None = None
+    exercise_ids: list[str]
 
 
 def to_weekly_event(event: WeeklyEvent | None) -> WeeklyEventModel | None:
     """The model, or None for a week without an event."""
     if event is None:
         return None
-    return WeeklyEventModel(id=event.id, boost=event.boost, group=event.group, ppl=event.ppl)
+    boosted = [e.id for e in load_catalog().exercises if event.boosts(e)]
+    return WeeklyEventModel(id=event.id, boost=event.boost, exercise_ids=boosted)

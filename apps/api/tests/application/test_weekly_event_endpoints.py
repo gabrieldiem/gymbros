@@ -24,7 +24,9 @@ def push_day_this_week(monkeypatch):
 
 async def test_every_screen_shows_this_weeks_event(client, member):
     week = (await client.get("/api/workouts/week")).json()
-    assert week["event"] == {"id": "push_day_x2", "boost": "sets", "group": None, "ppl": "push"}
+    assert (week["event"]["id"], week["event"]["boost"]) == ("push_day_x2", "sets")
+    assert {"bench", "ohp", "dips"} <= set(week["event"]["exercise_ids"])
+    assert not {"squat", "row", "run"} & set(week["event"]["exercise_ids"])
     assert (await client.get("/api/quests")).json()["weekly_event"] == "push_day_x2"
     # The recap's last slide is about the week it leads into.
     assert (await client.get("/api/recap")).json()["weekly_event"] == "push_day_x2"
