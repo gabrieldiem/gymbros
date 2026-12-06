@@ -570,6 +570,7 @@ describe('Train: start screen', () => {
     expect(disks).toHaveValue(40);
     expect(disks).not.toHaveAttribute('placeholder');
     expect(bench.getByLabelText('Bench press, set 2, reps')).toHaveValue(7);
+    expect(bench.queryByText('Loaded to beat last time')).toBeNull();
   });
 
   it('has nothing to repeat before your first workout', async () => {

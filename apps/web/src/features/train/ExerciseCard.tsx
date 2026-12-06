@@ -151,7 +151,8 @@ export function ExerciseCard(props: Props) {
         </span>
       </header>
       <div className={styles.meta}>
-        {!past && entry.previous_sets.length > 0 && (
+        {/* Only while it holds numbers loaded to beat: not on a repeat, or sets you typed. */}
+        {!past && entry.previous_sets.length > 0 && entry.sets.some(isSuggestion) && (
           <p className={styles.beat}>
             <TrendingUp size={15} aria-hidden="true" /> {t('beat')}
           </p>
