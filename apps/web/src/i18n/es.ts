@@ -201,7 +201,7 @@ export const es = {
   legal_notice: 'Al entrar aceptas:',
   legal_terms: 'Términos del servicio',
   legal_privacy: 'Política de privacidad',
-  legal_updated: 'Última actualización: 3 de noviembre de 2026',
+  legal_updated: 'Última actualización: 6 de diciembre de 2026',
   legal_contact_fallback: 'quien gestiona esta copia de GYMBROS',
   legal_back: 'Volver a GYMBROS',
   privacy_intro:
@@ -211,16 +211,19 @@ export const es = {
     'Cuando entras con Google, GYMBROS solo pide tu perfil básico y tu email (los permisos openid, email y profile). De ahí guardamos tu nombre, tu email y el ID de tu cuenta de Google. No guardamos tu foto de perfil de Google, nunca vemos tu contraseña de Google y no tenemos acceso a tu Gmail, Drive, Contactos, Calendario ni a nada más de tu cuenta de Google.',
   privacy_collect_h: 'Otros datos que guardamos',
   privacy_collect:
-    'Lo que añades, si decides hacerlo: tus entrenos, sets, pesos, tiempos, distancias, los nombres de tus gimnasios y dónde están si los pones en el mapa, una foto de un entreno, los pasos que registras, una foto de perfil, comentarios, fotos con las que respondes publicaciones, reacciones, duelos, los comentarios que nos envías y ajustes. Lo que la app calcula a partir de eso: tus puntos, rangos, PR, logros y notificaciones. Si un administrador te invita por email, tu dirección se usa para enviar ese email y no se guarda hasta que entras. Como la mayoría de los sitios web, nuestros servidores también guardan registros técnicos de las peticiones, incluidos tu dirección IP y el tipo de navegador, para que el servicio funcione y para resolver problemas.',
+    'Lo que añades, si decides hacerlo: tus entrenos, sets, pesos, tiempos, distancias, los nombres de tus gimnasios y dónde están si los pones en el mapa, una foto de un entreno, los pasos que registras, una foto de perfil, comentarios, fotos con las que respondes publicaciones, reacciones, duelos, los comentarios que nos envías y ajustes. Cuándo aceptaste los términos, y qué versión. Lo que la app calcula a partir de eso: tus puntos, rangos, PR, logros y notificaciones. Si un administrador te invita por email, tu dirección se usa para enviar ese email y no se guarda hasta que entras. Como la mayoría de los sitios web, nuestros servidores también guardan registros técnicos de las peticiones, incluidos tu dirección IP y el tipo de navegador, para que el servicio funcione y para resolver problemas.',
+  privacy_health_h: 'Entrenos e información de salud',
+  privacy_health:
+    'Lo que registras de tus entrenos, como pesos, tiempos, distancias y pasos, puede decir algo sobre tu salud y tu forma física. Tú eliges qué registrar, y nada es obligatorio. GYMBROS no es una historia clínica ni un servicio de salud, no está pensado para guardar información médica y no está sujeto a las normas que se aplican a médicos, hospitales o aseguradoras de salud. No registres enfermedades, lesiones, medicación ni nada que no quieras que vea tu equipo.',
   privacy_use_h: 'Cómo usamos tus datos',
   privacy_use:
     'Solo para ofrecer y mejorar las funciones de GYMBROS. El ID de tu cuenta de Google y tu email te identifican en la misma cuenta cada vez. Tu nombre se muestra a tu equipo en la clasificación, el muro y las notificaciones. Tu email también se usa para enviarte el email de bienvenida y, salvo que los desactives en ajustes o con el enlace de cada uno, un resumen semanal de tu semana y mensajes de quienes llevan GYMBROS. Tus entrenos se usan para puntuarlos, clasificar a tu equipo, mostrar tu progreso y publicarlos en el muro de tu equipo. Los comentarios que envías se leen para mejorar la app. No hay anuncios ni herramientas de analítica.',
   privacy_who_h: 'Con quién los compartimos',
   privacy_who:
-    'Tu equipo ve tu nombre, foto, entrenos, pasos, gimnasios y dónde están en el mapa, fotos de entrenos y de comentarios, puntos, rangos, PR, logros, comentarios y reacciones, pero no tu email. Los administradores de GYMBROS pueden ver los datos de la cuenta, incluidos tu email, tu foto de perfil y los comentarios que envías. Cuatro proveedores tratan datos para nosotros, solo para que el servicio funcione: Google (inicio de sesión), OpenStreetMap (recibe lo que buscas al ubicar un gimnasio, a través de nuestro servidor, así que no quién buscó, y tu navegador carga sus imágenes de mapa directamente, lo que le muestra tu dirección IP), Resend (recibe tu nombre, tu email y el contenido de cada email, que puede incluir los nombres y números semanales de tu equipo, para entregarlo) y Amazon Web Services (aloja los servidores y la base de datos, en Brasil). Si abres un gimnasio en Google Maps, a esa visita se le aplica la política de Google. No vendemos tus datos ni los transferimos a nadie más, salvo que la ley lo exija.',
+    'Tu equipo ve tu nombre, foto, entrenos, pasos, gimnasios y dónde están en el mapa, fotos de entrenos y de comentarios, puntos, rangos, PR, logros, comentarios y reacciones, pero no tu email. Los administradores de GYMBROS pueden ver los datos de la cuenta, incluidos tu email, tu foto de perfil y los comentarios que envías. Cuatro proveedores tratan datos para nosotros, solo para que el servicio funcione: Google (inicio de sesión), OpenStreetMap (recibe lo que buscas al ubicar un gimnasio, a través de nuestro servidor, así que no quién buscó, y tu navegador carga sus imágenes de mapa directamente, lo que le muestra tu dirección IP), Resend (recibe tu nombre, tu email y el contenido de cada email, que puede incluir los nombres y números semanales de tu equipo, para entregarlo) y Amazon Web Services (aloja los servidores y la base de datos, en Brasil). Si abres un gimnasio en Google Maps, a esa visita se le aplica la política de Google. No vendemos tus datos ni los transferimos a nadie más, salvo que la ley lo exija. Todo lo que ve tu equipo también puede copiarlo, hacerle captura o compartirlo fuera de GYMBROS, y no podemos controlarlo ni deshacerlo.',
   privacy_protect_h: 'Cómo protegemos tus datos',
   privacy_protect:
-    'Todo el tráfico de GYMBROS va cifrado con HTTPS. La base de datos no es accesible desde internet: solo puede conectarse el propio servidor de la app. La cookie que mantiene tu sesión no puede leerse desde scripts y solo se envía por HTTPS, y el servidor guarda solo un hash con clave, no su valor. GYMBROS no te pide contraseña. Las fotos que subes se reducen primero en tu dispositivo, lo que elimina sus metadatos, como dónde se tomaron, y solo pueden abrirlas los miembros de tu equipo con sesión iniciada. Solo los administradores indicados en la configuración del servidor pueden abrir el área de administración, y cada cambio que hacen queda en un registro.',
+    'Todo el tráfico de GYMBROS va cifrado con HTTPS. La base de datos no es accesible desde internet: solo puede conectarse el propio servidor de la app. La cookie que mantiene tu sesión no puede leerse desde scripts y solo se envía por HTTPS, y el servidor guarda solo un hash con clave, no su valor. GYMBROS no te pide contraseña. Las fotos que subes se reducen primero en tu dispositivo, lo que elimina sus metadatos, como dónde se tomaron, y solo pueden abrirlas los miembros de tu equipo con sesión iniciada. Solo los administradores indicados en la configuración del servidor pueden abrir el área de administración, y cada cambio que hacen queda en un registro. Aun así, ningún sistema es perfectamente seguro: no podemos garantizar que tus datos nunca se pierdan, se filtren o se accedan sin permiso, y los compartes con GYMBROS sabiéndolo.',
   privacy_keep_h: 'Cuánto tiempo los guardamos y cómo borrarlos',
   privacy_keep:
     'Guardamos tu cuenta y tus entrenos hasta que los borres. Para borrarlo todo, abre Ajustes y elige Borrar cuenta: tu cuenta, entrenos, fotos, gimnasios, puntos, publicaciones, comentarios, reacciones y los comentarios que nos enviaste se eliminan de nuestra base de datos en el momento, incluidos tus datos de Google. También puedes pedirnos que lo hagamos escribiendo a {email}. Lo que puede quedar: tu nombre en notificaciones de otros miembros y en sus registros de recompensas o duelos que te mencionen, los registros del servidor hasta que se borren, los registros de entrega de Resend según su política, y una entrada en el registro de administración que solo contiene un ID interno. Las sesiones caducan a los 30 días. Las notificaciones antiguas se eliminan a los 60 días, la próxima vez que su dueño las abra.',
@@ -239,28 +242,58 @@ export const es = {
   privacy_changes:
     'Si cambiamos cómo usamos tus datos, te avisaremos en la app antes de que el cambio se aplique y actualizaremos la fecha de arriba. ¿Dudas? Escribe a {email}.',
   terms_intro:
-    'Estos términos se aplican cuando usas GYMBROS, un registro de entrenos gratuito para pequeños equipos de amigos. “Nosotros” significa quien gestiona esta copia.',
+    'Estos términos se aplican cuando usas GYMBROS, un registro de entrenos gratuito para pequeños equipos de amigos. GYMBROS es un proyecto personal: lo crean y lo gestionan particulares, no una empresa, un gimnasio ni un profesional de la salud. “Nosotros” significa quien crea y gestiona esta copia, y “tú”, la persona que la usa. Léelos, sobre todo las secciones de riesgo, responsabilidad y limitación de responsabilidad: limitan lo que te debemos.',
+  terms_accept_h: 'Aceptar estos términos',
+  terms_accept:
+    'Al entrar o usar GYMBROS aceptas estos términos y la política de privacidad. Antes de poder usar la app también se te pide que lo confirmes, y se registra cuándo lo hiciste. Si no estás de acuerdo, no uses GYMBROS. Si eres menor de edad donde vives, tu madre, padre o tutor legal tiene que leer y aceptar estos términos por ti, y es responsable de supervisar tus entrenos.',
   terms_service_h: 'El servicio',
   terms_service:
-    'GYMBROS es gratis. Puede cambiar o dejar de funcionar en cualquier momento, así que no es un lugar seguro para guardar tu única copia de nada.',
+    'GYMBROS es gratis. Te permite registrar tus entrenos y los convierte en puntos en una clasificación compartida. Puede cambiar, fallar o dejar de funcionar en cualquier momento, con o sin aviso, así que no es un lugar seguro para guardar tu única copia de nada.',
   terms_account_h: 'Tu cuenta',
   terms_account:
-    'Entras con tu propia cuenta de Google y debes tener al menos 13 años. Eres responsable de lo que ocurra con tu cuenta.',
-  terms_safety_h: 'Entrena con cabeza',
-  terms_safety:
-    'GYMBROS no es consejo médico ni profesional, y los puntos nunca son motivo para seguir con dolor. Entrenas bajo tu propia responsabilidad. Consulta a un médico si tienes dudas y para si algo te duele.',
+    'Entras con tu propia cuenta de Google y debes tener al menos 13 años. No compartas tu cuenta. Eres responsable de todo lo que ocurra con tu cuenta, y de cualquier clave de API que crees y de cada herramienta o agente de IA al que se la des.',
+  terms_advice_h: 'No es consejo médico, deportivo ni profesional',
+  terms_advice:
+    'Nada en GYMBROS es consejo médico, de salud, de nutrición, de fisioterapia ni de entrenamiento, y usarlo no crea ninguna relación médico–paciente, entrenador–cliente ni de ningún otro tipo profesional. Las rutinas, los ejercicios, los pesos y reps sugeridos, “cargado para superar la última vez”, la calculadora de discos, los 1RM estimados, los eventos semanales, los retos, los duelos y cualquier otro número de la app son mecánicas de juego y cuentas aproximadas, no recomendaciones de que nada de eso sea adecuado o seguro para ti. Consulta siempre a un médico antes de empezar o cambiar un plan de entrenamiento, sobre todo si tienes una enfermedad o una lesión, estás embarazada o llevas tiempo sin entrenar.',
+  terms_risk_h: 'Hacer ejercicio tiene riesgos, y tú los aceptas',
+  terms_risk:
+    'El ejercicio físico, incluidos levantar pesas, correr, nadar, los deportes de combate, el cardio, la calistenia y los estiramientos, conlleva un riesgo inherente de lesiones, incluidas lesiones graves y permanentes, enfermedad, discapacidad y muerte, y de daños materiales. Estos riesgos existen aunque entrenes con cuidado y buena técnica. Al usar GYMBROS confirmas que entiendes estos riesgos y que los aceptas todos de forma libre y voluntaria, conocidos o no. Para de inmediato y busca ayuda médica si sientes dolor, mareo, desvanecimiento, falta de aire o cualquier cosa extraña.',
+  terms_yours_h: 'Eres responsable de lo que haces',
+  terms_yours:
+    'Solo tú decides si entrenas, qué entrenas, cuánto, cada cuánto, dónde y con quién, y solo tú eres responsable de esas decisiones y de sus consecuencias. Nosotros no estamos ahí: no vemos, supervisamos, revisamos ni aprobamos lo que haces, cómo lo haces, el equipo que usas ni el lugar donde lo haces. GYMBROS solo guarda lo que decides registrar. Usa una técnica correcta, un spotter y equipo de seguridad, respeta las normas de tu gimnasio y no mires el móvil mientras corres, vas en bici o cruzas una calle. Si entrenas con alguien o cerca de alguien, eres responsable de tus propios actos hacia esa persona.',
+  terms_game_h: 'Los puntos son un juego, no un motivo para lesionarte',
+  terms_game:
+    'Los puntos, rangos, rachas, recompensas, duelos, retos, eventos y clasificaciones existen solo por diversión. Nunca son un motivo para entrenar lesionado, enfermo o agotado, para levantar más de lo que puedes con seguridad ni para saltarte el descanso. Si el juego te empuja alguna vez hacia algo que no te parece seguro, el que se equivoca es el juego: ignóralo. Los puntos, rangos y logros no tienen valor económico.',
+  terms_places_h: 'Otras personas, lugares y servicios',
+  terms_places:
+    'Los gimnasios, los lugares del mapa, los comentarios, las fotos y todo lo que publican otros miembros es suyo, no nuestro. No revisamos, respaldamos ni garantizamos ningún lugar, persona ni contenido, y no somos responsables de lo que otros miembros digan o hagan, en la app o en persona. GYMBROS depende de otros servicios (Google, OpenStreetMap, Resend, Amazon Web Services) y enlaza a otros como Google Maps; a ellos se les aplican sus propios términos, y no somos responsables de ellos. Si conectas un agente de IA u otra herramienta con una clave de API, lo que lea, escriba o haga es tu responsabilidad.',
   terms_fair_h: 'Juego limpio',
   terms_fair:
-    'Registra lo que hiciste de verdad y trata bien a tu equipo. Las cuentas que hagan trampas, acosen a otros o abusen del servicio pueden eliminarse. Los puntos, rangos y logros no tienen valor económico.',
+    'Registra lo que hiciste de verdad y trata bien a tu equipo. No acoses a nadie, no publiques nada ilegal ni que no tengas derecho a compartir, no intentes romper ni sobrecargar el servicio y no accedas a cuentas o datos que no son tuyos. Las cuentas que hagan trampas, acosen a otros o abusen del servicio pueden eliminarse.',
   terms_content_h: 'Tu contenido',
   terms_content:
-    'Lo que registras y escribes sigue siendo tuyo. Permites que GYMBROS lo guarde y lo muestre a tu equipo para que la app funcione.',
+    'Lo que registras y escribes sigue siendo tuyo. Permites que GYMBROS lo guarde y lo muestre a tu equipo para que la app funcione, mientras lo mantengas ahí. Eres responsable de lo que publicas y confirmas que tienes derecho a publicarlo.',
   terms_warranty_h: 'Sin garantías',
   terms_warranty:
-    'GYMBROS se ofrece tal cual, sin garantía de que funcione siempre ni de que tus datos nunca se pierdan. En la medida en que la ley lo permita, no respondemos de los daños derivados de su uso.',
+    'GYMBROS se ofrece “tal cual” y “según disponibilidad”, con todos sus fallos y sin garantía de ningún tipo, expresa o implícita, incluidas las de comerciabilidad, idoneidad para un fin concreto, exactitud, disponibilidad, seguridad o no infracción. No prometemos que funcione, que no tenga errores, que conserve tus datos, que calcule nada correctamente ni que sea adecuado para ti. Lo usas por tu cuenta y riesgo.',
+  terms_liability_h: 'Limitación de responsabilidad',
+  terms_liability:
+    'En la máxima medida permitida por la ley, no somos responsables de ninguna lesión, enfermedad, discapacidad o muerte, ningún daño material ni ninguna pérdida de datos, ingresos, oportunidades o de cualquier otro tipo, sea directa, indirecta, incidental, especial, consecuente o punitiva, que provenga de GYMBROS o esté relacionada con él, con tus entrenos, con que lo uses o no puedas usarlo, con otros miembros o con cualquier cosa que hicieras por algo que viste en la app, sea cual sea su causa e incluso si se nos avisó de que podía ocurrir. Donde la responsabilidad no pueda excluirse, nuestra responsabilidad total contigo por todo se limita a lo que nos pagaste por usar GYMBROS, que es nada.',
+  terms_release_h: 'Renuncia a reclamaciones',
+  terms_release:
+    'En la máxima medida permitida por la ley, liberas a quien crea y gestiona GYMBROS, y a cualquiera que haya contribuido a su código, y renuncias a cualquier reclamación, presente o futura, contra ellos por cualquier lesión, enfermedad, muerte, pérdida o daño relacionado con tus entrenos o con tu uso de GYMBROS. Entiendes que al aceptarlo renuncias a derechos que de otro modo podrías tener.',
+  terms_indemnity_h: 'Indemnización',
+  terms_indemnity:
+    'Aceptas defender, indemnizar y mantener indemne a quien crea y gestiona GYMBROS, y a cualquiera que haya contribuido a su código, frente a cualquier reclamación, daño, pérdida, coste o gasto, incluidos honorarios legales razonables, que provenga de tus entrenos, de tu uso de GYMBROS, del contenido que publicas, de las herramientas o agentes que conectas o de que incumplas estos términos o la ley.',
+  terms_law_h: 'Si la ley dice otra cosa',
+  terms_law:
+    'Algunos lugares no permiten excluir o limitar ciertas garantías o responsabilidades, así que parte de lo anterior puede no aplicarse a ti; en ese caso se aplica en la máxima medida que permita la ley, y nada en estos términos limita ningún derecho que la ley diga que no puede limitarse. Si alguna parte de estos términos no puede aplicarse, el resto sigue vigente. No exigir una parte no significa renunciar a ella. Estos términos y la política de privacidad son el acuerdo completo entre tú y nosotros sobre GYMBROS.',
+  terms_end_h: 'Fin',
+  terms_end:
+    'Puedes dejar de usar GYMBROS y eliminar tu cuenta cuando quieras desde Ajustes. Podemos suspender o eliminar una cuenta, o dejar de ofrecer GYMBROS, en cualquier momento. Las secciones sobre consejo, riesgo, responsabilidad, garantía, limitación de responsabilidad, renuncia e indemnización siguen aplicándose después de que tu cuenta desaparezca.',
   terms_changes_h: 'Cambios y contacto',
   terms_changes:
-    'Si estos términos cambian, actualizaremos la fecha de arriba, y seguir usando GYMBROS significa que los aceptas. ¿Dudas? Escribe a {email}.',
+    'Si estos términos cambian, actualizaremos la fecha de arriba y te pediremos que los aceptes de nuevo en la app antes de seguir. ¿Dudas? Escribe a {email}.',
   log_in: 'Entrar',
   logging_in: 'Entrando…',
   log_out: 'Salir',

@@ -195,7 +195,7 @@ export const en = {
   legal_notice: 'By signing in you accept:',
   legal_terms: 'Terms of service',
   legal_privacy: 'Privacy policy',
-  legal_updated: 'Last updated: 3 November 2026',
+  legal_updated: 'Last updated: 6 December 2026',
   legal_contact_fallback: 'whoever runs this copy of GYMBROS',
   legal_back: 'Back to GYMBROS',
   privacy_intro:
@@ -205,16 +205,19 @@ export const en = {
     'When you sign in with Google, GYMBROS asks only for your basic profile and email (the openid, email and profile permissions). From that we keep your name, your email address and your Google account ID. We don’t keep your Google profile picture, we never see your Google password, and we have no access to your Gmail, Drive, Contacts, Calendar or anything else in your Google account.',
   privacy_collect_h: 'Other data we store',
   privacy_collect:
-    'What you add: your workouts, sets, weights, times, distances, the names of your gyms and where they are if you put them on the map, a photo of a workout, the steps you log, a profile picture, comments, pictures you answer posts with, reactions, duels, feedback you send us and settings, if you choose to add them. What the app works out from that: your points, ranks, PRs, achievements and notifications. If an admin invites you by email, your address is used to send that one email and isn’t stored until you sign in. Like most websites, our servers also keep technical logs of requests, including your IP address and browser type, to keep the service running and fix problems.',
+    'What you add: your workouts, sets, weights, times, distances, the names of your gyms and where they are if you put them on the map, a photo of a workout, the steps you log, a profile picture, comments, pictures you answer posts with, reactions, duels, feedback you send us and settings, if you choose to add them. When you accepted the terms, and which version. What the app works out from that: your points, ranks, PRs, achievements and notifications. If an admin invites you by email, your address is used to send that one email and isn’t stored until you sign in. Like most websites, our servers also keep technical logs of requests, including your IP address and browser type, to keep the service running and fix problems.',
+  privacy_health_h: 'Training and health information',
+  privacy_health:
+    'What you log about your training, such as weights, times, distances and steps, can say something about your health and fitness. You choose what to log, and nothing is required. GYMBROS isn’t a medical record or a health service, isn’t meant to hold medical information, and isn’t covered by the rules that apply to doctors, hospitals or health insurers. Don’t log illnesses, injuries, medication or anything else you wouldn’t want your crew to see.',
   privacy_use_h: 'How we use your data',
   privacy_use:
     'Only to provide and improve the features of GYMBROS. Your Google account ID and email sign you in to the same account each time. Your name is shown to your crew on the leaderboard, feed and notifications. Your email is also used to send your welcome email and, unless you turn them off in settings or with the link in each one, a weekly digest of your week and messages from the people running GYMBROS. Your workouts are used to score them, rank your crew, show your progress and post to your crew’s feed. Feedback you send is read to improve the app. There are no ads and no analytics tools.',
   privacy_who_h: 'Who we share it with',
   privacy_who:
-    'Your crew sees your name, picture, workouts, steps, gyms and where they are on the map, workout photos and pictures in comments, points, ranks, PRs, achievements, comments and reactions, but not your email address. The admins who run GYMBROS can see account details, including your email address, your profile picture and any feedback you send. Four providers handle data for us, only to run the service: Google (sign-in), OpenStreetMap (receives what you search for when placing a gym, through our server so not who searched, and your browser loads its map images directly, which shows it your IP address), Resend (receives your name, your email address and what’s in each email, which can include the names and weekly numbers of your crew, to deliver it) and Amazon Web Services (hosts the servers and database, in Brazil). If you open a gym in Google Maps, Google’s own policy applies to that visit. We don’t sell your data or transfer it to anyone else, unless the law requires it.',
+    'Your crew sees your name, picture, workouts, steps, gyms and where they are on the map, workout photos and pictures in comments, points, ranks, PRs, achievements, comments and reactions, but not your email address. The admins who run GYMBROS can see account details, including your email address, your profile picture and any feedback you send. Four providers handle data for us, only to run the service: Google (sign-in), OpenStreetMap (receives what you search for when placing a gym, through our server so not who searched, and your browser loads its map images directly, which shows it your IP address), Resend (receives your name, your email address and what’s in each email, which can include the names and weekly numbers of your crew, to deliver it) and Amazon Web Services (hosts the servers and database, in Brazil). If you open a gym in Google Maps, Google’s own policy applies to that visit. We don’t sell your data or transfer it to anyone else, unless the law requires it. Anything your crew can see, they can also copy, screenshot or share outside GYMBROS, and we can’t control or undo that.',
   privacy_protect_h: 'How we protect your data',
   privacy_protect:
-    'All traffic to GYMBROS is encrypted with HTTPS. The database isn’t reachable from the internet: only the app’s own server can connect to it. The cookie that keeps you signed in can’t be read by scripts and is only sent over HTTPS, and the server stores only a keyed hash of it, not the value itself. GYMBROS doesn’t ask you for a password. Pictures you upload are resized on your device first, which removes their metadata, such as where they were taken, and only signed-in members of your crew can open them. Only the admins listed in the server’s settings can open the admin area, and every change they make there is recorded in a log.',
+    'All traffic to GYMBROS is encrypted with HTTPS. The database isn’t reachable from the internet: only the app’s own server can connect to it. The cookie that keeps you signed in can’t be read by scripts and is only sent over HTTPS, and the server stores only a keyed hash of it, not the value itself. GYMBROS doesn’t ask you for a password. Pictures you upload are resized on your device first, which removes their metadata, such as where they were taken, and only signed-in members of your crew can open them. Only the admins listed in the server’s settings can open the admin area, and every change they make there is recorded in a log. Still, no system is perfectly secure: we can’t guarantee that your data will never be lost, leaked or accessed without permission, and you share it with GYMBROS knowing that.',
   privacy_keep_h: 'How long we keep it, and how to delete it',
   privacy_keep:
     'We keep your account and workouts until you delete them. To delete everything, open Settings and choose Delete account: your account, workouts, pictures, gyms, points, posts, comments, reactions and feedback are removed from our database straight away, including your Google data. You can also ask us to do it by writing to {email}. What can remain: your name inside other members’ notifications and their bounty or duel records that mention you, server logs until they’re cleared, Resend’s own delivery records under its policy, and an entry in the admin log that holds only an internal ID. Sessions expire after 30 days. Old notifications are removed after 60 days, the next time their owner opens them.',
@@ -233,28 +236,58 @@ export const en = {
   privacy_changes:
     'If we change how we use your data, we’ll tell you in the app before the change applies and update the date above. Questions? Write to {email}.',
   terms_intro:
-    'These terms apply when you use GYMBROS, a free gym tracker for small crews of friends. “We” means whoever runs this copy of it.',
+    'These terms apply when you use GYMBROS, a free gym tracker for small crews of friends. GYMBROS is a hobby project: it was built and is run by individuals, not by a company, a gym or a health professional. “We” and “us” mean whoever builds and runs this copy of it, and “you” means the person using it. Please read them, especially the sections on risk, responsibility and liability: they limit what we owe you.',
+  terms_accept_h: 'Agreeing to these terms',
+  terms_accept:
+    'By signing in or using GYMBROS you agree to these terms and to the privacy policy. Before you can use the app you’re also asked to confirm it, and the time you did is recorded. If you don’t agree, don’t use GYMBROS. If you’re under the age of majority where you live, a parent or legal guardian has to read and accept these terms for you, and is responsible for supervising your training.',
   terms_service_h: 'The service',
   terms_service:
-    'GYMBROS is free. It can change or stop at any time, so it isn’t a safe place to keep your only copy of anything.',
+    'GYMBROS is free. It lets you log your training and turns it into points on a shared leaderboard. It can change, break or stop at any time, with or without notice, so it isn’t a safe place to keep your only copy of anything.',
   terms_account_h: 'Your account',
   terms_account:
-    'You sign in with your own Google account and must be at least 13. You’re responsible for what happens under your account.',
-  terms_safety_h: 'Train safely',
-  terms_safety:
-    'GYMBROS isn’t medical or professional advice, and points are never a reason to push through pain. You train at your own risk. Check with a doctor if you’re unsure, and stop if something hurts.',
+    'You sign in with your own Google account and must be at least 13. Keep your account to yourself. You’re responsible for everything that happens under your account, and for any API key you create and every tool or AI agent you give one to.',
+  terms_advice_h: 'Not medical, fitness or professional advice',
+  terms_advice:
+    'Nothing in GYMBROS is medical, health, nutrition, physiotherapy or coaching advice, and using it creates no doctor–patient, trainer–client or any other professional relationship. Routines, exercises, suggested weights and reps, “loaded to beat last time”, the plate calculator, estimated one-rep maxes, weekly events, quests, duels and every other number in the app are game mechanics and rough arithmetic, not recommendations that any of it is right or safe for you. Always ask a doctor before starting or changing a training program, especially if you have a medical condition, an injury, are pregnant, or haven’t trained in a while.',
+  terms_risk_h: 'Exercise is risky, and you accept that risk',
+  terms_risk:
+    'Physical exercise, including lifting weights, running, swimming, combat sports, cardio, calisthenics and stretching, carries an inherent risk of injury, including serious and permanent injury, illness, disability and death, and of damage to property. These risks exist even when you train carefully and with good technique. By using GYMBROS you confirm that you understand these risks and that you freely and voluntarily accept all of them, whether known or unknown. Stop immediately and seek medical help if you feel pain, dizziness, faintness, shortness of breath or anything unusual.',
+  terms_yours_h: 'You are responsible for what you do',
+  terms_yours:
+    'You alone decide whether to train, what you train, how much, how often, where and with whom, and you alone are responsible for those decisions and their consequences. We aren’t there: we don’t see, supervise, check or approve what you do, how you do it, the equipment you use or the place you do it in. GYMBROS only records what you choose to log. Use proper technique, a spotter and safety equipment, follow the rules of your gym, and don’t look at your phone while running, cycling or crossing a street. If you train with someone or near someone, you’re responsible for your own actions towards them.',
+  terms_game_h: 'Points are a game, not a goal to get hurt for',
+  terms_game:
+    'Points, ranks, streaks, bounties, duels, quests, events and leaderboards exist only for fun. They are never a reason to train when you’re hurt, ill or tired, to lift more than you safely can, or to skip rest. If the game ever pushes you towards something that feels unsafe, the game is wrong: ignore it. Points, ranks and achievements have no monetary value.',
+  terms_places_h: 'Other people, places and services',
+  terms_places:
+    'Gyms, places on the map, comments, photos and everything else other members post are theirs, not ours. We don’t check, endorse or vouch for any place, person or piece of content, and we aren’t responsible for what other members say or do, online or in person. GYMBROS relies on other services (Google, OpenStreetMap, Resend, Amazon Web Services) and links to others such as Google Maps; their own terms apply to them, and we aren’t responsible for them. If you connect an AI agent or any other tool with an API key, what it reads, writes or does is your responsibility.',
   terms_fair_h: 'Fair play',
   terms_fair:
-    'Log what you actually did and be decent to your crew. Accounts that cheat, harass others or abuse the service can be removed. Points, ranks and achievements have no monetary value.',
+    'Log what you actually did and be decent to your crew. Don’t harass anyone, post anything illegal or that isn’t yours to share, try to break or overload the service, or access accounts or data that aren’t yours. Accounts that cheat, harass others or abuse the service can be removed.',
   terms_content_h: 'Your content',
   terms_content:
-    'What you log and write stays yours. You let GYMBROS store it and show it to your crew so the app can work.',
+    'What you log and write stays yours. You let GYMBROS store it and show it to your crew so the app can work, for as long as you keep it there. You’re responsible for what you post, and you confirm you have the right to post it.',
   terms_warranty_h: 'No warranty',
   terms_warranty:
-    'GYMBROS is provided as is, without guarantees that it will always work or that your data will never be lost. As far as the law allows, we aren’t liable for damage that comes from using it.',
+    'GYMBROS is provided “as is” and “as available”, with all faults and without any warranty of any kind, express or implied, including any warranty of merchantability, fitness for a particular purpose, accuracy, availability, security or non-infringement. We don’t promise that it will work, be free of errors, keep your data, calculate anything correctly, or be suitable for you. You use it entirely at your own risk.',
+  terms_liability_h: 'Limitation of liability',
+  terms_liability:
+    'To the fullest extent permitted by law, we are not liable for any personal injury, illness, disability or death, any damage to property, or any loss of data, income, opportunity or anything else, whether direct, indirect, incidental, special, consequential or punitive, that comes from or is connected to GYMBROS, your training, your use or inability to use it, other members, or anything you did because of something you saw in it, however it was caused and even if we were told it could happen. Where liability can’t be excluded, our total liability to you for everything is limited to what you paid us to use GYMBROS, which is nothing.',
+  terms_release_h: 'Release',
+  terms_release:
+    'To the fullest extent permitted by law, you release and waive any claim, now or in the future, against whoever builds and runs GYMBROS, and anyone who contributed to its code, for any injury, illness, death, loss or damage connected to your training or to your use of GYMBROS. You understand that by agreeing to this you give up rights you might otherwise have.',
+  terms_indemnity_h: 'Indemnity',
+  terms_indemnity:
+    'You agree to defend, indemnify and hold harmless whoever builds and runs GYMBROS, and anyone who contributed to its code, from any claim, damage, loss, cost or expense, including reasonable legal fees, that comes from your training, your use of GYMBROS, the content you post, the tools or agents you connect to it, or your breaking these terms or the law.',
+  terms_law_h: 'If the law says otherwise',
+  terms_law:
+    'Some places don’t allow certain warranties or liabilities to be excluded or limited, so some of the above may not apply to you; in that case it applies to the fullest extent the law allows, and nothing in these terms limits any right that the law says can’t be limited. If any part of these terms can’t be enforced, the rest still applies. Not enforcing a part of them isn’t giving it up. These terms and the privacy policy are the whole agreement between you and us about GYMBROS.',
+  terms_end_h: 'Ending',
+  terms_end:
+    'You can stop using GYMBROS and delete your account at any time from Settings. We can suspend or remove an account, or stop running GYMBROS, at any time. The sections on advice, risk, responsibility, warranty, liability, release and indemnity keep applying after your account is gone.',
   terms_changes_h: 'Changes and contact',
   terms_changes:
-    'If these terms change, we’ll update the date above, and using GYMBROS after that means you accept them. Questions? Write to {email}.',
+    'If these terms change, we’ll update the date above and ask you to accept them again in the app before you carry on. Questions? Write to {email}.',
   log_in: 'Log in',
   logging_in: 'Logging in…',
   log_out: 'Log out',

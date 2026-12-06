@@ -157,7 +157,7 @@ describe('Log out', () => {
 describe('Legal pages', () => {
   it.each([
     ['/privacy', 'Privacy policy', 'How we protect your data'],
-    ['/terms', 'Terms of service', 'Train safely'],
+    ['/terms', 'Terms of service', 'Exercise is risky, and you accept that risk'],
   ])('%s is public, with the contact address where it applies', async (path, title, section) => {
     mockApi({ 'GET /api/me': SIGNED_OUT });
     renderApp(path);
