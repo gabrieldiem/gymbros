@@ -886,7 +886,7 @@ export const en = {
   wn_repeat_title: 'Repeat a recent workout',
   wn_repeat_body: 'Your last workouts are at the top of Train. One tap starts one again.',
   wn_repeat_points:
-    'The same exercises, your own ones too\nEach set loaded to beat what you did\nFor a past day, just as it was',
+    'The same exercises, your own ones too\nEvery set just as you did it, already counted\nChange or remove only what went differently',
   wn_change_day_title: 'Change the day of a workout',
   wn_change_day_body: 'Started one and it was really for yesterday? Move it while it’s open.',
   wn_change_day_points:

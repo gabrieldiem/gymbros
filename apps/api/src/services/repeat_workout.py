@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from db.tables.workout import Workout
 from services.catalog import Exercise
-from services.training_rules import is_completed, overload
+from services.training_rules import is_completed
 from services.workout_mapping import to_entries
 from services.workout_types import ExerciseEntry, RecentWorkout
 
@@ -27,16 +27,15 @@ def recent_workouts(newest_first: Iterable[Workout], limit: int) -> tuple[Recent
 
 
 def repeated_entries(
-    source: Workout, exercise_of: Callable[[str], Exercise], past: bool
+    source: Workout, exercise_of: Callable[[str], Exercise]
 ) -> tuple[ExerciseEntry, ...]:
-    """The source's exercises with the sets it completed, loaded to beat them (as they were, for a
-    past day, like a routine). An exercise with nothing done is left out."""
+    """The source's exercises with the sets it completed, exactly as they were and already logged:
+    a repeat repeats. Starting a routine is what raises the numbers to beat. An exercise with
+    nothing done is left out."""
     entries = []
     for entry in to_entries(source):
         exercise = exercise_of(entry.exercise_id)
-        done = [s for s in entry.sets if is_completed(exercise, s)]
-        if not done:
-            continue
-        sets = [replace(s, done=False) if past else overload(exercise, s) for s in done]
-        entries.append(ExerciseEntry(entry.exercise_id, tuple(sets), entry.custom_name))
+        sets = tuple(replace(s, done=True) for s in entry.sets if is_completed(exercise, s))
+        if sets:
+            entries.append(ExerciseEntry(entry.exercise_id, sets, entry.custom_name))
     return tuple(entries)

@@ -901,7 +901,7 @@ export const es = {
   wn_repeat_body:
     'Tus últimos entrenos están arriba en Entrenar. Un toque y empiezas uno de nuevo.',
   wn_repeat_points:
-    'Los mismos ejercicios, también los tuyos\nCada set cargado para superar lo que hiciste\nPara un día pasado, tal como fue',
+    'Los mismos ejercicios, también los tuyos\nCada set tal como lo hiciste, ya contado\nCambia o quita solo lo que fue distinto',
   wn_change_day_title: 'Cambia el día de un entreno',
   wn_change_day_body: '¿Empezaste uno y en realidad era de ayer? Muévelo mientras está abierto.',
   wn_change_day_points:

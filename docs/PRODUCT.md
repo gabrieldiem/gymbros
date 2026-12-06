@@ -124,7 +124,7 @@ Forgot to log one? From Train you can log a workout for any of the last 7 days (
 
 ## Repeating a workout
 
-The Train start screen lists your last few workouts, one per set of exercises (three Push days show once), newest first. Tapping one starts it again: the same name, routine and exercises, custom ones included, each with the sets you completed, loaded to beat them like a routine (below). Exercises you skipped are left out. For a past day it loads them as they were. With no signal it starts from its routine, or empty.
+The Train start screen lists your last few workouts, one per set of exercises (three Push days show once), newest first. Tapping one starts it again: the same name, routine and exercises, custom ones included, each with the sets you completed exactly as they were (no overload: a repeat repeats; starting the routine is what loads numbers to beat). The sets come in already logged, as ordinary numbers that count right away, so you change or remove only what went differently. Exercises you skipped are left out. Today or a past day, it's the same. With no signal it starts from the sets `GET /api/workouts/recent` already sent, so the phone repeats it too.
 
 ## Progressive overload
 
