@@ -21,7 +21,9 @@ function linkClass(primary: boolean | undefined): string {
 export function NavRail() {
   const { t, lang } = useI18n();
   const { pathname } = useLocation();
-  const training = Boolean(useActiveWorkout().data);
+  // A workout left open is still yours to finish, but it isn't training now, like on the climb.
+  const active = useActiveWorkout().data;
+  const training = Boolean(active && !active.idle);
   const shareInvite = useShareInvite();
   const desktop = useMediaQuery(DESKTOP_RAIL);
   const nav = useSlidingIndicator<HTMLElement>(

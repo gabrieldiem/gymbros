@@ -690,4 +690,11 @@ describe('Active workout bar', () => {
     expect(bar).toHaveTextContent('120 pts so far');
     expect(screen.getByRole('img', { name: 'Training now' })).toBeInTheDocument();
   });
+
+  it('still links to a workout left open, without saying you are training now', async () => {
+    trainApi({ 'GET /api/workouts/active': [200, makeWorkout({ idle: true })] });
+    renderApp('/crew');
+    expect(await screen.findByRole('link', { name: /Back to your workout/ })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Training now' })).not.toBeInTheDocument();
+  });
 });
