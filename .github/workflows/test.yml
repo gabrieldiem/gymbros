@@ -9,6 +9,14 @@ on:
       - "main"
   workflow_call:
 
+# A new push to a branch cancels its run in progress. Not on main: there the caller (deploy.yml)
+# decides, and a test run it waits on must finish.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# Every job starts at once: gitleaks gates the result, not the start, so the slowest job alone sets
+# how long a run takes.
 jobs:
   deploy-script:
     name: deploy script
@@ -36,9 +44,45 @@ jobs:
       - name: Run gitleaks
         run: gitleaks detect --source . --verbose
 
+  api-lint:
+    name: api lint
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Setup Poetry
+        run: pip install "poetry==2.5.2" && poetry config virtualenvs.create false
+
+      - name: Install dependencies
+        run: poetry install --no-root
+
+      # mypy checks only what changed against its cache: ~2 s instead of ~18 s.
+      - name: Restore the mypy cache
+        uses: actions/cache@v6
+        with:
+          path: apps/api/.mypy_cache
+          key: mypy-${{ hashFiles('apps/api/poetry.lock') }}-${{ github.sha }}
+          restore-keys: mypy-${{ hashFiles('apps/api/poetry.lock') }}-
+
+      - name: Black
+        run: poetry run black --check src tests migrations
+
+      - name: Pylint (one process per core, jobs = 0 in pyproject.toml)
+        run: poetry run pylint src
+
+      - name: Mypy
+        run: poetry run mypy src --check-untyped-defs
+
   api-test:
     name: api tests
-    needs: [secret-leak-scan]
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -74,26 +118,44 @@ jobs:
           python-version: "3.13"
 
       - name: Setup Poetry
-        run: pip install "poetry==2.3.2" && poetry config virtualenvs.create false
+        run: pip install "poetry==2.5.2" && poetry config virtualenvs.create false
 
       - name: Install dependencies
         run: poetry install --no-root
 
-      - name: Lint (black, pylint, mypy)
-        run: |
-          poetry run black --check src tests migrations
-          poetry run pylint src
-          poetry run mypy src --check-untyped-defs
-
       - name: Create reports directory
         run: mkdir -p reports
 
+      # One worker per core (pytest-xdist), each with its own database; worksteal evens out the
+      # slow seed tests. --durations lists what to look at when the suite gets slow again.
       - name: Run tests
-        run: poetry run pytest -m "not skip" --color=yes --junitxml=reports/junit_report.xml --cov=src --cov-report term --cov-report html:reports/coverage -W ignore::DeprecationWarning
+        run: poetry run pytest -m "not skip" -n auto --dist worksteal --durations=15 --color=yes --junitxml=reports/junit_report.xml --cov=src --cov-report term --cov-report html:reports/coverage -W ignore::DeprecationWarning
 
   web-test:
-    name: web lint, test and build
-    needs: [secret-leak-scan]
+    name: web tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm run test
+
+  web-build:
+    name: web lint and build
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -114,9 +176,6 @@ jobs:
 
       - name: Lint
         run: npm run lint
-
-      - name: Unit tests
-        run: npm run test
 
       - name: Build
         run: npm run build
