@@ -1,5 +1,7 @@
 {
   "entries": [
+    { "id": "left-open", "date": "2026-12-06", "link": "/train" },
+    { "id": "delete-workout", "date": "2026-12-06", "link": "/me" },
     { "id": "ai-agents", "date": "2026-12-06", "link": "/me" },
     { "id": "terms-own-risk", "date": "2026-12-06", "link": "/terms" },
     { "id": "higher-camps", "date": "2026-12-06", "link": "/climb" },

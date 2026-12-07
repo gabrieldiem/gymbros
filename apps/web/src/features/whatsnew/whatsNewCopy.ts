@@ -8,6 +8,16 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'left-open': {
+    title: 'wn_left_open_title',
+    body: 'wn_left_open_body',
+    points: 'wn_left_open_points',
+  },
+  'delete-workout': {
+    title: 'wn_delete_workout_title',
+    body: 'wn_delete_workout_body',
+    points: 'wn_delete_workout_points',
+  },
   'ai-agents': {
     title: 'wn_agents_title',
     body: 'wn_agents_body',
