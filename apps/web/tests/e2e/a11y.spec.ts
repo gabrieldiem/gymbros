@@ -42,22 +42,23 @@ test('every tab and the main sheets', async ({ page }, testInfo) => {
     '/quests/achievements',
     '/quests/points',
     '/whats-new',
-    '/me', // last: the settings sheet below opens from here
+    '/me',
+    '/me/settings/profile',
+    '/me/settings/app',
+    '/me/settings/data',
+    '/me/settings/account',
+    '/me/settings/gyms', // last: the gym picker below opens from here
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await audit(page, path);
   }
-  await page.getByRole('button', { name: /Profile and settings|Perfil y ajustes/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await audit(page, 'settings sheet');
   await page.getByRole('button', { name: /^(Add a gym|Añadir un gimnasio)$/ }).click();
   await expect(page.locator('.leaflet-container')).toBeVisible();
   await page.locator('.leaflet-container').click({ position: { x: 150, y: 150 } });
   await expect(page.locator('.leaflet-marker-icon')).toBeVisible();
   await audit(page, 'gym picker');
-  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /Your profile|Tu perfil/ }).click();
   await expect(page.getByRole('menu')).toBeVisible();

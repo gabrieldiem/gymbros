@@ -1,4 +1,16 @@
-import { CalendarDays, Coins, Footprints, Mountain, Trophy, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  Coins,
+  Database,
+  Footprints,
+  MapPin,
+  Mountain,
+  SlidersHorizontal,
+  Trophy,
+  UserRound,
+  UserRoundCog,
+  type LucideIcon,
+} from 'lucide-react';
 
 import type { MessageKey } from '../i18n/en';
 import type { IconName } from './Icon';
@@ -15,6 +27,15 @@ export const QUEST_SECTIONS: readonly { to: string; label: MessageKey; icon: Luc
   { to: '/quests', label: 'nav_weekly', icon: CalendarDays },
   { to: '/quests/achievements', label: 'nav_achievements', icon: Trophy },
   { to: '/quests/points', label: 'nav_points', icon: Coins },
+];
+
+/** Profile and settings, one page each, under the You tab. The first is where it opens. */
+export const SETTINGS_SECTIONS: readonly { to: string; label: MessageKey; icon: LucideIcon }[] = [
+  { to: '/me/settings/profile', label: 'settings_profile', icon: UserRound },
+  { to: '/me/settings/gyms', label: 'settings_gyms', icon: MapPin },
+  { to: '/me/settings/app', label: 'settings_app', icon: SlidersHorizontal },
+  { to: '/me/settings/data', label: 'settings_data', icon: Database },
+  { to: '/me/settings/account', label: 'settings_account', icon: UserRoundCog },
 ];
 
 /** The five tabs, in nav order. Train is the primary action (raised centre button on mobile). */

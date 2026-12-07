@@ -1,0 +1,190 @@
+.head {
+  margin-bottom: 10px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch);
+  margin-left: -6px;
+  color: var(--smoke);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--chalk);
+}
+
+/* Underline tabs, like Quests: they change the page. Five don't fit a phone, so they scroll. */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 22px;
+  margin: 0 -18px 20px;
+  padding: var(--safe-top) 18px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: rgba(13, 13, 13, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--steel);
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--ind-w, 0);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--volt);
+  opacity: var(--ind-on, 0);
+  transform: translateX(var(--ind-x, 0));
+  transition:
+    transform var(--dur) var(--ease-out),
+    width var(--dur) var(--ease-out);
+}
+
+.link {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  color: var(--smoke);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover,
+.link[aria-current='page'] {
+  color: var(--chalk);
+}
+
+.body {
+  max-width: 760px;
+}
+
+/* On a phone the tab just above already says where you are: the heading is for screen readers. */
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Profile: how you'll look, then what changes it. */
+.profile {
+  display: grid;
+  gap: 22px;
+}
+
+.preview {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 22px 16px;
+  border: 1px solid var(--steel);
+  border-radius: var(--r-card);
+  background: var(--plate);
+  text-align: center;
+}
+
+.preview figcaption {
+  display: grid;
+  gap: 2px;
+}
+
+.preview b {
+  font-family: var(--display);
+  font-size: var(--fs-h2);
+  overflow-wrap: anywhere;
+}
+
+.preview figcaption span,
+.signedIn {
+  color: var(--smoke);
+  font-size: var(--fs-small);
+}
+
+.signedIn {
+  overflow-wrap: anywhere;
+}
+
+/* Wide: the sections become a list beside the page, and the preview stays in view. */
+@media (min-width: 960px) {
+  .page {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 0 40px;
+    align-items: start;
+  }
+
+  .head {
+    grid-column: 1 / -1;
+    margin-bottom: 18px;
+  }
+
+  .nav {
+    top: 24px;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+
+  .thumb {
+    display: none;
+  }
+
+  .title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: 16px;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .link {
+    padding: 0 12px;
+    border-radius: var(--r-control-sm);
+  }
+
+  .link:hover {
+    background: var(--plate);
+  }
+
+  .link[aria-current='page'] {
+    background: var(--volt-tint);
+    color: var(--volt);
+  }
+
+  .profile {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .preview {
+    position: sticky;
+    top: 24px;
+  }
+}

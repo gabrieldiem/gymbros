@@ -1,5 +1,6 @@
 {
   "entries": [
+    { "id": "settings-page", "date": "2026-12-06", "link": "/me/settings/profile" },
     { "id": "left-open", "date": "2026-12-06", "link": "/train" },
     { "id": "delete-workout", "date": "2026-12-06", "link": "/me" },
     { "id": "ai-agents", "date": "2026-12-06", "link": "/me" },

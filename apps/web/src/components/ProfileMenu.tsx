@@ -15,7 +15,6 @@ import { Link } from 'react-router';
 import { useLogout } from '../api/auth';
 import { useMe } from '../api/me';
 import { FeedbackSheet } from '../features/me/FeedbackSheet';
-import { SettingsSheet } from '../features/me/SettingsSheet';
 import { useI18n } from '../i18n/context';
 import { LANGUAGES } from '../i18n/translate';
 import { useChangeLanguage } from '../i18n/useLanguage';
@@ -33,7 +32,6 @@ export function ProfileMenu() {
   const logout = useLogout();
   const shareInvite = useShareInvite();
   const [open, setOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -120,18 +118,15 @@ export function ProfileMenu() {
             <Sparkles size={18} aria-hidden="true" />
             {t('whats_new')}
           </Link>
-          <button
-            type="button"
+          <Link
+            to="/me/settings/profile"
             role="menuitem"
             className={styles.item}
-            onClick={() => {
-              setOpen(false);
-              setSettingsOpen(true);
-            }}
+            onClick={() => setOpen(false)}
           >
             <Settings size={18} aria-hidden="true" />
             {t('settings')}
-          </button>
+          </Link>
           <button
             type="button"
             role="menuitem"
@@ -198,7 +193,6 @@ export function ProfileMenu() {
           </button>
         </div>
       )}
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
     </div>
   );

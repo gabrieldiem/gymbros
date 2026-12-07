@@ -140,8 +140,9 @@ describe('Log out', () => {
       'POST /api/auth/logout': [204, null],
     });
     renderApp('/me');
-    await userEvent.click(await screen.findByRole('button', { name: 'Profile and settings' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Profile and settings' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Account' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Climb with your crew.' }),
     ).toBeVisible();

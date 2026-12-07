@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'settings-page': {
+    title: 'wn_settings_page_title',
+    body: 'wn_settings_page_body',
+    points: 'wn_settings_page_points',
+  },
   'left-open': {
     title: 'wn_left_open_title',
     body: 'wn_left_open_body',

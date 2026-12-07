@@ -344,10 +344,10 @@ These texts are a good-faith draft, not legal advice: how far a waiver holds dep
 
 ## Your account
 
-The avatar opens a menu with your profile, achievements, what's new, Profile and settings, feedback, inviting friends and log out. Profile and settings is also a button on the You tab, and it's one place for everything about you.
+The avatar opens a menu with your profile, achievements, what's new, Profile and settings, feedback, inviting friends and log out. Profile and settings is also a button on the You tab. It's a page of its own under the You tab (`/me/settings/…`), one section at a time: **Profile**, **Gyms**, **App** (language, low signal, emails), **Your data** (download, AI agents) and **Account** (who you're signed in as, log out, the terms, deleting your account). On a phone the sections are tabs at the top that scroll sideways; on a wide screen they're a list beside the page. It opens on Profile, which shows how your crew sees you as you change it.
 
 - **Your profile:** your name; your picture, either uploaded or up to two characters as a person counts them, so emoji work (a family emoji is one); and your color, from eleven presets or any color from the picker. A new name changes your characters only if you never chose your own. An uploaded picture is cropped square and resized on your device before it's sent, which also drops its metadata, and only you, your crew and admins can see it.
-- **Settings, in the same sheet:** your gyms and language, downloading your data, and deleting your account and everything in it by typing your email.
+- **The other sections:** your gyms and language, downloading your data, and deleting your account and everything in it by typing your email.
 - **Your data:** Download my data gives you a JSON file with every finished session (its sets as logged, gym, day and what it paid), your PRs and your gyms. Photos appear as links, which need you signed in.
 - **Send feedback:** in the menu, an idea, a bug or anything else, up to 10 a day. Admins read it in the backoffice and it goes when the account goes.
 - **AI agents:** in settings, make a personal API key for an AI agent (Claude Code, Codex, Gemini CLI or anything that speaks MCP or HTTP) so it can read your training and log workouts and steps you describe in words. See below.

@@ -479,11 +479,6 @@
   }
 }
 
-.profilePreview {
-  display: grid;
-  place-items: center;
-}
-
 .profileForm {
   display: grid;
   gap: 14px;

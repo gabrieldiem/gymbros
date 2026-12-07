@@ -5,7 +5,7 @@ import { useMyStats, type MeStats } from '../../api/compete';
 import { useMe } from '../../api/me';
 import { useCatalog } from '../../api/train';
 import { Avatar } from '../../components/Avatar';
-import { Button } from '../../components/Button';
+import { ButtonLink } from '../../components/Button';
 import { cx } from '../../components/cx';
 import { Pips } from '../../components/Pips';
 import { ErrorBlock, LoadingBlock } from '../../components/QueryState';
@@ -20,7 +20,6 @@ import { WorkoutDetailSheet } from './WorkoutDetailSheet';
 import { heatLevel } from './charts';
 import styles from './Me.module.css';
 import { PrChart } from './PrChart';
-import { SettingsSheet } from './SettingsSheet';
 import { TonnageChart } from './TonnageChart';
 
 const signed = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v);
@@ -80,7 +79,6 @@ export function MePage() {
   const me = useMe().data;
   const stats = useMyStats();
   const exercises = useCatalog().data?.exercises ?? [];
-  const [settings, setSettings] = useState(false);
   const [openWorkout, setOpenWorkout] = useState<{ id: string; name: string } | null>(null);
   const [chart, setChart] = useState<string | null>(null);
   const data = stats.data;
@@ -119,14 +117,14 @@ export function MePage() {
             {t('pips_label', { n: climb.me.workouts_this_week, target: climb.weekly_target })}
           </p>
         </div>
-        <Button
+        <ButtonLink
+          to="/me/settings/profile"
           variant="ghost"
           icon={Settings}
           className={styles.editProfile}
-          onClick={() => setSettings(true)}
         >
           {t('settings')}
-        </Button>
+        </ButtonLink>
       </div>
 
       <div className={styles.stats}>
@@ -237,7 +235,6 @@ export function MePage() {
         </section>
       </div>
 
-      {settings && <SettingsSheet onClose={() => setSettings(false)} />}
       {openWorkout && (
         <WorkoutDetailSheet
           workoutId={openWorkout.id}
