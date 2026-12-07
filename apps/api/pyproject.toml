@@ -59,12 +59,6 @@ omit = ["src/migrations/*"]
 init-hook = "import sys; sys.path.insert(0, 'src')"
 py-version = "3.13"
 
-[tool.pylint."messages control"]
-# Astroid sometimes infers SQLAlchemy's Mapped[...] as unsubscriptable, depending on the order
-# it visits files (CI's checkout order hits it, most local orders don't). Mypy already
-# type-checks subscripts, so pylint's copy of the check is off.
-disable = ["unsubscriptable-object"]
-
 [tool.pylint.format]
 max-line-length = 100
 

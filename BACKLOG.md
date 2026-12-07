@@ -55,6 +55,7 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 ## Tech debt
 
+- [ ] `GYM-95` **Remove stale pylint suppressions and fail on new ones** (api, S): about 70 `# pylint: disable=` comments no longer suppress anything under the pyproject limits, and would hide a real violation if that code grows. Remove them, then turn on `useless-suppression` with `fail-on`. _Added 2026-12-06_
 - [ ] `GYM-92` **MCP whoami tool returns stats instead of whoami** (api, S): `routes/mcp.py` runs `t.stats()` for `whoami`, so agents don't get today or the loggable days over MCP (REST `/api/agent/me` is right). High priority. _Added 2026-12-06_
 - [ ] `GYM-94` **Invite-limits e2e doesn't accept the terms** (web, S): `tests/e2e/smoke.spec.ts` "invite limits…" fails on both viewports since the terms gate: the new visitor lands on `/accept`, not `/join`. _Added 2026-12-06_
 - [ ] `GYM-91` **Navbar indicator e2e is flaky under full-suite load** (web, S): `tests/e2e/smoke.spec.ts` "navbar: the indicator…" failed once in a full `make e2e` run (2.4 px off after a full load of /quests/achievements) and passed 8 of 8 alone. Likely placed before web fonts settle; `useSlidingIndicator` should re-measure on `document.fonts.ready`. _Added 2026-11-22_

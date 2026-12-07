@@ -23,7 +23,6 @@ _RECHECKED = frozenset({QUEST_KEY, BADGE_KEY})
 
 
 class WorkoutRemover:
-    # pylint: disable=too-many-instance-attributes,too-few-public-methods
     """Deletes one of a member's finished workouts within the time they can still edit it."""
 
     def __init__(
