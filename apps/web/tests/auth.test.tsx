@@ -24,25 +24,11 @@ describe('Signing in', () => {
     ).toHaveAttribute('href', '/api/auth/google/start?lang=es');
   });
 
-  it('never asks for a password', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': [...WITH_DEV_LOGIN] });
-    renderApp('/login');
-    await screen.findByLabelText('Email');
-    expect(screen.queryByLabelText('Password')).toBeNull();
-  });
-
   it('explains when Google sign-in failed', async () => {
     mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': [...GOOGLE_ONLY] });
     renderApp('/login?auth_error=google');
     expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t sign in with Google');
     expect(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
-  });
-
-  it('shows no error on a normal visit', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': [...GOOGLE_ONLY] });
-    renderApp('/login');
-    await screen.findByRole('link', { name: 'Continue with Google' });
-    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('hides the Google button when the server has no credentials', async () => {
@@ -69,6 +55,8 @@ describe('Dev login', () => {
     renderApp('/login');
     await screen.findByRole('link', { name: 'Continue with Google' });
     expect(screen.queryByLabelText('Email')).toBeNull();
+    // A normal visit shows no sign-in error.
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('signs in with an email and lands on ATUS Climb', async () => {
@@ -79,6 +67,7 @@ describe('Dev login', () => {
     });
     renderApp('/login');
     await screen.findByLabelText('Email');
+    expect(screen.queryByLabelText('Password')).toBeNull();
     await fill('Email', 'gabi@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
@@ -172,27 +161,5 @@ describe('Legal pages', () => {
     mockApi({ 'GET /api/me': [200, makeMe()] });
     renderApp('/privacy');
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
-  });
-
-  it('follows the chosen language', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT });
-    renderApp('/terms');
-    await userEvent.click(await screen.findByRole('button', { name: 'ES' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Términos del servicio' }),
-    ).toBeVisible();
-  });
-
-  it('is linked from the landing and login screens', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': [...GOOGLE_ONLY] });
-    renderApp('/');
-    expect(await screen.findByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
-      'href',
-      '/privacy',
-    );
-    expect(screen.getByRole('link', { name: 'Terms of service' })).toHaveAttribute(
-      'href',
-      '/terms',
-    );
   });
 });

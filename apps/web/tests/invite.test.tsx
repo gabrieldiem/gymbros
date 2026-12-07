@@ -38,19 +38,6 @@ describe('Invite links', () => {
     ).toBeVisible();
   });
 
-  it('joins by itself after signing in, and forgets the code', async () => {
-    localStorage.setItem('gymbros.invite', 'IRONRIDGE');
-    const fetchMock = mockApi({
-      'GET /api/me': [200, makeMe({ crew: null })],
-      'POST /api/crews/join': [200, makeMe({ crew: CREW })],
-    });
-    renderApp('/climb');
-    expect(await screen.findByRole('heading', { name: 'This is Iron Ridge' })).toBeVisible();
-    const call = fetchMock.mock.calls.find(([url]) => url === '/api/crews/join');
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ invite_code: 'IRONRIDGE' });
-    expect(localStorage.getItem('gymbros.invite')).toBeNull();
-  });
-
   it('sends a member with a crew straight to the app', async () => {
     mockApi({ 'GET /api/me': [200, makeMe()], ...INVITE } as never);
     renderApp('/invite/IRONRIDGE');
@@ -69,14 +56,18 @@ describe('Invite links', () => {
     expect(joins).toHaveLength(1);
   });
 
-  it('takes an invited admin into the crew, not the backoffice', async () => {
+  it('joins by itself after signing in and forgets the code, taking even an admin into the crew', async () => {
     localStorage.setItem('gymbros.invite', 'IRONRIDGE');
-    mockApi({
+    // An admin without a crew would land on the backoffice if not for the invite.
+    const fetchMock = mockApi({
       'GET /api/me': [200, makeMe({ crew: null, is_admin: true })],
       'POST /api/crews/join': [200, makeMe({ crew: CREW, is_admin: true })],
     });
     renderApp('/climb');
     expect(await screen.findByRole('heading', { name: 'This is Iron Ridge' })).toBeVisible();
+    const call = fetchMock.mock.calls.find(([url]) => url === '/api/crews/join');
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ invite_code: 'IRONRIDGE' });
+    expect(localStorage.getItem('gymbros.invite')).toBeNull();
   });
 
   it('shows why a code failed, keeps the form, and does not try again', async () => {

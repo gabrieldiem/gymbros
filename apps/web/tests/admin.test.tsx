@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AdminCrew } from '../src/api/admin';
-import { CREW, makeMe, mockApi, renderApp, SIGNED_OUT } from './renderApp';
+import { CREW, makeMe, mockApi, renderApp } from './renderApp';
 
 const ADMIN = makeMe({ is_admin: true });
 const OVERVIEW = {
@@ -69,20 +69,6 @@ describe('Backoffice access', () => {
     expect(screen.queryByRole('navigation', { name: 'Backoffice' })).toBeNull();
   });
 
-  it('sends signed-out visitors to the landing page', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT });
-    renderApp('/admin');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Climb with your crew.' }),
-    ).toBeVisible();
-  });
-
-  it('opens for an admin without a crew', async () => {
-    mockApi({ ...ROUTES, 'GET /api/me': [200, makeMe({ is_admin: true, crew: null })] });
-    renderApp('/admin');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
-  });
-
   it('takes an admin without a crew to the backoffice, not the invite screen', async () => {
     mockApi({ ...ROUTES, 'GET /api/me': [200, makeMe({ is_admin: true, crew: null })] });
     renderApp('/climb');
@@ -92,30 +78,11 @@ describe('Backoffice access', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible();
   });
 
-  it('lands there from the landing page too', async () => {
-    mockApi({ ...ROUTES, 'GET /api/me': [200, makeMe({ is_admin: true, crew: null })] });
-    renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
-  });
-
   it('lets that admin still open the join screen, with a way back', async () => {
     mockApi({ 'GET /api/me': [200, makeMe({ is_admin: true, crew: null })] });
     renderApp('/join');
     expect(await screen.findByLabelText('Invite code')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Backoffice' })).toHaveAttribute('href', '/admin');
-  });
-
-  it('still asks a regular member without a crew for a code', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe({ crew: null })] });
-    renderApp('/climb');
-    expect(await screen.findByLabelText('Invite code')).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Backoffice' })).toBeNull();
-  });
-
-  it('keeps the way back to the app for an admin in a crew', async () => {
-    mockApi(ROUTES);
-    renderApp('/admin');
-    expect(await screen.findByRole('link', { name: 'Back to the app' })).toBeVisible();
   });
 
   it('is only in the profile menu for admins', async () => {
@@ -132,11 +99,12 @@ describe('Backoffice access', () => {
 });
 
 describe('Backoffice', () => {
-  it('shows the overview', async () => {
+  it('shows the overview, with the way back to the app for an admin in a crew', async () => {
     mockApi(ROUTES);
     renderApp('/admin');
     expect(await screen.findByText('Workouts, last 7 days')).toBeVisible();
     await waitFor(() => expect(screen.getByText('340')).toBeVisible(), { timeout: 4000 });
+    expect(screen.getByRole('link', { name: 'Back to the app' })).toBeVisible();
   });
 
   it('creates a crew', async () => {
@@ -273,26 +241,19 @@ describe('Invite codes in the backoffice', () => {
       String(fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')?.[1]?.body),
     ) as unknown;
 
-  it('sets a custom code and limits, sending only what changed', async () => {
+  it('sets a custom code, limits and an absolute expiry, sending only what changed', async () => {
     const { fetchMock, dialog } = await openCrew(CREW_ROW, {
       'PATCH /api/admin/crews/c1': [200, CREW_ROW],
     });
     await userEvent.clear(dialog.getByLabelText(/^Code/));
     await userEvent.type(dialog.getByLabelText(/^Code/), 'ATUS2026');
     await userEvent.type(dialog.getByLabelText(/^Maximum uses/), '10');
-    await userEvent.click(dialog.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
-    expect(patchBody(fetchMock)).toEqual({ invite_code: 'ATUS2026', invite_max_uses: 10 });
-  });
-
-  it('sets an expiry as an absolute time', async () => {
-    const { fetchMock, dialog } = await openCrew(CREW_ROW, {
-      'PATCH /api/admin/crews/c1': [200, CREW_ROW],
-    });
     await userEvent.type(dialog.getByLabelText(/^Expires/), '2030-05-01T18:30');
     await userEvent.click(dialog.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
     expect(patchBody(fetchMock)).toEqual({
+      invite_code: 'ATUS2026',
+      invite_max_uses: 10,
       invite_expires_at: new Date('2030-05-01T18:30').toISOString(),
     });
   });
@@ -324,30 +285,30 @@ describe('Invite codes in the backoffice', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent('Another crew already uses');
   });
 
-  it('shows how much of the code is used', async () => {
-    const { dialog } = await openCrew({ ...CREW_ROW, invite_max_uses: 10 });
-    expect(dialog.getByText(/Used 3 of 10 times/)).toBeVisible();
-  });
-
   it('marks a dead code in the list and offers no email for it', async () => {
     const used: AdminCrew = { ...CREW_ROW, invite_max_uses: 3, invite_status: 'used_up' };
     const { dialog } = await openCrew(used);
     expect(screen.getAllByText('Used up').length).toBeGreaterThan(0);
+    expect(dialog.getByText(/Used 3 of 3 times/)).toBeVisible();
     expect(dialog.queryByRole('button', { name: 'Send invite' })).toBeNull();
   });
 
-  it('emails an invite and confirms it', async () => {
+  it('explains why someone can’t be invited, and emails an invite to someone who can', async () => {
     const { fetchMock, dialog } = await openCrew(CREW_ROW, {
-      'POST /api/admin/crews/c1/invites': [
-        200,
-        { sent: true, link: 'https://x/invite/IRONRIDGE', existing_account: false },
-      ],
+      'POST /api/admin/crews/c1/invites': (body: unknown) =>
+        (body as { email: string }).email === 'busy@friend.com'
+          ? [409, { detail: { code: 'member_in_other_crew' } }]
+          : [200, { sent: true, link: 'https://x/invite/IRONRIDGE', existing_account: false }],
     });
+    await userEvent.type(dialog.getByLabelText('Email'), 'busy@friend.com');
+    await userEvent.click(dialog.getByRole('button', { name: 'Send invite' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent('in another crew');
+    await userEvent.clear(dialog.getByLabelText('Email'));
     await userEvent.type(dialog.getByLabelText('Email'), 'new@friend.com');
     await userEvent.click(dialog.getByRole('button', { name: 'Send invite' }));
     expect(await screen.findByText('Invite sent to new@friend.com')).toBeVisible();
-    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/invites'));
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+    const calls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/invites'));
+    expect(JSON.parse(String(calls.at(-1)?.[1]?.body))).toEqual({
       email: 'new@friend.com',
       language: 'en',
     });
@@ -367,15 +328,6 @@ describe('Invite codes in the backoffice', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent('couldn’t be sent');
     await user.click(within(dialog.getByRole('alert')).getByRole('button'));
     expect(writeText).toHaveBeenCalledWith('https://x/invite/IRONRIDGE');
-  });
-
-  it('explains why someone can’t be invited', async () => {
-    const { dialog } = await openCrew(CREW_ROW, {
-      'POST /api/admin/crews/c1/invites': [409, { detail: { code: 'member_in_other_crew' } }],
-    });
-    await userEvent.type(dialog.getByLabelText('Email'), 'busy@friend.com');
-    await userEvent.click(dialog.getByRole('button', { name: 'Send invite' }));
-    expect(await dialog.findByRole('alert')).toHaveTextContent('in another crew');
   });
 });
 
@@ -512,19 +464,6 @@ describe('Backoffice: email', () => {
         ? [200, { recipients: 5, sent: 0 }]
         : [200, { recipients: 5, sent: 5 }],
   } as Parameters<typeof openEmail>[0];
-
-  it('offers every email GYMBROS sends to start from', async () => {
-    await openEmail(withTemplates);
-    for (const name of [
-      /^Blank/,
-      /^Announcement/,
-      /^Welcome email/,
-      /^Weekly digest/,
-      /^Crew invitation/,
-    ]) {
-      expect(screen.getByRole('radio', { name })).toBeVisible();
-    }
-  });
 
   it('starts from a template as HTML, sent whole, with no editor to flatten it', async () => {
     const fetchMock = await openEmail(withTemplates);

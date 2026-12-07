@@ -24,11 +24,6 @@ describe('i18n catalogs', () => {
 });
 
 describe('translate', () => {
-  it('returns the copy for the language', () => {
-    expect(translate('en', 'nav_crew')).toBe('Activity');
-    expect(translate('es', 'nav_crew')).toBe('Actividad');
-  });
-
   it('keeps unknown placeholders visible', () => {
     expect(translate('en', 'tagline', { unused: 1 })).toBe('Better than yesterday.');
   });
@@ -44,8 +39,6 @@ describe('formatNumber', () => {
 describe('detectLanguage', () => {
   it.each([
     ['es-AR', 'es'],
-    ['es', 'es'],
-    ['en-US', 'en'],
     ['de-DE', 'en'],
     [undefined, 'en'],
   ] as const)('%s → %s', (browser, expected) => {

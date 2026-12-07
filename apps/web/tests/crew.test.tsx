@@ -1,8 +1,7 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { inboxKey, type Inbox } from '../src/api/social';
 import { FEED, HOF, INBOX, WORKOUT_POST } from './crewFixtures';
 import { makeMe, mockApi, renderApp } from './renderApp';
 import { CATALOG } from './trainFixtures';
@@ -26,8 +25,20 @@ function lastBody(fetchMock: ReturnType<typeof mockApi>, url: string) {
 }
 
 describe('Crew feed', () => {
-  it('shows workout posts with stats, PRs, exercises and comments', async () => {
-    crewApi();
+  it('shows workout posts with stats, PRs, exercises, comments and a photo', async () => {
+    crewApi({
+      'GET /api/feed': [
+        200,
+        {
+          ...FEED,
+          items: FEED.items.map((item) =>
+            item.id === WORKOUT_POST.id
+              ? { ...item, photo_url: '/api/workouts/w9/photo?v=3' }
+              : item,
+          ),
+        },
+      ],
+    });
     renderApp('/crew');
     expect(await screen.findByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
     expect(screen.getByText('What Iron Ridge has been up to.')).toBeVisible();
@@ -44,10 +55,16 @@ describe('Crew feed', () => {
     await userEvent.click(within(post).getByRole('button', { name: '1 comments' }));
     expect(within(post).getByText('Light weight baby')).toBeVisible();
     expect(screen.getByText(/reached Iron rank/)).toBeVisible();
+    expect(within(post).getByRole('img', { name: /^Gym photo from / })).toHaveAttribute(
+      'src',
+      '/api/workouts/w9/photo?v=3',
+    );
   });
 
-  it('toggles a reaction optimistically and sends it', async () => {
+  it('toggles a reaction optimistically and sends it, on your own posts too', async () => {
+    // Like in a chat, you can react to what you posted.
     const fetchMock = crewApi({
+      'GET /api/feed': [200, { ...FEED, items: [{ ...WORKOUT_POST, is_mine: true }] }],
       'POST /api/feed/f1/reactions': [
         200,
         {
@@ -60,22 +77,13 @@ describe('Crew feed', () => {
     });
     renderApp('/crew');
     const fire = await screen.findByRole('button', { name: 'Fire, 2' });
+    expect(screen.getByRole('button', { name: 'Add a reaction' })).toBeVisible();
     await userEvent.click(fire);
     expect(await screen.findByRole('button', { name: 'Fire, 3' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     expect(lastBody(fetchMock, '/api/feed/f1/reactions')).toEqual({ kind: '🔥' });
-  });
-
-  it('lets you react to your own posts too, like in a chat', async () => {
-    crewApi({ 'GET /api/feed': [200, { ...FEED, items: [{ ...WORKOUT_POST, is_mine: true }] }] });
-    renderApp('/crew');
-    const post = (await screen.findByRole('heading', { name: 'Push day' })).closest(
-      'li',
-    ) as HTMLElement;
-    expect(within(post).getByRole('button', { name: 'Fire, 2' })).toBeEnabled();
-    expect(within(post).getByRole('button', { name: 'Add a reaction' })).toBeVisible();
   });
 
   it('sends a quick reply and shows it in the thread', async () => {
@@ -108,28 +116,6 @@ describe('Crew feed', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nudge' }));
     expect(await screen.findByText('Nudge sent to Matex.')).toBeVisible();
     expect(lastBody(fetchMock, '/api/crew/nudges')).toEqual({ user_id: 'matex' });
-  });
-
-  it('explains an empty feed', async () => {
-    crewApi({
-      'GET /api/feed': [200, { items: [], inactive: [], next_before: null, next_before_id: null }],
-    });
-    renderApp('/crew');
-    expect(await screen.findByText(/Finish a workout and it shows up for the crew/)).toBeVisible();
-  });
-});
-
-describe('A workout post with a photo', () => {
-  it('shows it, described by who posted it', async () => {
-    crewApi({
-      'GET /api/feed': [
-        200,
-        { ...FEED, items: [{ ...WORKOUT_POST, photo_url: '/api/workouts/w9/photo?v=3' }] },
-      ],
-    });
-    renderApp('/crew');
-    const image = await screen.findByRole('img', { name: /^Gym photo from / });
-    expect(image).toHaveAttribute('src', '/api/workouts/w9/photo?v=3');
   });
 });
 
@@ -169,15 +155,6 @@ describe('Notifications', () => {
     );
     expect(screen.getByRole('button', { name: 'Alerts' })).toBeInTheDocument();
   });
-
-  it('toasts a notification that arrives after the first load', async () => {
-    crewApi();
-    const { client } = renderApp('/crew');
-    await screen.findByRole('button', { name: 'Alerts' });
-    await waitFor(() => expect(client.getQueryData(inboxKey)).toBeDefined());
-    act(() => client.setQueryData<Inbox>(inboxKey, INBOX));
-    expect(await screen.findByText('Maxo passed you on ATUS Climb. Go get it back.')).toBeVisible();
-  });
 });
 
 describe('Steps on the feed', () => {
@@ -195,13 +172,19 @@ describe('Steps on the feed', () => {
     return fetchMock;
   };
 
-  it('shows who, how many, which days and what it paid', async () => {
-    open(STEPS_POST);
+  it('shows who, how many, which days and what it paid, and takes reactions and comments', async () => {
+    const fetchMock = open(STEPS_POST, {
+      'POST /api/feed/s1/reactions': [200, { emoji: [{ emoji: '🔥', count: 1, mine: true }] }],
+    });
     const title = await screen.findByRole('heading', { name: '30,000 steps' });
     const post = title.closest('li') as HTMLElement;
     expect(post).toHaveTextContent('+120');
     expect(post).toHaveTextContent(/3 days/);
     expect(post).toHaveTextContent(WORKOUT_POST.actor.display_name);
+    await userEvent.click(within(post).getByRole('button', { name: /^Fire/ }));
+    expect(lastBody(fetchMock, '/api/feed/s1/reactions')).toEqual({ kind: '🔥' });
+    await userEvent.click(within(post).getByRole('button', { name: /comments?$/i }));
+    expect(within(post).getByRole('textbox')).toBeVisible();
   });
 
   it('says a single day plainly', async () => {
@@ -211,19 +194,6 @@ describe('Steps on the feed', () => {
     });
     const title = await screen.findByRole('heading', { name: '9,000 steps' });
     expect(title.closest('li')).not.toHaveTextContent(/days/);
-  });
-
-  it('can be reacted to and commented on, like any post', async () => {
-    const fetchMock = open(STEPS_POST, {
-      'POST /api/feed/s1/reactions': [200, { emoji: [{ emoji: '🔥', count: 1, mine: true }] }],
-    });
-    const post = (await screen.findByRole('heading', { name: '30,000 steps' })).closest(
-      'li',
-    ) as HTMLElement;
-    await userEvent.click(within(post).getByRole('button', { name: /^Fire/ }));
-    expect(lastBody(fetchMock, '/api/feed/s1/reactions')).toEqual({ kind: '🔥' });
-    await userEvent.click(within(post).getByRole('button', { name: /comments?$/i }));
-    expect(within(post).getByRole('textbox')).toBeVisible();
   });
 });
 

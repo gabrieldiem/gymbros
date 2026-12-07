@@ -175,18 +175,12 @@ describe('Weekly recap', () => {
     await userEvent.click(within(story).getByRole('button', { name: 'Next slide' }));
     expect(story).toHaveTextContent('4 / 3');
     expect(story).toHaveTextContent('From 3rd to 2nd on the rope.');
+    // The last slide uses the bounty value from the API.
+    await userEvent.click(within(story).getByRole('button', { name: 'Next slide' }));
+    await userEvent.click(within(story).getByRole('button', { name: 'Next slide' }));
+    expect(story).toHaveTextContent('Plus a 200 pt bounty on Maxo.');
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Weekly recap' })).toBeNull();
-  });
-
-  it('uses the bounty value from the API on the last slide', async () => {
-    api();
-    renderApp('/climb');
-    await userEvent.click(await screen.findByRole('button', { name: /Last week/ }));
-    const story = await screen.findByRole('dialog', { name: 'Weekly recap' });
-    for (let i = 0; i < 5; i++)
-      await userEvent.click(within(story).getByRole('button', { name: 'Next slide' }));
-    expect(story).toHaveTextContent('Plus a 200 pt bounty on Maxo.');
   });
 
   it('can be closed while the recap fails to load, and the app is usable again', async () => {

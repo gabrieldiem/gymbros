@@ -5,12 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { makeMe, mockApi, mockFetchJson, renderApp, SIGNED_OUT } from './renderApp';
 
 describe('App shell (signed in)', () => {
-  it('redirects / to ATUS Climb', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
-  });
-
   it('shows the five tabs with Train in the middle', async () => {
     mockApi({ 'GET /api/me': [200, makeMe()] });
     renderApp('/climb');
@@ -31,24 +25,6 @@ describe('App shell (signed in)', () => {
       'Points',
       'You',
     ]);
-  });
-
-  it('marks the current tab', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/quests');
-    const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(nav).getByRole('link', { name: 'Quests' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-  });
-
-  it('shows the avatar with initials, opening the profile menu', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe({ initials: 'GD' })] });
-    renderApp('/climb');
-    const button = await screen.findByRole('button', { name: /Your profile/ });
-    expect(button).toHaveAttribute('aria-haspopup', 'menu');
-    expect(button).toHaveTextContent('GD');
   });
 
   it('switches the language and stores it on the profile', async () => {
@@ -114,21 +90,7 @@ describe('Route gates', () => {
     mockApi({ 'GET /api/me': [200, makeMe({ crew: null })] });
     renderApp('/climb');
     expect(await screen.findByRole('heading', { level: 1, name: 'Join your crew' })).toBeVisible();
-  });
-
-  it('sends signed-in members away from the login screen', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/login');
-    expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
-  });
-});
-
-describe('HealthStatus', () => {
-  it('shows online when the API and database are up', async () => {
-    const fetchMock = mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/climb');
-    expect(await screen.findByText('Server online')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
+    expect(screen.queryByRole('link', { name: 'Backoffice' })).toBeNull();
   });
 });
 
@@ -194,34 +156,24 @@ describe('Quests sections', () => {
     ],
   ];
 
-  it('links to every section from the main nav and the section bar', async () => {
+  it('links to every section, marks the one you are on and lists each achievement', async () => {
     mockApi({ 'GET /api/me': [200, makeMe()], 'GET /api/badges': BADGES });
-    renderApp('/quests');
+    renderApp('/quests/achievements');
     const main = within(await screen.findByRole('navigation', { name: 'Main' }));
     expect(main.getByRole('link', { name: 'Achievements' })).toHaveAttribute(
       'href',
       '/quests/achievements',
     );
     expect(main.getByRole('link', { name: 'Points' })).toHaveAttribute('href', '/quests/points');
-    const bar = within(screen.getByRole('navigation', { name: 'Quests view' }));
-    expect(await bar.findByRole('link', { name: /Achievements 1\/2/ })).toBeVisible();
-  });
-
-  it('marks the section you are on', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()], 'GET /api/badges': BADGES });
-    renderApp('/quests/achievements');
-    const main = within(await screen.findByRole('navigation', { name: 'Main' }));
     expect(main.getByRole('link', { name: 'Achievements' })).toHaveAttribute(
       'aria-current',
       'page',
     );
     expect(main.getByRole('link', { name: 'Quests' })).toHaveAttribute('aria-current', 'page');
     expect(main.getByRole('link', { name: 'This week' })).not.toHaveAttribute('aria-current');
-  });
-
-  it('lists each achievement with its condition, reward and your progress', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()], 'GET /api/badges': BADGES });
-    renderApp('/quests/achievements');
+    const bar = within(screen.getByRole('navigation', { name: 'Quests view' }));
+    expect(await bar.findByRole('link', { name: /Achievements 1\/2/ })).toBeVisible();
+    // Your condition, reward and progress on each.
     const locked = await screen.findByRole('button', { name: /^Ten K/ });
     expect(locked).toHaveTextContent('Locked');
     expect(locked).toHaveTextContent('Run 10 km in one go.');

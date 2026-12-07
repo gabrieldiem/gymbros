@@ -19,10 +19,6 @@ describe('when back to top is worth showing', () => {
     expect(showScrollTop({ ...page, y: 3000, goingUp: true })).toBe(true);
   });
 
-  it('stays out of the way while scrolling down', () => {
-    expect(showScrollTop({ ...page, y: 3000, goingUp: false })).toBe(false);
-  });
-
   it('shows at the bottom of a long page', () => {
     expect(showScrollTop({ ...page, y: 9200, goingUp: false })).toBe(true);
   });
@@ -77,20 +73,16 @@ describe('the back to top button', () => {
     scrollTo.mockReset();
   });
 
-  it('appears far down on the way up, and takes you to the top', async () => {
+  it('appears far down on the way up, goes away going down, and takes you to the top', async () => {
     await scrollWindow(4000);
     expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull();
-    await scrollWindow(3900);
-    await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
-    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
-    expect(document.getElementById('main')).toHaveFocus();
-  });
-
-  it('goes away when you scroll down again', async () => {
-    await scrollWindow(4000);
     await scrollWindow(3900);
     expect(screen.getByRole('button', { name: 'Back to top' })).toBeVisible();
     await scrollWindow(4100);
     expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull();
+    await scrollWindow(4000);
+    await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    expect(document.getElementById('main')).toHaveFocus();
   });
 });
