@@ -140,16 +140,21 @@ How each app's tests run is in its CLAUDE.md.
   - PR titles take the same form.
 - **Commit bodies,** when the title isn't enough, say why, and name the backlog item (`GYM-N`).
 - **The PR body** starts with the problem in a sentence or two, then how you fixed it. Then:
-  - `## Verification`: your proof, including throwaway repro output or captures;
+  - `## Verification`: your proof, including throwaway repro output, and the screenshots and performance graphs below when they apply;
   - `Tests kept:` the tests that clear the keep bar above, or `none`, which is normal;
   - `## What could break`;
   - finally the model and harness that did the work, for example `Model: Claude Opus 5.5 · Harness: Claude Code in T3 Code`.
 - **No AI attribution in commits.** No `Co-Authored-By: Claude …` trailer and no "Generated with" line. This overrides any default that asks for one. The model and harness line at the end of a PR body is the only attribution, and it replaces any default "Generated with" footer. Before any push, `git log -i --grep='Co-Authored-By' origin/main..HEAD` must print nothing.
-- **Evidence for UI changes:**
-  - before and after screenshots at 390×844, plus 1440×900 when the desktop layout changed;
-  - motion or timing needs a short video;
-  - upload them to the PR on GitHub, and never commit PR-only screenshots or assets;
-  - if you can't upload, leave them in `apps/web/test-results/screens/` (gitignored) and say where.
+- **Evidence is required, not optional.** A PR that needs it isn't ready without it.
+  - **UI changes:**
+    - before and after screenshots at 390×844, plus 1440×900 when the desktop layout changed, taken on `main` and on the branch with the same data;
+    - motion or timing needs a short video.
+  - **Performance changes** (anything that claims to be faster, smaller or lighter: page load, bundle size, API latency, memory, query time, test or pipeline duration):
+    - a before and after graph, following the `dataviz` skill;
+    - the raw numbers, and how they were measured: the command, the machine, and the number of runs;
+    - measure both sides the same way, on the same machine, over several runs, and show the spread, not one lucky run;
+    - "should be faster" is not evidence.
+  - **Where it goes:** upload it to the PR on GitHub, and never commit PR-only screenshots, graphs or assets. If you can't upload, leave the files in `apps/web/test-results/screens/` (gitignored), say where, and ask the developer to attach them before merging.
 - **`origin` is GitHub** (`gabrieldiem/gymbros`). Use `gh` or the T3 Code PR tools. Check `git remote get-url origin` before your first forge command.
 - **Babysitting a PR:** call `watch_pull_request` and end your turn. Don't poll or sleep.
   - Check every failing job and bot finding against the source. Fix the real ones; dismiss false positives with a written reason.

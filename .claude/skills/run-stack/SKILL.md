@@ -44,6 +44,15 @@ Save to `apps/web/test-results/screens/` (gitignored). For a PR, take the same s
 
 The reference look is `docs/prototype/index.html`. Open it with `file://` in the same Playwright session to compare.
 
+## Performance evidence
+
+When a change claims to be faster, smaller or lighter, measure it on `main` and on the branch, the same way and on the same machine, over several runs (5 or more). Write down the command and the raw numbers, draw a before and after graph with the `dataviz` skill (render it to PNG), and put both in the PR. Examples:
+
+- Page load: Navigation Timing and LCP read through Playwright at 390×844, cold cache, in a production build (`make prod`).
+- Bundle size: `npm run build` output (gzip sizes) per chunk.
+- API latency or memory: the same request load against both images, with `docker stats` for memory.
+- Tests or pipeline: wall time of the same suite, or the CI job durations of both runs.
+
 ## Stop
 
 ```bash
