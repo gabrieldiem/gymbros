@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import {
   activeWorkoutKey,
+  idleAfter,
   saveWorkout,
   type SaveBody,
   type SetData,
@@ -10,9 +11,11 @@ import {
 } from '../../api/train';
 import { AutosaveQueue, type SaveStatus } from './autosaveQueue';
 import { forServer } from './barbell';
+import { touched } from './leftOpen';
 import {
   clearDraft,
   loadDraft,
+  loadLocalWorkout,
   saveDraft,
   saveLocalWorkout,
   type StoredDraft,
@@ -88,7 +91,9 @@ export function useWorkoutDraft(workout: Workout, debounceMs = 500) {
       new AutosaveQueue<Draft, Workout>({
         save: async (value) => {
           if (workout.local) {
-            const saved = { ...workout, ...value };
+            // Logging picks one left open up again, as the server does with its own.
+            const latest = { ...(loadLocalWorkout() ?? workout), ...value };
+            const saved = touched(latest, new Date(), idleAfter(queryClient));
             saveLocalWorkout(saved);
             return saved;
           }

@@ -112,6 +112,7 @@ async def get_week(
         past_days=[
             PastDayModel(day=p.day, workouts=p.workouts) for p in await workouts.past_days(member)
         ],
+        idle_workout_hours=settings.game_idle_workout_hours,
     )
 
 

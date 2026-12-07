@@ -652,7 +652,7 @@ export const en = {
   low_data_title: 'Low signal mode',
   low_data_hint: 'Refresh the crew’s activity less often, to use less data.',
   export_title: 'Your training data',
-  export_hint: 'Every session you’ve logged, with its sets and points, as a JSON file.',
+  export_hint: 'Every session and all your steps, with what they paid, as a JSON file.',
   export_download: 'Download my data',
   agents_title: 'AI agents',
   agents_hint:

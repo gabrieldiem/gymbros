@@ -269,6 +269,88 @@ describe('Train with no signal', () => {
   });
 });
 
+describe('A workout started with no signal and left open', () => {
+  const HOUR = 3_600_000;
+  const lastLogged = new Date(Date.now() - 6 * HOUR).toISOString();
+  const leftOpen = () =>
+    makeWorkout({
+      local: true,
+      id: 'w7',
+      started_at: new Date(Date.now() - 7 * HOUR).toISOString(),
+      last_active_at: lastLogged,
+      exercises: [{ exercise_id: 'bench', sets: [DONE], previous_sets: [] }],
+    });
+
+  it('asks what to do with it, as the server would', async () => {
+    saveLocalWorkout(leftOpen());
+    trainApi();
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    expect(within(dialog).getByText(/Nothing has been logged in Push day since/)).toBeVisible();
+  });
+
+  it('carries on with it on the phone, its clock starting again', async () => {
+    saveLocalWorkout(leftOpen());
+    const fetchMock = trainApi();
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep logging' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(Date.now() - Date.parse(loadLocalWorkout()?.started_at ?? '')).toBeLessThan(60_000);
+    expect(await screen.findByRole('timer')).toBeVisible();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/resume'))).toBe(false);
+  });
+
+  it('dates it at the last thing logged when finished', async () => {
+    saveLocalWorkout(leftOpen());
+    const fetchMock = trainApi({ 'POST /api/workouts/w7/sync': [200, FINISHED] });
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Finish it' }));
+    expect(await screen.findByText('Showed up')).toBeVisible();
+    const sync = fetchMock.mock.calls.find(([url]) => url === '/api/workouts/w7/sync');
+    expect(JSON.parse(String(sync?.[1]?.body)).finished_at).toBe(lastLogged);
+  });
+
+  it('starts its clock again when you log something in it', async () => {
+    saveLocalWorkout(leftOpen());
+    trainApi();
+    renderApp('/train');
+    await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.keyboard('{Escape}'); // Decide later.
+    const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
+    await userEvent.type(bench.getByLabelText('Bench press, set 1, reps'), '0');
+    await waitFor(() =>
+      expect(Date.now() - Date.parse(loadLocalWorkout()?.started_at ?? '')).toBeLessThan(60_000),
+    );
+    expect(loadLocalWorkout()?.idle).toBe(false);
+  });
+
+  it('dates it now when something was just logged in it before finishing', async () => {
+    saveLocalWorkout(leftOpen());
+    const fetchMock = trainApi({ 'POST /api/workouts/w7/sync': [200, FINISHED] });
+    renderApp('/train');
+    await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.keyboard('{Escape}');
+    const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
+    await userEvent.type(bench.getByLabelText('Bench press, set 1, reps'), '0');
+    await userEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
+    expect(await screen.findByText('Showed up')).toBeVisible();
+    const sync = fetchMock.mock.calls.find(([url]) => url === '/api/workouts/w7/sync');
+    const body = JSON.parse(String(sync?.[1]?.body));
+    expect(Date.now() - Date.parse(body.finished_at)).toBeLessThan(60_000);
+    expect(body.finished_at >= body.started_at).toBe(true);
+  });
+
+  it("doesn't ask about one still being logged", async () => {
+    saveLocalWorkout(makeWorkout({ local: true }));
+    trainApi();
+    renderApp('/train');
+    await screen.findByRole('article', { name: 'Bench press' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
 describe('Sending what waited', () => {
   it('sends it once there is signal, and says what it paid', async () => {
     addToOutbox(QUEUED);

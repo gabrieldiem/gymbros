@@ -50,6 +50,15 @@ class StepRepository:
         )
         return list(result)
 
+    async def by_user(self, user_id: uuid.UUID) -> list[StepEntry]:
+        """Everything the user logged, oldest first."""
+        result = await self._session.scalars(
+            select(StepEntry)
+            .where(StepEntry.user_id == user_id)
+            .order_by(StepEntry.start_date, StepEntry.created_at)
+        )
+        return list(result)
+
     async def total(self, user_id: uuid.UUID) -> int:
         """Every step the user has logged."""
         total = await self._session.scalar(

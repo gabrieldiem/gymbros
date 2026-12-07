@@ -21,7 +21,7 @@ Stack: FastAPI (Python 3.13) + Postgres in `apps/api`, React + TypeScript (Vite)
 
 ## Set up
 
-You need **Docker** with Compose v2. For running things outside Docker you also need Python 3.13 with Poetry 2.3.2 and Node 22.13+.
+You need **Docker** with Compose v2. For running things outside Docker you also need Python 3.13 with Poetry 2.3.2 and Node 26+.
 
 ```bash
 git clone git@github.com:gabrieldiem/gymbros.git && cd gymbros

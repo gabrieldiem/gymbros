@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
+import { endedAt, idleAfterMs, touched, withLeftOpen } from '../features/train/leftOpen';
 import { buildLocalWorkout, hasCompletedSet, toQueued } from '../features/train/localWorkout';
 import {
   addToOutbox,
@@ -153,6 +154,8 @@ export type Week = {
   event_ends_at: string | null;
   /** The days a forgotten workout can be logged for, newest first. */
   past_days: PastDay[];
+  /** Nothing logged for this long and a workout counts as left open. Missing from an older api. */
+  idle_workout_hours?: number;
 };
 
 export type TrainingNowItem = {
@@ -229,13 +232,23 @@ export function useCatalog() {
   });
 }
 
+/** How long a workout started with no signal can sit untouched, from the week the phone has. */
+export function idleAfter(queryClient: QueryClient): number {
+  return idleAfterMs(queryClient.getQueryData<Week>(weekKey));
+}
+
 export function useActiveWorkout(enabled = true) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: activeWorkoutKey,
     enabled,
-    // One started with no signal stays here, whatever the server says, until it's finished.
-    queryFn: ({ signal }) =>
-      loadLocalWorkout() ?? apiRequest<Workout | null>('/workouts/active', { signal }),
+    // One started with no signal stays here, whatever the server says, until it's finished. The
+    // phone says whether it was left open, as the server does for the ones it has.
+    queryFn: ({ signal }) => {
+      const local = loadLocalWorkout();
+      if (local) return withLeftOpen(local, new Date(), idleAfter(queryClient));
+      return apiRequest<Workout | null>('/workouts/active', { signal });
+    },
   });
 }
 
@@ -310,11 +323,19 @@ export function useDiscardWorkout() {
   });
 }
 
-/** Carry on with a workout left open: the server starts its clock again. */
+/** Carry on with a workout left open: its clock starts again, on the server or on this phone. */
 export function useResumeWorkout() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiRequest<Workout>(`/workouts/${id}/resume`, { method: 'POST' }),
+    mutationFn: async (id: string) => {
+      const local = loadLocalWorkout();
+      if (local?.id !== id) {
+        return apiRequest<Workout>(`/workouts/${id}/resume`, { method: 'POST' });
+      }
+      const resumed = touched(local, new Date(), idleAfter(queryClient));
+      saveLocalWorkout(resumed);
+      return resumed;
+    },
     onSuccess: (workout) => {
       queryClient.setQueryData(activeWorkoutKey, workout);
       void queryClient.invalidateQueries({ queryKey: trainingNowKey });
@@ -408,10 +429,15 @@ export function useFinishWorkout() {
       draft: StoredDraft;
       flush: () => Promise<void>;
     }): Promise<FinishOutcome> => {
-      const finishedAt = new Date();
-      const queued = toQueued(workout, draft, finishedAt);
+      // Saving on the phone is instant: what was just logged counts as the last thing logged.
+      if (workout.local) await flush();
+      const local = workout.local ? (loadLocalWorkout() ?? workout) : null;
+      // The server dates one it has; one only this phone has ended when it was last touched.
+      const now = new Date();
+      const finishedAt = local ? endedAt(local, now, idleAfter(queryClient)) : now;
+      const queued = toQueued(local ?? workout, draft, finishedAt);
       try {
-        if (workout.local) return { queued: false, result: await syncWorkout(queued) };
+        if (local) return { queued: false, result: await syncWorkout(queued) };
         await withinBudget(flush());
         const result = await apiRequest<FinishResult>(`/workouts/${workout.id}/finish`, {
           method: 'POST',

@@ -185,6 +185,9 @@ class WeekResponse(BaseModel):
     event: WeeklyEventModel | None
     event_ends_at: datetime | None
     past_days: list[PastDayModel]
+    # How long a workout can go with nothing logged before it counts as left open. A workout
+    # started with no signal applies the same rule on the phone.
+    idle_workout_hours: int
 
 
 class TrainingNowItem(BaseModel):

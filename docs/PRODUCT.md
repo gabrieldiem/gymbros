@@ -130,6 +130,7 @@ Someone starts a workout and forgets it, or was just trying the app. A workout w
 - **It isn't training now.** It leaves the Training now chips, the red dot on the climb and the dot on the rail, so nobody "has been training" for days.
 - **Nothing is deleted.** It may hold real sets someone forgot to finish, so it waits for its owner.
 - **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open. Logging anything in it picks it up again too, like Keep logging.
+- **The same on a phone with no signal.** A workout started with no signal is only on the phone until it's finished, so the phone applies the same rule to it, with the hours the server last sent (`/api/workouts/week`): it asks, Keep logging restarts its clock there, and Finish it sends it ended at the last thing logged. A synced workout that ended more than 7 days ago counts as now, with no length.
 
 ## Past workouts
 
@@ -350,7 +351,7 @@ The avatar opens a menu with your profile, achievements, what's new, Profile and
 
 - **Your profile:** your name; your picture, either uploaded or up to two characters as a person counts them, so emoji work (a family emoji is one); and your color, from eleven presets or any color from the picker. A new name changes your characters only if you never chose your own. An uploaded picture is cropped square and resized on your device before it's sent, which also drops its metadata, and only you, your crew and admins can see it.
 - **The other sections:** your gyms and language, downloading your data, and deleting your account and everything in it by typing your email.
-- **Your data:** Download my data gives you a JSON file with every finished session (its sets as logged, gym, day and what it paid), your PRs and your gyms. Photos appear as links, which need you signed in.
+- **Your data:** Download my data gives you a JSON file with every finished session (its sets as logged, gym, day and what it paid), every step entry (its days, steps and points), your PRs and your gyms. Photos appear as links, which need you signed in.
 - **Send feedback:** in the menu, an idea, a bug or anything else, up to 10 a day. Admins read it in the backoffice and it goes when the account goes.
 - **AI agents:** in settings, make a personal API key for an AI agent (Claude Code, Codex, Gemini CLI or anything that speaks MCP or HTTP) so it can read your training and log workouts and steps you describe in words. See below.
 

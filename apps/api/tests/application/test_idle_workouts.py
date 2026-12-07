@@ -123,3 +123,25 @@ async def test_resuming_someone_elses_workout_is_refused(client, member, other_c
     await register_on(other_client, "santi@example.com", "IRONRIDGE")
     response = await other_client.post(f"/api/workouts/{workout['id']}/resume")
     assert response.status_code == 404
+
+
+async def test_the_week_says_when_a_workout_counts_as_left_open(client, member):
+    # A workout started with no signal applies the same rule on the phone.
+    assert (await client.get("/api/workouts/week")).json()["idle_workout_hours"] == 4
+
+
+async def test_one_started_with_no_signal_and_left_open_too_long_counts_as_now(client, member):
+    last = utc_now() - timedelta(days=21)
+    body = {
+        "routine_id": None,
+        "name": "Gym",
+        "started_at": (last - timedelta(minutes=50)).isoformat(),
+        "finished_at": last.isoformat(),
+        "exercises": [bench()],
+    }
+    workout_id = "7c0d3f7e-0d5a-4f43-9d5e-2d1f1a2b3c4d"
+    synced = await client.post(f"/api/workouts/{workout_id}/sync", json=body)
+    assert synced.status_code == 200, synced.text
+    finished = synced.json()
+    assert utc_now() - parse(finished["finished_at"]) < timedelta(minutes=1)
+    assert finished["started_at"] == finished["finished_at"]

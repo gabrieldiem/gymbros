@@ -108,7 +108,8 @@ class WorkoutFinisher:
         """
         now = self._now()
         finished_at = logged.finished_at if now - _MAX_AGE <= logged.finished_at <= now else now
-        started_at = logged.started_at
+        # Too old to date, like one left open too long: it counts as now, with no length.
+        started_at = now if logged.finished_at < now - _MAX_AGE else logged.started_at
         existing = await self._rows.get(logged.workout_id)
         if existing is not None and existing.user_id != member.user.id:
             raise WorkoutNotFound(str(logged.workout_id))
