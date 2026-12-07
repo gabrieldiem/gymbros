@@ -191,6 +191,7 @@ def get_export_service(session: AsyncSession = DB_SESSION) -> ExportService:
             PersonalRecordRepository(session),
             GymRepository(session),
             CrewRepository(session),
+            StepRepository(session),
         ),
         utc_now,
     )

@@ -1,7 +1,10 @@
 """Your training, all of it, as a JSON file you can keep."""
 
 import json
+from datetime import timedelta
+from zoneinfo import ZoneInfo
 
+from clock import utc_now
 from tests.application.conftest import register_on
 
 BENCH = {
@@ -12,6 +15,11 @@ BENCH = {
     ],
 }
 RUN = {"exercise_id": "outrun", "sets": [{"minutes": 30, "km": 5, "done": True}]}
+ZONE = ZoneInfo("America/Argentina/Buenos_Aires")
+
+
+def ago(days):
+    return (utc_now().astimezone(ZONE).date() - timedelta(days=days)).isoformat()
 
 
 async def log(client, exercises, routine_id="push"):
@@ -94,3 +102,22 @@ async def test_it_works_without_a_crew(other_client, crew):
     body = (await other_client.get("/api/me/export")).json()
     assert body["account"]["crew"] is None
     assert body["workouts"] == []
+
+
+async def test_it_has_your_steps_oldest_first(client, other_client, crew, member):
+    await register_on(other_client, "maxo@example.com", crew.invite_code)
+    await other_client.post("/api/steps", json={"start_date": ago(1), "steps": 9_000})
+    period = {"start_date": ago(3), "end_date": ago(2), "steps": 21_000}
+    logged = (await client.post("/api/steps", json=period)).json()
+    await client.post("/api/steps", json={"start_date": ago(1), "steps": 8_000})
+    steps = (await client.get("/api/me/export")).json()["steps"]
+    assert [(s["start_date"], s["end_date"], s["steps"]) for s in steps] == [
+        (ago(3), ago(2), 21_000),
+        (ago(1), ago(1), 8_000),
+    ]
+    assert steps[0]["points"] == logged["points"]
+    assert steps[0]["logged_at"]
+
+
+async def test_it_has_no_steps_when_you_logged_none(client, member):
+    assert (await client.get("/api/me/export")).json()["steps"] == []

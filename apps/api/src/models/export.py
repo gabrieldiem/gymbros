@@ -78,6 +78,16 @@ class ExportRecord(BaseModel):
     achieved_at: datetime
 
 
+class ExportSteps(BaseModel):
+    """Steps you logged: one day, or a total across `start_date` to `end_date`, both included."""
+
+    start_date: date
+    end_date: date
+    steps: int
+    points: int
+    logged_at: datetime
+
+
 class ExportResponse(BaseModel):
     """The whole file."""
 
@@ -88,3 +98,4 @@ class ExportResponse(BaseModel):
     gyms: list[GymModel]
     personal_records: list[ExportRecord]
     workouts: list[ExportWorkout]
+    steps: list[ExportSteps] = []

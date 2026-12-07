@@ -665,7 +665,7 @@ export const es = {
   low_data_title: 'Modo poca señal',
   low_data_hint: 'Actualiza la actividad del equipo con menos frecuencia, para usar menos datos.',
   export_title: 'Tus datos de entrenamiento',
-  export_hint: 'Cada sesión que registraste, con sus sets y puntos, en un archivo JSON.',
+  export_hint: 'Cada sesión y todos tus pasos, con lo que pagaron, en un archivo JSON.',
   export_download: 'Descargar mis datos',
   agents_title: 'Agentes de IA',
   agents_hint:

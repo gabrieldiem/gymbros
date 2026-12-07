@@ -9,6 +9,7 @@ from models.export import (
     ExportRecord,
     ExportResponse,
     ExportSet,
+    ExportSteps,
     ExportWorkout,
 )
 from models.gyms import to_gym_model
@@ -77,4 +78,14 @@ def to_export_response(export: Export, catalog: Catalog) -> ExportResponse:
             for r in export.records
         ],
         workouts=[_workout(item, catalog) for item in export.workouts],
+        steps=[
+            ExportSteps(
+                start_date=e.start_date,
+                end_date=e.end_date,
+                steps=e.steps,
+                points=e.points,
+                logged_at=e.created_at,
+            )
+            for e in export.steps
+        ],
     )
