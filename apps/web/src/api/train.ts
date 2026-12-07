@@ -429,6 +429,8 @@ export function useFinishWorkout() {
       draft: StoredDraft;
       flush: () => Promise<void>;
     }): Promise<FinishOutcome> => {
+      // Saving on the phone is instant: what was just logged counts as the last thing logged.
+      if (workout.local) await flush();
       const local = workout.local ? (loadLocalWorkout() ?? workout) : null;
       // The server dates one it has; one only this phone has ended when it was last touched.
       const now = new Date();
