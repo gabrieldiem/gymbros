@@ -14,16 +14,13 @@ async def finish(client, exercises):
     return [i["vars"]["badge"] for i in finished.json()["line_items"] if i["key"] == "ln_badge"]
 
 
-async def test_two_hundred_club_needs_a_200_kg_deadlift(client, member):
+async def test_two_hundred_club_and_a_sixty_second_l_sit_read_your_best_set(client, member):
     assert "deadlift200" not in await finish(
         client, [{"exercise_id": "deadlift", "sets": [done(197.5, 1)]}]
     )
     assert "deadlift200" in await finish(
         client, [{"exercise_id": "deadlift", "sets": [done(200, 1)]}]
     )
-
-
-async def test_a_sixty_second_l_sit_must_be_one_set(client, member):
     # Two 30 s sets are a minute held, not a minute-long L-sit.
     assert "lsitminute" not in await finish(
         client, [{"exercise_id": "lsit", "sets": [done(0, 30), done(0, 30)]}]

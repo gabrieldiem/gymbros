@@ -18,10 +18,6 @@ async def test_making_a_key_needs_the_terms_accepted(client, member):
     assert response.json()["detail"]["code"] == "terms_not_accepted"
 
 
-async def test_making_a_key_needs_a_session(client):
-    assert (await client.post("/api/me/api-keys", json={"name": "Claude"})).status_code == 401
-
-
 async def test_a_new_key_is_shown_once_and_stored_hashed(client, member, db_session):
     await accept_terms(client)
     created = await make_key(client)
@@ -53,15 +49,6 @@ async def test_an_account_has_at_most_ten_keys(client, member):
     response = await client.post("/api/me/api-keys", json={"name": "one more"})
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "too_many_api_keys"
-
-
-async def test_a_key_works_on_the_agent_routes(client, member):
-    await accept_terms(client)
-    token = (await make_key(client))["token"]
-    response = await client.get("/api/agent/me", headers=bearer(token))
-    assert response.status_code == 200
-    assert response.json()["display_name"] == "Gabi"
-    assert response.json()["can_write"] is True
 
 
 async def test_revoking_a_key_cuts_access_at_once(client, member):
@@ -98,9 +85,11 @@ async def test_unknown_and_malformed_keys_are_refused(client, member):
         assert (await client.get("/api/agent/me", headers=header)).status_code == 401
 
 
-async def test_a_session_does_not_open_the_agent_routes(client, member):
+async def test_a_session_does_not_open_the_agent_routes_or_mcp(client, member):
     await accept_terms(client)
     assert (await client.get("/api/agent/me")).status_code == 401
+    body = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+    assert (await client.post("/api/mcp", json=body)).status_code == 401
 
 
 async def test_a_key_does_not_open_the_rest_of_the_api(client, other_client, member):

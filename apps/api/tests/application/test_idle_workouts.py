@@ -38,15 +38,11 @@ def parse(moment: str) -> datetime:
     return datetime.fromisoformat(moment)
 
 
-async def test_a_workout_being_logged_isnt_idle(client, member):
+async def test_one_being_logged_is_training_now_and_one_left_open_isnt(client, member, db_session):
     workout = await start(client)
     assert workout["idle"] is False
     names = [t["display_name"] for t in (await client.get("/api/crew/training-now")).json()]
     assert names == ["Gabi"]
-
-
-async def test_one_left_open_isnt_training_now(client, member, db_session):
-    workout = await start(client)
     await leave_open(db_session, workout["id"], hours=5)
     assert (await active(client))["idle"] is True
     assert (await client.get("/api/crew/training-now")).json() == []
@@ -56,20 +52,20 @@ async def test_one_left_open_isnt_training_now(client, member, db_session):
 
 async def test_logging_in_it_again_wakes_it(client, member, db_session):
     workout = await start(client)
+    # Logging in one still going keeps its clock.
+    saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [bench(65)]})
+    assert saved.json()["started_at"] == workout["started_at"]
     await leave_open(db_session, workout["id"], hours=5)
     saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [bench(70)]})
     assert saved.json()["idle"] is False
     assert utc_now() - parse(saved.json()["started_at"]) < timedelta(minutes=1)
 
 
-async def test_logging_in_one_still_going_keeps_its_clock(client, member):
-    workout = await start(client)
-    saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [bench(70)]})
-    assert saved.json()["started_at"] == workout["started_at"]
-
-
 async def test_carrying_on_starts_the_clock_again(client, member, db_session):
     workout = await start(client)
+    # Carrying on with one still going changes nothing.
+    resumed = (await client.post(f"/api/workouts/{workout['id']}/resume")).json()
+    assert resumed["started_at"] == workout["started_at"]
     await leave_open(db_session, workout["id"], days=21)
     resumed = await client.post(f"/api/workouts/{workout['id']}/resume")
     assert resumed.status_code == 200, resumed.text
@@ -78,13 +74,7 @@ async def test_carrying_on_starts_the_clock_again(client, member, db_session):
     assert len((await client.get("/api/crew/training-now")).json()) == 1
 
 
-async def test_carrying_on_with_one_still_going_changes_nothing(client, member):
-    workout = await start(client)
-    resumed = (await client.post(f"/api/workouts/{workout['id']}/resume")).json()
-    assert resumed["started_at"] == workout["started_at"]
-
-
-async def test_finishing_one_left_open_dates_it_at_the_last_thing_logged(
+async def test_finishing_one_left_open_online_or_offline_dates_it_at_the_last_thing_logged(
     client, member, db_session
 ):
     workout = await start(client)
@@ -93,18 +83,7 @@ async def test_finishing_one_left_open_dates_it_at_the_last_thing_logged(
     assert abs(parse(finished["finished_at"]) - last) < timedelta(seconds=1)
     assert parse(finished["finished_at"]) - parse(finished["started_at"]) == timedelta(minutes=50)
 
-
-async def test_one_left_open_too_long_counts_as_now_with_no_length(client, member, db_session):
-    workout = await start(client)
-    await leave_open(db_session, workout["id"], days=21)
-    finished = (await client.post(f"/api/workouts/{workout['id']}/finish")).json()
-    assert utc_now() - parse(finished["finished_at"]) < timedelta(minutes=1)
-    assert finished["started_at"] == finished["finished_at"]
-
-
-async def test_one_left_open_and_finished_with_no_signal_is_dated_the_same(
-    client, member, db_session
-):
+    # One left open and finished with no signal is dated the same.
     workout = await start(client)
     last = await leave_open(db_session, workout["id"], hours=6)
     body = {
@@ -118,6 +97,14 @@ async def test_one_left_open_and_finished_with_no_signal_is_dated_the_same(
     assert abs(parse(synced["finished_at"]) - last) < timedelta(seconds=1)
 
 
+async def test_one_left_open_too_long_counts_as_now_with_no_length(client, member, db_session):
+    workout = await start(client)
+    await leave_open(db_session, workout["id"], days=21)
+    finished = (await client.post(f"/api/workouts/{workout['id']}/finish")).json()
+    assert utc_now() - parse(finished["finished_at"]) < timedelta(minutes=1)
+    assert finished["started_at"] == finished["finished_at"]
+
+
 async def test_resuming_someone_elses_workout_is_refused(client, member, other_client):
     workout = await start(client)
     await register_on(other_client, "santi@example.com", "IRONRIDGE")
@@ -125,12 +112,9 @@ async def test_resuming_someone_elses_workout_is_refused(client, member, other_c
     assert response.status_code == 404
 
 
-async def test_the_week_says_when_a_workout_counts_as_left_open(client, member):
+async def test_one_started_with_no_signal_and_left_open_too_long_counts_as_now(client, member):
     # A workout started with no signal applies the same rule on the phone.
     assert (await client.get("/api/workouts/week")).json()["idle_workout_hours"] == 4
-
-
-async def test_one_started_with_no_signal_and_left_open_too_long_counts_as_now(client, member):
     last = utc_now() - timedelta(days=21)
     body = {
         "routine_id": None,

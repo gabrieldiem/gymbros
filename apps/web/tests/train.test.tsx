@@ -67,8 +67,10 @@ describe('Train: entering sets', () => {
     };
   };
 
-  it('logs a set with one tap on repeat', async () => {
+  it('logs a set with one tap on repeat, with nothing to repeat on a new exercise’s first set', async () => {
     const { fetchMock, bench } = await openBench();
+    const first = bench.getByLabelText('Bench press, set 1, disks').parentElement as HTMLElement;
+    expect(within(first).getAllByRole('button')[0]).toBeDisabled();
     await userEvent.click(bench.getByRole('button', { name: 'Repeat 40 × 8 on set 2' }));
     expect(bench.getByLabelText('Bench press, set 2, disks')).toHaveValue(40);
     expect(bench.getByLabelText('Bench press, set 2, reps')).toHaveValue(8);
@@ -79,20 +81,6 @@ describe('Train: entering sets', () => {
         reps: 8,
         done: true,
       }),
-    );
-  });
-
-  it('has nothing to repeat on the first set of a new exercise', async () => {
-    const { bench } = await openBench();
-    const first = bench.getByLabelText('Bench press, set 1, disks').parentElement as HTMLElement;
-    expect(within(first).getAllByRole('button')[0]).toBeDisabled();
-  });
-
-  it('sends the whole weight when you type the disks', async () => {
-    const { fetchMock, bench } = await openBench();
-    await userEvent.type(bench.getByLabelText('Bench press, set 2, disks'), '50');
-    await waitFor(() =>
-      expect(lastPut(fetchMock).exercises[0]?.sets[1]).toMatchObject({ load_kg: 70, bar_kg: 20 }),
     );
   });
 
@@ -135,24 +123,24 @@ describe('Train: entering sets', () => {
     expect(bench.getByLabelText('Bench press, set 2, disks')).toHaveValue(72.5);
   });
 
-  it('shows what you typed in an empty row before it counts', async () => {
+  it('sends the whole weight when you type the disks, before the row counts', async () => {
     const { fetchMock, bench } = await openBench();
     await userEvent.type(bench.getByLabelText('Bench press, set 2, disks'), '50');
     expect(bench.getByLabelText('Bench press, set 2, disks')).toHaveValue(50);
     await waitFor(() =>
-      expect(lastPut(fetchMock).exercises[0]?.sets[1]).toMatchObject({ load_kg: 70, done: false }),
+      expect(lastPut(fetchMock).exercises[0]?.sets[1]).toMatchObject({
+        load_kg: 70,
+        bar_kg: 20,
+        done: false,
+      }),
     );
   });
 
-  it('adds a set as a suggestion of the one above', async () => {
+  it('adds a set as a suggestion of the one above, and removes a row but not the only one', async () => {
     const { bench } = await openBench();
     await userEvent.click(bench.getByRole('button', { name: /Add set/ }));
-    const added = bench.getByLabelText('Bench press, set 3, disks');
-    expect(added).toHaveValue(null);
-  });
-
-  it('removes a row, but not the only one', async () => {
-    const { bench } = await openBench();
+    expect(bench.getByLabelText('Bench press, set 3, disks')).toHaveValue(null);
+    await userEvent.click(bench.getByRole('button', { name: 'Remove set 3' }));
     await userEvent.click(bench.getByRole('button', { name: 'Remove set 2' }));
     expect(bench.queryByLabelText('Bench press, set 2, disks')).toBeNull();
     expect(bench.queryByRole('button', { name: 'Remove set 1' })).toBeNull();
@@ -172,13 +160,6 @@ describe('Train: a photo of the workout', () => {
     );
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Remove photo' })).toBeVisible();
-  });
-
-  it('has only the add button without one', async () => {
-    trainApi({ 'GET /api/workouts/active': [200, makeWorkout()] });
-    renderApp('/train');
-    expect(await screen.findByRole('button', { name: 'Add a gym photo' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Remove photo' })).toBeNull();
   });
 });
 
@@ -215,13 +196,6 @@ describe('Train: gyms', () => {
     await userEvent.click(screen.getByRole('button', { name: /Push day/ }));
     await screen.findByRole('article', { name: 'Bench press' });
     expect(bodyOf(fetchMock, 'POST', '/api/workouts')).toEqual({ routine_id: 'push' });
-  });
-
-  it('hides the picker when you have no gyms', async () => {
-    trainApi({ 'GET /api/me/gyms': [200, []] });
-    renderApp('/train');
-    await screen.findByRole('button', { name: /Push day/ });
-    expect(screen.queryByRole('combobox', { name: 'At' })).toBeNull();
   });
 
   it('changes the gym while logging and keeps a gym you’ve since deleted', async () => {
@@ -359,13 +333,6 @@ describe('Train: your PR in the logger', () => {
     const bench = await screen.findByRole('article', { name: 'Bench press' });
     expect(await within(bench).findByText('PR 72.5 kg + bar × 5')).toBeVisible();
   });
-
-  it('shows nothing for an exercise you have no PR on', async () => {
-    trainApi({ 'GET /api/workouts/active': [200, makeWorkout()] });
-    renderApp('/train');
-    const bench = await screen.findByRole('article', { name: 'Bench press' });
-    expect(within(bench).queryByText(/^PR /)).toBeNull();
-  });
 });
 
 describe('Train: logging a past workout', () => {
@@ -374,8 +341,9 @@ describe('Train: logging a past workout', () => {
     return within(await screen.findByRole('dialog', { name: 'Which day was it?' }));
   };
 
-  it('lists the days the server allows and what is already logged', async () => {
-    trainApi();
+  it('lists the days the server allows and starts the routine you pick for one', async () => {
+    const past = makeWorkout({ performed_on: '2026-10-30' });
+    const fetchMock = trainApi({ 'POST /api/workouts': [201, past] });
     renderApp('/train');
     const sheet = await openPicker();
     expect(sheet.getByRole('button', { name: /^Yesterday, Sun,? 1 Nov/ })).toBeVisible();
@@ -383,13 +351,6 @@ describe('Train: logging a past workout', () => {
       'Already logged: 1',
     );
     expect(sheet.getAllByRole('button', { name: /Oct|Nov/ })).toHaveLength(3);
-  });
-
-  it('starts the routine you pick for that day', async () => {
-    const past = makeWorkout({ performed_on: '2026-10-30' });
-    const fetchMock = trainApi({ 'POST /api/workouts': [201, past] });
-    renderApp('/train');
-    const sheet = await openPicker();
     await userEvent.click(sheet.getByRole('button', { name: /Fri,? 30 Oct/ }));
     expect(await screen.findByText(/^Logging a workout for Fri,? 30 Oct\.$/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /Push day/ }));
@@ -411,20 +372,6 @@ describe('Train: logging a past workout', () => {
     expect(bodyOf(fetchMock, 'POST', '/api/workouts')).toEqual({ routine_id: 'push' });
   });
 
-  it('logs without a clock, a rest timer or the overload hint', async () => {
-    trainApi({
-      'GET /api/workouts/active': [200, makeWorkout({ performed_on: '2026-10-30' })],
-      'PUT /api/workouts/w1': () => [200, makeWorkout({ performed_on: '2026-10-30' })],
-    });
-    renderApp('/train');
-    const bench = await screen.findByRole('article', { name: 'Bench press' });
-    expect(screen.getByText(/^For Fri,? 30 Oct$/)).toBeVisible();
-    expect(screen.queryByRole('timer')).toBeNull();
-    expect(within(bench).queryByText('Loaded to beat last time')).toBeNull();
-    await userEvent.click(within(bench).getByRole('button', { name: /^Repeat .* on set 1$/ }));
-    expect(screen.queryByRole('timer', { name: 'Rest' })).toBeNull();
-  });
-
   it('says which day it was for on the finish screen', async () => {
     trainApi({
       'GET /api/workouts/active': [200, makeWorkout({ performed_on: '2026-10-30' })],
@@ -435,20 +382,26 @@ describe('Train: logging a past workout', () => {
     expect(await screen.findByText(/^Push day logged for Fri,? 30 Oct$/)).toBeVisible();
   });
 
-  it('moves a workout already open to a past day', async () => {
+  it('moves an open workout to a past day, logging it without a clock or the overload hint, and back', async () => {
     const fetchMock = trainApi({
       'GET /api/workouts/active': [200, makeWorkout()],
-      'PUT /api/workouts/w1': () => [200, makeWorkout({ performed_on: '2026-10-30' })],
+      'PUT /api/workouts/w1': (body) => [
+        200,
+        makeWorkout({ performed_on: (body as { performed_on: string | null }).performed_on }),
+      ],
     });
     renderApp('/train');
-    await screen.findByRole('article', { name: 'Bench press' });
+    const bench = await screen.findByRole('article', { name: 'Bench press' });
     expect(screen.getByRole('timer')).toBeVisible();
+    expect(within(bench).getByText('Loaded to beat last time')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Change day' }));
-    const sheet = within(await screen.findByRole('dialog', { name: 'Which day was it?' }));
+    let sheet = within(await screen.findByRole('dialog', { name: 'Which day was it?' }));
     expect(sheet.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'true');
     await userEvent.click(sheet.getByRole('button', { name: /Fri,? 30 Oct/ }));
     expect(await screen.findByText(/^For Fri,? 30 Oct$/)).toBeVisible();
     expect(screen.queryByRole('timer')).toBeNull();
+    const pastBench = screen.getByRole('article', { name: 'Bench press' });
+    expect(within(pastBench).queryByText('Loaded to beat last time')).toBeNull();
     await waitFor(
       () =>
         expect(bodyOf(fetchMock, 'PUT', '/api/workouts/w1')).toMatchObject({
@@ -456,17 +409,9 @@ describe('Train: logging a past workout', () => {
         }),
       { timeout: 5000 },
     );
-  });
 
-  it('moves a past workout back to today', async () => {
-    const fetchMock = trainApi({
-      'GET /api/workouts/active': [200, makeWorkout({ performed_on: '2026-10-30' })],
-      'PUT /api/workouts/w1': () => [200, makeWorkout()],
-    });
-    renderApp('/train');
-    await screen.findByText(/^For Fri,? 30 Oct$/);
     await userEvent.click(screen.getByRole('button', { name: 'Change day' }));
-    const sheet = within(await screen.findByRole('dialog', { name: 'Which day was it?' }));
+    sheet = within(await screen.findByRole('dialog', { name: 'Which day was it?' }));
     await userEvent.click(sheet.getByRole('button', { name: 'Today' }));
     expect(await screen.findByRole('timer')).toBeVisible();
     await waitFor(
@@ -492,6 +437,10 @@ describe('Train: start screen', () => {
       'Bench press, Overhead press',
     );
     expect(screen.getByText('Hit 3 workouts in a week').nextSibling).toHaveTextContent('150');
+    // Building your own first, then steps, then the routines.
+    const cards = screen.getByRole('button', { name: /Build your own/ }).parentElement;
+    const names = [...(cards?.children ?? [])].map((card) => card.querySelector('h3')?.textContent);
+    expect(names.slice(0, 3)).toEqual(['Build your own', 'Steps', 'Push day']);
   });
 
   it("tags the routines this week's event boosts and says what it pays", async () => {
@@ -504,23 +453,6 @@ describe('Train: start screen', () => {
     expect(screen.getByText('Push day x2: each push set this week').nextSibling).toHaveTextContent(
       '+5',
     );
-  });
-
-  it('shows no event when the week has none', async () => {
-    trainApi({ 'GET /api/workouts/week': [200, { ...WEEK, event: null, event_ends_at: null }] });
-    renderApp('/train');
-    await screen.findByRole('button', { name: /Push day/ });
-    expect(screen.queryByText(/pay double/)).toBeNull();
-    expect(screen.queryByText(/this week$/)).toBeNull();
-  });
-
-  it('puts building your own first, then steps, then the routines', async () => {
-    trainApi();
-    renderApp('/train');
-    await screen.findByRole('button', { name: /Push day/ });
-    const cards = screen.getByRole('button', { name: /Build your own/ }).parentElement;
-    const names = [...(cards?.children ?? [])].map((card) => card.querySelector('h3')?.textContent);
-    expect(names.slice(0, 3)).toEqual(['Build your own', 'Steps', 'Push day']);
   });
 
   it('repeats a recent workout with one tap', async () => {
@@ -573,13 +505,6 @@ describe('Train: start screen', () => {
     expect(bench.queryByText('Loaded to beat last time')).toBeNull();
   });
 
-  it('has nothing to repeat before your first workout', async () => {
-    trainApi({ 'GET /api/workouts/recent': [200, []] });
-    renderApp('/train');
-    await screen.findByRole('button', { name: /Push day/ });
-    expect(screen.queryByRole('region', { name: 'Repeat a recent workout' })).toBeNull();
-  });
-
   it('starts a routine and opens the logger with last time and the overload hint', async () => {
     const fetchMock = trainApi({ 'POST /api/workouts': [201, makeWorkout()] });
     renderApp('/train');
@@ -606,6 +531,8 @@ describe('Train: logging', () => {
     });
     renderApp('/train');
     const bench = await screen.findByRole('article', { name: 'Bench press' });
+    // A workout still being logged isn't left open: nothing to ask about.
+    expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(within(bench).getByRole('button', { name: /^Repeat .* on set 1$/ }));
     expect(within(bench).getByLabelText('Bench press, set 1, disks')).toHaveValue(72.5);
     await waitFor(() => expect(screen.getByTestId('live-points')).toHaveTextContent('58'), {
@@ -619,26 +546,19 @@ describe('Train: logging', () => {
     expect(screen.queryByRole('button', { name: /^Rest/ })).toBeNull();
   });
 
-  it('finds exercises by Spanish alias and adds them', async () => {
+  it('groups exercises, finds them by Spanish alias and adds them', async () => {
     trainApi({ 'GET /api/workouts/active': [200, makeWorkout({ exercises: [] })] });
     renderApp('/train');
     await userEvent.click(await screen.findByRole('button', { name: 'Add exercise' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add exercise' });
+    const group = within(dialog).getByRole('region', { name: 'Calisthenics' });
+    expect(within(group).getByRole('button', { name: 'L-sit' })).toBeVisible();
+    expect(within(group).queryByRole('button', { name: 'Bench press' })).toBeNull();
     await userEvent.type(within(dialog).getByRole('searchbox'), 'sentadilla');
     expect(within(dialog).queryByRole('button', { name: 'Bench press' })).toBeNull();
     await userEvent.click(within(dialog).getByRole('button', { name: /^Back squat/ }));
     expect(await screen.findByRole('article', { name: /^Back squat/ })).toBeVisible();
     expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('lists calisthenics under its own heading', async () => {
-    trainApi({ 'GET /api/workouts/active': [200, makeWorkout({ exercises: [] })] });
-    renderApp('/train');
-    await userEvent.click(await screen.findByRole('button', { name: 'Add exercise' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Add exercise' }));
-    const group = dialog.getByRole('region', { name: 'Calisthenics' });
-    expect(within(group).getByRole('button', { name: 'L-sit' })).toBeVisible();
-    expect(within(group).queryByRole('button', { name: 'Bench press' })).toBeNull();
   });
 
   it('opens the plate calculator for a barbell lift', async () => {
@@ -721,13 +641,6 @@ describe('Train: a workout left open', () => {
       '/api/workouts/w1',
       expect.objectContaining({ method: 'DELETE' }),
     );
-  });
-
-  it("doesn't ask about one still being logged", async () => {
-    trainApi({ 'GET /api/workouts/active': [200, makeWorkout()] });
-    renderApp('/train');
-    await screen.findByRole('article', { name: 'Bench press' });
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

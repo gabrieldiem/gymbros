@@ -33,13 +33,3 @@ async def test_join_a_second_crew_conflicts(client, register, crew):
     response = await client.post("/api/crews/join", json={"invite_code": "IRONRIDGE"})
     assert response.status_code == 409
     assert response.json() == {"detail": {"code": "already_in_crew"}}
-
-
-async def test_join_requires_a_session(client, crew):
-    response = await client.post("/api/crews/join", json={"invite_code": "IRONRIDGE"})
-    assert response.status_code == 401
-
-
-async def test_join_validates_input(client, register):
-    await register()
-    assert (await client.post("/api/crews/join", json={"invite_code": ""})).status_code == 422

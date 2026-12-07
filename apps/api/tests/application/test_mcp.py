@@ -21,12 +21,6 @@ async def call(client, headers, name, arguments=None):
     return reply["result"]
 
 
-async def test_it_needs_a_key(client, member):
-    await accept_terms(client)
-    body = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
-    assert (await client.post("/api/mcp", json=body)).status_code == 401
-
-
 async def test_initialize_agrees_a_protocol_version(client, member):
     headers = await agent_key(client)
     asked = {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t"}}

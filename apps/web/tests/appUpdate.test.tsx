@@ -20,13 +20,6 @@ describe('A new version found while the app opens', () => {
     sessionStorage.clear();
   });
 
-  it('starts by itself, so a normal reload gets it', async () => {
-    await openApp();
-    const apply = vi.fn();
-    act(() => announceUpdate(apply, true));
-    await waitFor(() => expect(apply).toHaveBeenCalledOnce());
-  });
-
   it('starts for someone signed out too, without asking for their workout', async () => {
     const fetchMock = mockApi({ 'GET /api/me': [401, { detail: { code: 'not_authenticated' } }] });
     renderApp('/login');
@@ -46,7 +39,7 @@ describe('A new version found while the app opens', () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it('never reloads in a loop if it fails to take over', async () => {
+  it('starts by itself, so a normal reload gets it, but never reloads in a loop', async () => {
     await openApp();
     const apply = vi.fn();
     act(() => announceUpdate(apply, true));
@@ -61,13 +54,9 @@ describe('A new version found while the app opens', () => {
 describe('New version banner', () => {
   afterEach(() => clearUpdate());
 
-  it('stays away until a new version is ready', async () => {
+  it('stays away until a new version is ready, then reloads into it when asked', async () => {
     await openApp();
     expect(banner()).toBeNull();
-  });
-
-  it('reloads into the new version when asked', async () => {
-    await openApp();
     const apply = vi.fn();
     act(() => announceUpdate(apply));
     expect(apply).not.toHaveBeenCalled();

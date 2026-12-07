@@ -27,9 +27,6 @@ async def test_the_routine_starts_with_five_minutes_ready_to_check(client, membe
     assert len(first) == 1
     assert first[0]["minutes"] == 5
     assert first[0]["done"] is False
-
-
-async def test_the_catalog_says_its_default_minutes(client, member):
     catalog = (await client.get("/api/catalog")).json()
     stretch = next(e for e in catalog["exercises"] if e["id"] == "stretch")
     assert stretch["type"] == "s"
@@ -37,29 +34,14 @@ async def test_the_catalog_says_its_default_minutes(client, member):
     assert catalog["points"]["stretching"] == 25
 
 
-async def test_alone_it_pays_only_the_fixed_points(client, member):
+async def test_alone_it_pays_only_its_points_on_the_climb_and_isnt_a_workout(client, member):
     body = (await log(client, STRETCH)).json()
-    assert [item["key"] for item in body["line_items"] if item["key"] != "ln_badge"] == [
-        "ln_stretch"
-    ]
-
-
-async def test_alone_it_doesnt_count_towards_the_week(client, member):
-    body = (await log(client, STRETCH)).json()
+    assert [item["key"] for item in body["line_items"]] == ["ln_stretch"]
+    # Not towards the week, and not the First tracks badge.
     assert body["workouts_this_week"] == 0
     assert (await client.get("/api/workouts/week")).json()["workouts"] == 0
     stats = (await client.get("/api/me/stats")).json()
     assert stats["workouts_total"] == 0
-
-
-async def test_alone_it_doesnt_earn_the_first_workout_badge(client, member):
-    body = (await log(client, STRETCH)).json()
-    assert {"badge": "first"} not in [i["vars"] for i in body["line_items"]]
-    assert "ln_badge" not in [i["key"] for i in body["line_items"]]
-
-
-async def test_its_points_still_count_on_the_climb(client, member):
-    await log(client, STRETCH)
     climb = (await client.get("/api/climb?mode=week")).json()
     assert climb["me"]["points"] == 25
 
@@ -74,6 +56,9 @@ async def test_it_shows_in_your_history_and_details(client, member):
 
 async def test_it_pays_once_a_day_and_a_second_session_cant_finish(client, member):
     assert (await log(client, STRETCH)).status_code == 200
+    # A past day has its own stretching.
+    yesterday = (utc_now().astimezone(ZONE).date() - timedelta(days=1)).isoformat()
+    assert (await log(client, STRETCH, performed_on=yesterday)).status_code == 200
     again = await log(client, STRETCH)
     assert again.status_code == 409
     assert again.json()["detail"]["code"] == "stretching_already_logged"
@@ -86,12 +71,6 @@ async def test_with_a_workout_after_stretching_today_only_the_workout_pays(clien
     assert "ln_show" in keys
     assert "ln_stretch" not in keys
     assert body["workouts_this_week"] == 1
-
-
-async def test_a_past_day_has_its_own_stretching(client, member):
-    await log(client, STRETCH)
-    yesterday = (utc_now().astimezone(ZONE).date() - timedelta(days=1)).isoformat()
-    assert (await log(client, STRETCH, performed_on=yesterday)).status_code == 200
 
 
 async def test_with_a_workout_it_adds_the_points_and_the_workout_counts(client, member):

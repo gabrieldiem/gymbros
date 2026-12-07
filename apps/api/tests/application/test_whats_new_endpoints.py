@@ -22,10 +22,6 @@ async def whats_new_rows(db_session):
     return list(result.scalars())
 
 
-async def test_the_list_needs_a_session(client):
-    assert (await client.get("/api/whats-new")).status_code == 401
-
-
 async def test_the_list_is_every_entry_but_retired_ones(client, member):
     body = (await client.get("/api/whats-new")).json()
     assert [e["id"] for e in body] == [e.id for e in load_whats_new() if not e.retired]

@@ -21,9 +21,13 @@ describe('Server status', () => {
 
   it('sits in the side rail on desktop', async () => {
     matchMediaIs(true);
-    mockApi({ 'GET /api/me': [200, makeMe()], 'GET /api/health': [200, { database: 'up' }] });
+    const fetchMock = mockApi({
+      'GET /api/me': [200, makeMe()],
+      'GET /api/health': [200, { database: 'up' }],
+    });
     renderApp('/me');
     const status = await screen.findByText('Server online');
+    expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
     expect(status.closest('nav')).not.toBeNull();
     expect(status.closest('footer')).toBeNull();
     expect(screen.getAllByRole('status').filter((s) => s.dataset.state)).toHaveLength(1);

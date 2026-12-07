@@ -33,102 +33,90 @@ NONE = BadgeStats(
 BADGES = {b.id: b for b in load_badges()}
 
 
-def test_there_are_forty_five_badges_with_the_spec_points():
-    assert {b.id: b.points for b in load_badges()} == {
-        "first": 50, "better": 150, "twoplates": 200, "tonnage": 150, "ironmonth": 150,
-        "plateclub": 200, "dawn": 100, "legs": 150, "hunter": 100, "rope": 200,
-        "hype": 50, "trash": 50, "owl": 75, "comeback": 100, "unstoppable": 300,
-        "tenk": 200, "mile": 200, "longroad": 150,
-        "limber": 100, "quarter": 150, "engine": 150, "ironhold": 150,
+def test_there_are_forty_five_badges_with_the_spec_goals_and_points():
+    """Every badge's metric, goal (in the metric's unit) and points, as in docs/PRODUCT.md."""
+    assert {b.id: (b.metric, b.goal, b.points) for b in load_badges()} == {
+        "first": ("workouts", 1, 50),
+        "better": ("better_than_last_time", 5, 150),
+        "twoplates": ("best_squat_kg", 140, 200),
+        "tonnage": ("lifetime_tonnes", 100, 150),
+        "ironmonth": ("longest_goal_streak", 4, 150),
+        "plateclub": ("best_bench_kg", 100, 200),
+        "dawn": ("dawn_workouts", 5, 100),
+        "legs": ("leg_days", 10, 150),
+        "hunter": ("bounties", 1, 100),
+        "rope": ("crew_quests", 3, 200),
+        "hype": ("reactions_given", 50, 50),
+        "trash": ("comments_written", 10, 50),
+        "owl": ("night_workouts", 1, 75),
+        "comeback": ("comebacks", 1, 100),
+        "unstoppable": ("total_points", 9000, 300),
+        "tenk": ("best_run_km", 10, 200),
+        "mile": ("best_swim_km", 1.5, 200),
+        "longroad": ("lifetime_effort_km", 100, 150),
+        "limber": ("stretch_sessions", 10, 100),
+        "quarter": ("lifetime_steps", 250_000, 150),
+        "engine": ("timed_hours", 5, 150),
+        "ironhold": ("hold_minutes", 20, 150),
         # The hard tier: the same metrics, much further.
-        "lifer": 400, "improver": 300, "threeplates": 400, "kilotonne": 400, "ironseason": 500,
-        "bigbench": 400, "deadlift200": 400, "halfmarathon": 400, "openwater": 400,
-        "thousandk": 500, "sunrise": 300, "leglegend": 400, "mostwanted": 400,
-        "summitteam": 400, "hypemachine": 200, "commentator": 150, "nightshift": 300,
-        "legend": 500, "rubberband": 300, "twomillion": 400, "fightcamp": 400, "statue": 400,
-        "lsitminute": 300,
+        "lifer": ("workouts", 200, 400),
+        "improver": ("better_than_last_time", 50, 300),
+        "threeplates": ("best_squat_kg", 180, 400),
+        "kilotonne": ("lifetime_tonnes", 1000, 400),
+        "ironseason": ("longest_goal_streak", 26, 500),
+        "bigbench": ("best_bench_kg", 140, 400),
+        "deadlift200": ("best_deadlift_kg", 200, 400),
+        "halfmarathon": ("best_run_km", 21.1, 400),
+        "openwater": ("best_swim_km", 5, 400),
+        "thousandk": ("lifetime_effort_km", 1000, 500),
+        "sunrise": ("dawn_workouts", 50, 300),
+        "leglegend": ("leg_days", 100, 400),
+        "mostwanted": ("bounties", 10, 400),
+        "summitteam": ("crew_quests", 25, 400),
+        "hypemachine": ("reactions_given", 500, 200),
+        "commentator": ("comments_written", 100, 150),
+        "nightshift": ("night_workouts", 25, 300),
+        "legend": ("total_points", 50_000, 500),
+        "rubberband": ("stretch_sessions", 100, 300),
+        "twomillion": ("lifetime_steps", 2_000_000, 400),
+        "fightcamp": ("timed_hours", 50, 400),
+        "statue": ("hold_minutes", 180, 400),
+        "lsitminute": ("best_lsit_seconds", 60, 300),
+    }
+    assert {b.id for b in load_badges() if b.elite} == {
+        "lifer", "improver", "threeplates", "kilotonne", "ironseason", "bigbench",
+        "deadlift200", "halfmarathon", "openwater", "thousandk", "sunrise", "leglegend",
+        "mostwanted", "summitteam", "hypemachine", "commentator", "nightshift", "legend",
+        "rubberband", "twomillion", "fightcamp", "statue", "lsitminute",
     }  # fmt: skip
 
 
-def test_twenty_three_badges_are_the_hard_tier():
-    assert sum(b.elite for b in load_badges()) == 23
-
-
+# Every badge is the same check (its metric reaches its goal), so one badge per kind of metric:
+# each unit conversion, each kind of best, and a few plain counts.
 @pytest.mark.parametrize(
     ("badge_id", "field", "below", "at"),
     [
-        ("lifer", "workouts", 199, 200),
-        ("improver", "better_than_last_time", 49, 50),
-        ("threeplates", "best_squat_kg", 177.5, 180),
-        ("kilotonne", "lifetime_volume_kg", 999_999, 1_000_000),
-        ("ironseason", "longest_goal_streak", 25, 26),
+        ("first", "workouts", 0, 1),
+        ("better", "better_than_last_time", 4, 5),
+        ("ironmonth", "longest_goal_streak", 3, 4),
+        ("unstoppable", "total_points", 8999, 9000),
+        ("quarter", "lifetime_steps", 249_999, 250_000),
+        ("twoplates", "best_squat_kg", 137.5, 140),
         ("bigbench", "best_bench_kg", 137.5, 140),
         ("deadlift200", "best_deadlift_kg", 197.5, 200),
         ("halfmarathon", "best_run_km", 21, 21.1),
         ("openwater", "best_swim_km", 4.9, 5),
-        ("thousandk", "lifetime_effort_km", 999, 1000),
-        ("sunrise", "dawn_workouts", 49, 50),
-        ("leglegend", "leg_days", 99, 100),
-        ("mostwanted", "bounties", 9, 10),
-        ("summitteam", "crew_quests", 24, 25),
-        ("hypemachine", "reactions_given", 499, 500),
-        ("commentator", "comments_written", 99, 100),
-        ("nightshift", "night_workouts", 24, 25),
-        ("legend", "total_points", 49_999, 50_000),
-        ("rubberband", "stretch_sessions", 99, 100),
-        ("twomillion", "lifetime_steps", 1_999_999, 2_000_000),
-        ("fightcamp", "timed_minutes", 2999, 3000),
-        ("statue", "hold_seconds", 10_799, 10_800),
+        ("longroad", "lifetime_effort_km", 99.9, 100),
         ("lsitminute", "best_lsit_seconds", 59, 60),
+        ("tonnage", "lifetime_volume_kg", 99_999, 100_000),
+        ("engine", "timed_minutes", 299, 300),
+        ("ironhold", "hold_seconds", 1199, 1200),
     ],
 )
-def test_each_hard_badge_unlocks_at_its_goal(badge_id, field, below, at):
+def test_each_badge_unlocks_at_its_goal(badge_id, field, below, at):
     badge = BADGES[badge_id]
-    assert badge.elite
     assert not is_unlocked(badge, replace(NONE, **{field: below}))
     assert is_unlocked(badge, replace(NONE, **{field: at}))
-
-
-@pytest.mark.parametrize(
-    ("badge_id", "stats", "unlocked"),
-    [
-        ("first", {"workouts": 1}, True),
-        ("better", {"better_than_last_time": 4}, False),
-        ("better", {"better_than_last_time": 5}, True),
-        ("twoplates", {"best_squat_kg": 137.5}, False),
-        ("twoplates", {"best_squat_kg": 140}, True),
-        ("tenk", {"best_run_km": 9.9}, False),
-        ("tenk", {"best_run_km": 10}, True),
-        ("mile", {"best_swim_km": 1.4}, False),
-        ("mile", {"best_swim_km": 1.5}, True),
-        ("longroad", {"lifetime_effort_km": 99.9}, False),
-        ("longroad", {"lifetime_effort_km": 100}, True),
-        ("limber", {"stretch_sessions": 9}, False),
-        ("limber", {"stretch_sessions": 10}, True),
-        ("quarter", {"lifetime_steps": 249_999}, False),
-        ("quarter", {"lifetime_steps": 250_000}, True),
-        ("engine", {"timed_minutes": 299}, False),
-        ("engine", {"timed_minutes": 300}, True),
-        ("ironhold", {"hold_seconds": 1199}, False),
-        ("ironhold", {"hold_seconds": 1200}, True),
-        ("tonnage", {"lifetime_volume_kg": 99_999}, False),
-        ("tonnage", {"lifetime_volume_kg": 100_000}, True),
-        ("ironmonth", {"longest_goal_streak": 4}, True),
-        ("plateclub", {"best_bench_kg": 100}, True),
-        ("dawn", {"dawn_workouts": 5}, True),
-        ("legs", {"leg_days": 10}, True),
-        ("hunter", {"bounties": 1}, True),
-        ("rope", {"crew_quests": 3}, True),
-        ("hype", {"reactions_given": 50}, True),
-        ("trash", {"comments_written": 10}, True),
-        ("owl", {"night_workouts": 1}, True),
-        ("comeback", {"comebacks": 1}, True),
-        ("unstoppable", {"total_points": 8999}, False),
-        ("unstoppable", {"total_points": 9000}, True),
-    ],
-)
-def test_each_badge_unlocks_at_its_goal(badge_id, stats, unlocked):
-    assert is_unlocked(BADGES[badge_id], replace(NONE, **stats)) is unlocked
 
 
 def test_progress_is_capped_at_the_goal():

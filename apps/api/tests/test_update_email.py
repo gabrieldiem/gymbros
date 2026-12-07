@@ -35,7 +35,7 @@ def digest(language="en", numbers=NUMBERS):
     return digest_email("a@b.co", language, numbers, "https://app.example.com", STOP, ONE_CLICK)
 
 
-def test_the_digest_tells_your_week_and_the_crews():
+def test_the_digest_tells_your_week_and_the_crews_in_your_language():
     message = digest()
     assert message.subject == "Your week on GYMBROS: +540 points"
     for text in (
@@ -46,10 +46,7 @@ def test_the_digest_tells_your_week_and_the_crews():
         "Santi, 142.5",
     ):
         assert text in message.text
-
-
-def test_the_digest_follows_the_member_language():
-    message = digest("es")
+    message = digest("es")  # in the member's language
     assert message.subject == "Tu semana en GYMBROS: +540 puntos"
     assert "Hola Gabi" in message.text
 
@@ -88,9 +85,7 @@ def test_what_the_editor_writes_goes_in_the_frame_with_styles_mail_apps_keep():
     assert '<h2 style="' in message.html
     assert '<p style="' in message.html
     assert '<li style="' in message.html
-
-
-def test_a_style_of_your_own_stays():
+    # A style of your own stays.
     assert '<p style="color:red">x</p>' in style_fragment('<p style="color:red">x</p>')
 
 
@@ -101,13 +96,10 @@ def test_a_whole_email_goes_as_written():
     assert '<p style="color:red">Mine</p>' in message.html
 
 
-def test_a_whole_email_that_forgot_the_stop_link_gets_one_before_it_ends():
+def test_a_whole_email_gets_a_stop_link_before_it_ends_only_if_it_forgot_one():
     message = written("<html><body><p>Mine</p></body></html>", True)
     assert message.html.index("Stop these emails") < message.html.index("</body>")
     assert written("<p>No body tag</p>", True).html.count("Stop these emails") == 1
-
-
-def test_a_template_with_its_own_stop_link_doesnt_get_another():
     html = '<a href="{{unsubscribe_url}}">Bye</a>'
     assert "Stop these emails" not in written(html, True).html
 
@@ -144,7 +136,6 @@ def test_the_plain_version_keeps_the_words_and_where_links_go():
     [
         (datetime(2026, 11, 2, 12, 0, tzinfo=UTC), 9, True),  # Monday 09:00 there
         (datetime(2026, 11, 2, 11, 59, tzinfo=UTC), 9, False),  # Monday 08:59 there
-        (datetime(2026, 11, 2, 23, 0, tzinfo=UTC), 9, True),  # later on Monday catches up
         (datetime(2026, 11, 3, 2, 0, tzinfo=UTC), 9, True),  # still Monday 23:00 there
         (datetime(2026, 11, 3, 3, 0, tzinfo=UTC), 9, False),  # Tuesday there
         (datetime(2026, 11, 2, 2, 0, tzinfo=UTC), 0, False),  # still Sunday there

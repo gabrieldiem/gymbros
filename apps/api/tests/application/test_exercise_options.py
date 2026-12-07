@@ -50,7 +50,7 @@ def test_a_timed_sport_ignores_distance_and_has_no_record():
     assert endurance_score(thai, LoggedSet(minutes=600, done=True)) is None
 
 
-async def test_sets_with_no_weight_pay_as_sets_with_no_volume_or_pr(client, member):
+async def test_sets_with_no_weight_pay_as_sets_with_no_volume_or_pr_or_baseline(client, member):
     air = {"exercise_id": "squat", "sets": [{"load_kg": 0, "reps": 20, "done": True}] * 3}
     first = await finish(client, [air])
     assert lines(first)["ln_sets"] == 15
@@ -59,11 +59,7 @@ async def test_sets_with_no_weight_pay_as_sets_with_no_volume_or_pr(client, memb
     assert "ln_pr" not in lines(again)
     stats = (await client.get("/api/me/stats")).json()
     assert [pr for pr in stats["prs"] if pr["exercise_id"] == "squat"] == []
-
-
-async def test_a_real_weight_after_no_weight_sets_its_baseline(client, member):
-    air = {"exercise_id": "squat", "sets": [{"load_kg": 0, "reps": 20, "done": True}]}
-    await finish(client, [air])
+    # A real weight after no weight sets its baseline: no PR yet.
     real = {"exercise_id": "squat", "sets": [{"load_kg": 60, "reps": 5, "done": True}]}
     assert "ln_pr" not in lines(await finish(client, [real]))
     stats = (await client.get("/api/me/stats")).json()
@@ -99,15 +95,11 @@ async def test_the_name_is_kept_everywhere(client, member):
     assert export["workouts"][0]["exercises"][0]["name"] == "Sled push"
 
 
-async def test_a_custom_exercise_needs_a_name(client, member):
+async def test_a_custom_exercise_needs_a_name_and_only_it_keeps_one(client, member):
     workout = (await client.post("/api/workouts", json={"name": "Today"})).json()
     nameless = {"exercise_id": "custom", "sets": []}
     response = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [nameless]})
     assert response.status_code == 422
-
-
-async def test_only_a_custom_exercise_keeps_a_name(client, member):
-    workout = (await client.post("/api/workouts", json={"name": "Today"})).json()
     renamed = {"exercise_id": "bench", "custom_name": "Mine", "sets": [{"reps": 5}]}
     saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [renamed]})
     assert saved.json()["exercises"][0]["custom_name"] is None

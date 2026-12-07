@@ -72,20 +72,6 @@ describe('What’s new', () => {
     );
   });
 
-  it('lists what’s new as a notice with bullet points, and nothing to press', async () => {
-    mockApi({ 'GET /api/me': [200, makeMe()], 'GET /api/whats-new': [200, ENTRIES] });
-    renderApp('/whats-new');
-    expect(await screen.findByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
-    expect(await screen.findByRole('heading', { name: 'Log a past workout' })).toBeVisible();
-    const notice = screen.getByRole('heading', { name: 'Log a past workout' }).closest('li');
-    const points = within(notice as HTMLElement).getAllByRole('listitem');
-    expect(points.map((point) => point.textContent)).toEqual([
-      'Start it from Train and choose the day',
-      'It counts for that day, so your streak stays safe',
-    ]);
-    expect(screen.queryByRole('link', { name: 'Try it' })).toBeNull();
-  });
-
   it('skips an entry this copy of the app has no words for', async () => {
     mockApi({
       'GET /api/me': [200, makeMe()],
@@ -116,7 +102,7 @@ describe('What’s new', () => {
     expect(screen.queryByText(/New in GYMBROS/)).toBeNull();
   });
 
-  it('opens from the bell', async () => {
+  it('opens from the bell, listing each feature as a notice with bullet points', async () => {
     mockApi({
       'GET /api/me': [200, makeMe()],
       'GET /api/whats-new': [200, ENTRIES],
@@ -131,5 +117,14 @@ describe('What’s new', () => {
     const inbox = within(await screen.findByRole('dialog', { name: 'Alerts' }));
     await userEvent.click(inbox.getByRole('button', { name: /New in GYMBROS/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Log a past workout' })).toBeVisible();
+    const entry = screen.getByRole('heading', { name: 'Log a past workout' }).closest('li');
+    const points = within(entry as HTMLElement).getAllByRole('listitem');
+    expect(points.map((point) => point.textContent)).toEqual([
+      'Start it from Train and choose the day',
+      'It counts for that day, so your streak stays safe',
+    ]);
+    // A notice, with nothing to press.
+    expect(screen.queryByRole('link', { name: 'Try it' })).toBeNull();
   });
 });

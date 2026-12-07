@@ -17,10 +17,7 @@ async def test_rules_need_no_sign_in_and_match_the_settings(client):
     assert body["camps"][-1] == 50000
     assert body["rank_count"] == len(body["camps"]) == 11
     assert body["swim_km_factor"] == 4
-
-
-async def test_rules_list_every_quest_and_badge(client):
-    body = (await client.get("/api/rules")).json()
+    # Every quest and badge is listed.
     assert [q["id"] for q in body["quests"]] == [q.id for q in load_quests()]
     assert [b["id"] for b in body["badges"]] == [b.id for b in load_badges()]
     assert {b["points"] for b in body["badges"]} == {b.points for b in load_badges()}
@@ -34,10 +31,8 @@ async def test_an_hour_of_each_sport_pays_about_the_same(client):
     assert sessions["run"]["km"] == 10
     assert sessions["swim"]["km"] == 2.5
     assert sessions["lift"]["tonnes"] == 12
-
-
-async def test_sample_totals_are_the_sum_of_their_lines(client):
-    for session in (await client.get("/api/rules")).json()["sessions"]:
+    # Sample totals are the sum of their lines.
+    for session in sessions.values():
         assert session["total"] == sum(item["points"] for item in session["line_items"])
 
 

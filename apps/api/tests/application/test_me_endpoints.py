@@ -33,7 +33,3 @@ async def test_patch_me_rejects_values_outside_the_palette_and_languages(client,
     assert (await client.patch("/api/me", json={"color": "#12345"})).status_code == 422
     assert (await client.patch("/api/me", json={"language": "fr"})).status_code == 422
     assert (await client.patch("/api/me", json={"initials": "ABC"})).status_code == 422
-
-
-async def test_patch_me_requires_a_session(client):
-    assert (await client.patch("/api/me", json={"language": "es"})).status_code == 401

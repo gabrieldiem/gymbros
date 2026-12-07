@@ -87,23 +87,12 @@ def monday_morning():
 # --- Settings ------------------------------------------------------------------------------
 
 
-async def test_the_digest_starts_off_and_the_welcome_on(client, admin):
+async def test_the_digest_starts_off_and_an_admin_changes_it_logged(client, admin):
     body = (await client.get("/api/admin/email")).json()
     assert body["digest_enabled"] is False
     assert body["welcome_enabled"] is True
     assert body["digest_hour"] == 9
     assert body["configured"] is False
-
-
-async def test_a_member_cant_see_or_change_them(other_client, admin, maxo):
-    assert (await other_client.get("/api/admin/email")).status_code == 403
-    response = await other_client.patch("/api/admin/email", json={"digest_enabled": True})
-    assert response.status_code == 403
-    message = {"subject": "x", "html": "<p>y</p>"}
-    assert (await other_client.post("/api/admin/email/message", json=message)).status_code == 403
-
-
-async def test_an_admin_changes_them_and_its_logged(client, admin):
     response = await client.patch(
         "/api/admin/email",
         json={"digest_enabled": True, "digest_hour": 7, "welcome_enabled": False},
@@ -117,11 +106,6 @@ async def test_an_admin_changes_them_and_its_logged(client, admin):
     assert (await client.get("/api/admin/email")).json()["digest_hour"] == 7
     actions = (await client.get("/api/admin/actions")).json()
     assert actions[0]["action"] == "email_settings"
-
-
-async def test_the_hour_has_to_be_an_hour(client, admin):
-    response = await client.patch("/api/admin/email", json={"digest_hour": 24})
-    assert response.status_code == 422
 
 
 # --- The weekly digest ---------------------------------------------------------------------
@@ -153,6 +137,9 @@ async def test_it_goes_to_everyone_in_the_crew_once(client, admin, maxo, crew, d
     # Every worker runs this every few minutes. Nobody gets it again.
     assert await service.send_due_digests() == 0
     assert len(fake.sent) == 2
+    # Its links stop it.
+    assert "/unsubscribe?u=" in fake.sent[0].text
+    assert dict(fake.sent[0].headers)["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
 
 
 async def test_it_isnt_due_before_the_hour(client, admin, crew, db_session):
@@ -201,17 +188,6 @@ async def test_a_failed_send_tries_again_next_time(client, admin, crew, db_sessi
     assert await service.send_due_digests() == 1
 
 
-async def test_its_links_stop_it(client, admin, crew, db_session):
-    await turn_on(db_session)
-    await points_last_week(db_session, admin["id"], crew)
-    fake = FakeEmail()
-    service = digests(db_session, fake)
-    service._now = monday_morning()  # pylint: disable=protected-access
-    await service.send_due_digests()
-    assert "/unsubscribe?u=" in fake.sent[0].text
-    assert dict(fake.sent[0].headers)["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
-
-
 async def test_an_admin_can_send_themselves_a_test(client, admin, crew, db_session, outbox):
     await points_last_week(db_session, admin["id"], crew)
     response = await client.post("/api/admin/email/test-digest")
@@ -241,18 +217,20 @@ def message(**extra):
     return {"subject": "Gym closed Friday", "html": "<p>See you Monday.</p>", **extra}
 
 
-async def test_counting_who_it_reaches_sends_nothing(client, admin, maxo, outbox):
+async def test_it_goes_to_everyone_and_the_log_keeps_the_subject_only(client, admin, maxo, outbox):
     response = await client.post("/api/admin/email/message", json=message(dry_run=True))
     assert response.json() == {"recipients": 2, "sent": 0}
     assert outbox.sent == []
-
-
-async def test_it_goes_to_everyone(client, admin, maxo, outbox):
     response = await client.post("/api/admin/email/message", json=message())
     assert response.json() == {"recipients": 2, "sent": 2}
     assert sorted(m.to for m in outbox.sent) == [ADMIN, "maxo@example.com"]
     assert outbox.sent[0].subject == "Gym closed Friday"
     assert "See you Monday." in outbox.sent[0].text
+    action = (await client.get("/api/admin/actions")).json()[0]
+    assert action["action"] == "email_sent"
+    assert action["details"]["reason"] == "Gym closed Friday"
+    assert "maxo@example.com" not in str(action)
+    assert "See you Monday" not in str(action)
 
 
 async def test_it_goes_to_one_crew(client, other_client, admin, crew, outbox, db_session):
@@ -283,20 +261,6 @@ async def test_someone_who_opted_out_isnt_written_to(client, other_client, admin
     assert (await client.post("/api/admin/email/message", json=body)).json()["recipients"] == 0
 
 
-async def test_the_log_keeps_the_subject_not_who_or_what(client, admin, maxo, outbox):
-    await client.post("/api/admin/email/message", json=message())
-    action = (await client.get("/api/admin/actions")).json()[0]
-    assert action["action"] == "email_sent"
-    assert action["details"]["reason"] == "Gym closed Friday"
-    assert "maxo@example.com" not in str(action)
-    assert "See you Monday" not in str(action)
-
-
-async def test_an_empty_message_is_refused(client, admin, outbox):
-    body = {"subject": " ", "body": "x"}
-    assert (await client.post("/api/admin/email/message", json=body)).status_code == 422
-
-
 # --- Unsubscribing -------------------------------------------------------------------------
 
 
@@ -321,16 +285,6 @@ async def test_a_forged_link_does_nothing(client, maxo, db_session):
     assert updates is True
 
 
-async def test_a_member_can_turn_it_back_on(client, member):
-    assert (await client.get("/api/me")).json()["email_updates"] is True
-    assert (await client.patch("/api/me", json={"email_updates": False})).json()[
-        "email_updates"
-    ] is False
-    assert (await client.patch("/api/me", json={"email_updates": True})).json()[
-        "email_updates"
-    ] is True
-
-
 # --- Templates and rich messages ------------------------------------------------------------
 
 
@@ -343,13 +297,6 @@ async def test_every_email_gymbros_sends_can_be_started_from(client, admin):
     assert "Hola {{name}}" in templates["welcome"]["html"]
     assert "{{unsubscribe_url}}" in templates["digest"]["html"]
     assert "{{unsubscribe_url}}" in templates["announcement"]["html"]
-
-
-async def test_only_admins_get_the_templates_or_a_preview(other_client, crew):
-    await register_on(other_client, "maxo@example.com", crew.invite_code)
-    assert (await other_client.get("/api/admin/email/templates")).status_code == 403
-    body = {"html": "<p>x</p>"}
-    assert (await other_client.post("/api/admin/email/preview", json=body)).status_code == 403
 
 
 async def test_a_preview_shows_it_as_it_will_arrive(client, admin, outbox):

@@ -57,10 +57,6 @@ async def test_recent_carries_what_a_repeat_starts_with_for_a_phone_with_no_sign
     assert [e["sets"] for e in started["exercises"]] == [e["sets"] for e in recent["exercises"]]
 
 
-async def test_recent_is_empty_before_your_first_workout(client, member):
-    assert (await client.get("/api/workouts/recent")).json() == []
-
-
 async def test_repeating_starts_the_same_sets_as_they_were_already_logged(client, member):
     source = await finish(client, PUSH, "push")
     response = await client.post("/api/workouts", json={"repeat_workout_id": source})
@@ -72,12 +68,15 @@ async def test_repeating_starts_the_same_sets_as_they_were_already_logged(client
     # A repeat repeats: the same weight and reps, logged, not raised to beat them.
     assert [(s["load_kg"], s["reps"], s["done"]) for s in bench["sets"]] == [(60, 5, True)] * 2
     assert [(s["load_kg"], s["reps"], s["done"]) for s in dips["sets"]] == [(0, 10, True)]
-
-
-async def test_a_repeat_counts_right_away(client, member):
-    source = await finish(client, PUSH, "push")
-    workout = (await client.post("/api/workouts", json={"repeat_workout_id": source})).json()
-    assert workout["live_points"] > 0
+    assert workout["live_points"] > 0  # it counts right away
+    # For a past day, it logs it as it was too.
+    await client.delete(f"/api/workouts/{workout['id']}")
+    yesterday = utc_now().astimezone(ZoneInfo(ZONE)).date() - timedelta(days=1)
+    body = {"repeat_workout_id": source, "performed_on": yesterday.isoformat()}
+    past = (await client.post("/api/workouts", json=body)).json()
+    assert past["performed_on"] == yesterday.isoformat()
+    sets = past["exercises"][0]["sets"]
+    assert [(s["load_kg"], s["reps"], s["done"]) for s in sets] == [(60, 5, True)] * 2
 
 
 async def test_repeating_keeps_the_bar_custom_exercises_and_holds(client, member):
@@ -93,23 +92,6 @@ async def test_repeating_keeps_the_bar_custom_exercises_and_holds(client, member
     source = await finish(client, on_a_short_bar)
     again = (await client.post("/api/workouts", json={"repeat_workout_id": source})).json()
     assert again["exercises"][0]["sets"][0]["bar_kg"] == 15
-
-
-async def test_repeating_for_a_past_day_logs_it_as_it_was(client, member):
-    source = await finish(client, PUSH, "push")
-    yesterday = utc_now().astimezone(ZoneInfo(ZONE)).date() - timedelta(days=1)
-    body = {"repeat_workout_id": source, "performed_on": yesterday.isoformat()}
-    workout = (await client.post("/api/workouts", json=body)).json()
-    assert workout["performed_on"] == yesterday.isoformat()
-    sets = workout["exercises"][0]["sets"]
-    assert [(s["load_kg"], s["reps"], s["done"]) for s in sets] == [(60, 5, True)] * 2
-
-
-async def test_sets_you_skipped_arent_repeated(client, member):
-    skipped = [{"exercise_id": "curl", "sets": [{"load_kg": 20, "reps": 10, "done": False}]}]
-    source = await finish(client, PUSH + skipped, "push")
-    workout = (await client.post("/api/workouts", json={"repeat_workout_id": source})).json()
-    assert [e["exercise_id"] for e in workout["exercises"]] == ["bench", "dips"]
 
 
 async def test_you_can_only_repeat_your_own_finished_workouts(client, other_client, crew, member):

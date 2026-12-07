@@ -5,12 +5,9 @@ import { campAt, campsOf, evenCamps, trailFraction } from '../src/features/climb
 const LADDER = [0, 1500, 3000, 4500, 6000, 7500, 9000, 12000, 18000, 30000, 50000];
 
 describe('camps', () => {
-  it('spaces even camps up to the exact summit', () => {
+  it("uses the server's camps, or even ones up to the exact summit when it sends none", () => {
     expect(evenCamps(1500, 9000)).toEqual([0, 1500, 3000, 4500, 6000, 7500, 9000]);
     expect(evenCamps(11666, 70000)).toEqual([0, 11666, 23332, 34998, 46664, 58330, 70000]);
-  });
-
-  it("uses the server's camps, or even ones when it sends none", () => {
     expect(campsOf({ camp_step: 1500, summit: 50000, camps: LADDER })).toBe(LADDER);
     expect(campsOf({ camp_step: 250, summit: 1500 })).toEqual([0, 250, 500, 750, 1000, 1250, 1500]);
   });
@@ -31,9 +28,7 @@ describe('camps', () => {
     expect(trailFraction(40000, LADDER)).toBeCloseTo(0.95);
     expect(trailFraction(50000, LADDER)).toBe(1);
     expect(trailFraction(80000, LADDER)).toBe(1);
-  });
-
-  it('keeps an even climb linear', () => {
+    // An even climb stays linear.
     expect(trailFraction(4500, evenCamps(1500, 9000))).toBeCloseTo(0.5);
   });
 });

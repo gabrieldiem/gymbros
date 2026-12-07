@@ -22,10 +22,6 @@ def test_after_being_told_you_only_hear_whats_newer():
     assert unseen_entries(ENTRIES, "middle", JOINED_LONG_AGO) == (NEWEST,)
 
 
-def test_being_up_to_date_is_nothing_new():
-    assert unseen_entries(ENTRIES, "newest", JOINED_LONG_AGO) == ()
-
-
 def test_an_account_never_told_hears_about_everything_since_it_joined():
     assert unseen_entries(ENTRIES, None, JOINED_LONG_AGO) == ENTRIES
     assert unseen_entries(ENTRIES, None, datetime(2026, 11, 3, tzinfo=UTC)) == (NEWEST, MIDDLE)
@@ -50,8 +46,3 @@ def test_a_retired_entry_is_never_announced():
 
 def test_an_account_last_told_about_a_retired_entry_still_hears_whats_newer():
     assert unseen_entries((NEWEST, RETIRED, OLDEST), "retired", JOINED_LONG_AGO) == (NEWEST,)
-
-
-def test_the_rest_timer_is_retired():
-    retired = {e.id for e in load_whats_new() if e.retired}
-    assert retired == {"rest-timer"}

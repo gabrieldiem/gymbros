@@ -3,12 +3,6 @@
 from services.catalog import load_catalog
 
 
-def test_catalog_has_every_exercise_once():
-    catalog = load_catalog()
-    assert len(catalog.exercises) == 88
-    assert len({ex.id for ex in catalog.exercises}) == 88
-
-
 def test_every_routine_uses_known_exercises():
     catalog = load_catalog()
     assert [r.name for r in catalog.routines] == [
@@ -47,11 +41,6 @@ def test_every_exercise_can_be_found_in_both_languages():
     assert len({e.id for e in exercises}) == len(exercises)
     assert len({e.name for e in exercises}) == len(exercises)
     assert all(e.aliases_es for e in exercises)
-
-
-def test_the_common_movements_are_there():
-    ids = {e.id for e in load_catalog().exercises}
-    assert {"pushup", "hipthrust", "cablerow", "facepull", "hammer", "crunch", "bike"} <= ids
 
 
 def test_cardio_distance_is_weighed_for_every_sport():

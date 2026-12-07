@@ -49,8 +49,8 @@ const deletes = (fetchMock: ReturnType<typeof mockApi>) =>
   );
 
 describe('Deleting a finished workout', () => {
-  it('is offered with editing, and says what it takes back first', async () => {
-    const { fetchMock } = open(DETAIL);
+  it('says what it takes back first, and deletes after confirming and closes the details', async () => {
+    const { fetchMock, onClose } = open(DETAIL, { 'DELETE /api/me/workouts/w1': [204, null] });
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Delete this workout?' }));
     expect(sheet.getByText(/^Its 1,250 points come off the climb/)).toBeVisible();
@@ -59,13 +59,9 @@ describe('Deleting a finished workout', () => {
       expect(screen.queryByRole('dialog', { name: 'Delete this workout?' })).toBeNull(),
     );
     expect(deletes(fetchMock)).toHaveLength(0);
-  });
-
-  it('deletes after confirming and closes the details', async () => {
-    const { fetchMock, onClose } = open(DETAIL, { 'DELETE /api/me/workouts/w1': [204, null] });
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    const sheet = within(await screen.findByRole('dialog', { name: 'Delete this workout?' }));
-    await userEvent.click(sheet.getByRole('button', { name: 'Delete workout' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    const again = within(await screen.findByRole('dialog', { name: 'Delete this workout?' }));
+    await userEvent.click(again.getByRole('button', { name: 'Delete workout' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(deletes(fetchMock)).toHaveLength(1);
   });
@@ -80,9 +76,10 @@ describe('Deleting a finished workout', () => {
     expect(await sheet.findByText('The time to edit this workout has passed.')).toBeVisible();
   });
 
-  it('is not offered once the time is up', async () => {
+  it('is not offered, nor editing, once the time is up', async () => {
     open({ ...DETAIL, editable_until: null });
     await screen.findByText(/^Total/);
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit workout' })).toBeNull();
   });
 });

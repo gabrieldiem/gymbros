@@ -28,10 +28,6 @@ async def log(client, exercises, routine_id="push"):
     return (await client.post(f"/api/workouts/{workout['id']}/finish")).json()
 
 
-async def test_it_needs_a_session(client):
-    assert (await client.get("/api/me/export")).status_code == 401
-
-
 async def test_it_downloads_as_a_json_file(client, member):
     response = await client.get("/api/me/export")
     assert response.status_code == 200
@@ -42,17 +38,16 @@ async def test_it_downloads_as_a_json_file(client, member):
     body = json.loads(response.content)
     assert body["format"] == "gymbros-export"
     assert body["version"] == 1
-
-
-async def test_it_has_who_you_are(client, member):
-    body = (await client.get("/api/me/export")).json()
     assert body["account"]["email"] == "gabi@example.com"
     assert body["account"]["display_name"] == "Gabi"
     assert body["account"]["crew"] == "Iron Ridge"
 
 
-async def test_it_has_every_session_with_its_sets_and_points(client, member):
-    await client.post("/api/me/gyms", json={"name": "Smart Fit"})
+async def test_it_has_every_session_with_its_sets_and_points_and_your_records_and_gyms(
+    client, member
+):
+    spot = {"lat": -34.5892, "lon": -58.41, "address": "Av. Santa Fe 3200, Buenos Aires"}
+    await client.post("/api/me/gyms", json={"name": "Smart Fit", "location": spot})
     first = await log(client, [BENCH])
     await log(client, [RUN], "run")
     body = (await client.get("/api/me/export")).json()
@@ -72,15 +67,10 @@ async def test_it_has_every_session_with_its_sets_and_points(client, member):
     ]
     assert sum(line["points"] for line in workout["point_lines"]) == first["total"]
     assert workout["point_lines"][0]["key"] == "ln_show"
-
-
-async def test_it_has_your_records_and_gyms(client, member):
-    await client.post("/api/me/gyms", json={"name": "Smart Fit"})
-    await log(client, [BENCH])
-    body = (await client.get("/api/me/export")).json()
-    assert body["personal_records"][0]["exercise_id"] == "bench"
-    assert body["personal_records"][0]["load_kg"] == 60
+    records = {r["exercise_id"]: r for r in body["personal_records"]}
+    assert records["bench"]["load_kg"] == 60
     assert [(g["name"], g["is_default"]) for g in body["gyms"]] == [("Smart Fit", True)]
+    assert body["gyms"][0]["location"] == spot
 
 
 async def test_a_workout_in_progress_isnt_in_it(client, member):
@@ -102,6 +92,7 @@ async def test_it_works_without_a_crew(other_client, crew):
     body = (await other_client.get("/api/me/export")).json()
     assert body["account"]["crew"] is None
     assert body["workouts"] == []
+    assert body["steps"] == []
 
 
 async def test_it_has_your_steps_oldest_first(client, other_client, crew, member):
@@ -117,7 +108,3 @@ async def test_it_has_your_steps_oldest_first(client, other_client, crew, member
     ]
     assert steps[0]["points"] == logged["points"]
     assert steps[0]["logged_at"]
-
-
-async def test_it_has_no_steps_when_you_logged_none(client, member):
-    assert (await client.get("/api/me/export")).json()["steps"] == []

@@ -130,6 +130,22 @@ async def test_ten_comments_unlock_trash_talker(client, member, db_session):
 
 async def test_duel_lifecycle(client, member, other_client):
     maxo = await register_on(other_client, "maxo@example.com", "IRONRIDGE")
+    # Not yourself, not a stranger, and only a metric there is.
+    me = await client.post(
+        "/api/duels",
+        json={"opponent_id": member["id"], "metric": "points", "stake": "stake_shakes"},
+    )
+    assert me.status_code == 422
+    stranger = await client.post(
+        "/api/duels",
+        json={"opponent_id": str(uuid.uuid4()), "metric": "points", "stake": "stake_shakes"},
+    )
+    assert stranger.status_code == 404
+    bad = await client.post(
+        "/api/duels",
+        json={"opponent_id": maxo["id"], "metric": "deadlift", "stake": "stake_shakes"},
+    )
+    assert bad.status_code == 422
     created = await client.post(
         "/api/duels", json={"opponent_id": maxo["id"], "metric": "points", "stake": "stake_shakes"}
     )
@@ -161,24 +177,6 @@ async def test_duel_lifecycle(client, member, other_client):
     assert mine["challenger_value"] > 0
     assert mine["opponent_value"] == 0
     assert (await other_client.post(f"/api/duels/{duel['id']}/decline")).status_code == 409
-
-
-async def test_duel_rules(client, member):
-    me = await client.post(
-        "/api/duels",
-        json={"opponent_id": member["id"], "metric": "points", "stake": "stake_shakes"},
-    )
-    assert me.status_code == 422
-    stranger = await client.post(
-        "/api/duels",
-        json={"opponent_id": str(uuid.uuid4()), "metric": "points", "stake": "stake_shakes"},
-    )
-    assert stranger.status_code == 404
-    bad = await client.post(
-        "/api/duels",
-        json={"opponent_id": member["id"], "metric": "deadlift", "stake": "stake_shakes"},
-    )
-    assert bad.status_code == 422
 
 
 async def test_an_ended_duel_pays_the_winner(client, member, other_client, crew, db_session):

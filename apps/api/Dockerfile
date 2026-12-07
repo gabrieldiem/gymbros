@@ -11,7 +11,7 @@ COPY pyproject.toml poetry.lock /app/
 # Install Poetry; the project deps go into /app/.venv so the runner copies them
 # without Poetry and its own dependencies. The venv gets no pip: nothing installs at runtime,
 # and pip's vendored copies (urllib3, msgpack, setuptools) only add scanner findings.
-RUN pip install --no-cache-dir "poetry==2.3.2" \
+RUN pip install --no-cache-dir "poetry==2.5.2" \
     && poetry config virtualenvs.in-project true \
     && poetry config virtualenvs.options.no-pip true
 

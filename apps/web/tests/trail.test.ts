@@ -19,19 +19,14 @@ describe('trail geometry', () => {
     expect(segments[1]?.[1]).toEqual({ x: 40, y: 10 });
   });
 
-  it('starts at the bottom (Rookie) and ends at the summit', () => {
+  it('starts at the bottom (Rookie), climbs, and ends at the summit, clamping outside 0..1', () => {
     expect(trail.pointAt(0)).toEqual({ x: 90, y: 770 });
     const top = trail.pointAt(1);
     expect(top.x).toBeCloseTo(330, 5);
     expect(top.y).toBeCloseTo(82, 5);
-  });
-
-  it('clamps fractions outside 0..1', () => {
     expect(trail.pointAt(-1)).toEqual(trail.pointAt(0));
     expect(trail.pointAt(2)).toEqual(trail.pointAt(1));
-  });
-
-  it('moves mostly upwards as points grow', () => {
+    // Mostly upwards as points grow.
     expect(trail.pointAt(0.75).y).toBeLessThan(trail.pointAt(0.25).y);
   });
 
@@ -67,11 +62,8 @@ describe('trail geometry', () => {
     }
   });
 
-  it('puts your label above your marker when nothing is there', () => {
+  it('puts your label above your marker, or beside it when someone is stacked above it', () => {
     expect(tagSide({ x: 300, y: 400 }, [{ x: 400, y: 400 }])).toBe('above');
-  });
-
-  it('moves your label beside your marker when someone is stacked above it', () => {
     expect(tagSide({ x: 300, y: 400 }, [{ x: 300, y: 374 }])).toBe('left');
     // Not off the left edge of the map, and not onto someone on the left either.
     expect(tagSide({ x: 40, y: 400 }, [{ x: 40, y: 374 }])).toBe('right');

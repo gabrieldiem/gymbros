@@ -17,11 +17,16 @@ NUMBERS = GameNumbers(50, 5, 100, 150, 3, CAMPS)
 MESSAGE = welcome_email("gabi@example.com", "Gabi", "en", "https://app.example.com", NUMBERS)
 
 
-def test_the_email_follows_the_member_language():
-    assert welcome_email("a@b.co", "Gabi", "es", "https://x", NUMBERS).subject.endswith("GYMBROS")
-    assert "Hola Gabi" in welcome_email("a@b.co", "Gabi", "es", "https://x", NUMBERS).text
+def test_the_email_and_its_artwork_follow_the_member_language():
+    spanish = welcome_email("a@b.co", "Gabi", "es", "https://x", NUMBERS)
+    assert spanish.subject.endswith("GYMBROS")
+    assert "Hola Gabi" in spanish.text
     assert "Hi Gabi" in welcome_email("a@b.co", "Gabi", "en", "https://x", NUMBERS).text
     assert "Hi Gabi" in welcome_email("a@b.co", "Gabi", "fr", "https://x", NUMBERS).text
+    # The artwork says it in words too.
+    assert 'src="https://x/email/hero-es.png"' in spanish.html
+    assert 'alt="GYMBROS. Empieza la subida."' in spanish.html
+    assert 'src="https://app.example.com/email/hero-en.png"' in MESSAGE.html
 
 
 def test_the_email_links_to_the_app():
@@ -52,13 +57,6 @@ def test_the_ladder_climbs_to_the_highest_camp():
     assert "11 camps to the summit" in MESSAGE.html
     assert MESSAGE.html.index("Legend") < MESSAGE.html.index("Unstoppable")
     assert "50,000 pts" in MESSAGE.html
-
-
-def test_the_artwork_follows_the_language_and_says_it_in_words_too():
-    spanish = welcome_email("a@b.co", "Gabi", "es", "https://x", NUMBERS)
-    assert 'src="https://x/email/hero-es.png"' in spanish.html
-    assert 'alt="GYMBROS. Empieza la subida."' in spanish.html
-    assert 'src="https://app.example.com/email/hero-en.png"' in MESSAGE.html
 
 
 def test_it_fits_before_gmail_clips_it():
@@ -110,19 +108,16 @@ async def test_without_a_key_nothing_is_sent(caplog):
     assert "skipped" in caplog.text
 
 
-async def test_a_rejected_email_is_logged_and_never_raises(caplog):
-    rejected = _client(lambda _: httpx.Response(403, json={"message": "nope"}))
-    assert await rejected.send(MESSAGE) is False
-    assert "Sending email failed" in caplog.text
-    assert "gabi@example.com" not in caplog.text
-    assert "the-key" not in caplog.text
-
-
-async def test_the_log_says_why_resend_refused(caplog):
-    # This is the difference between a bad key and an unverified domain.
+async def test_a_rejected_email_is_logged_with_why_and_never_raises(caplog):
+    # Why is the difference between a bad key and an unverified domain.
     refusal = {"name": "validation_error", "message": "The x.com domain is not verified."}
     assert await _client(lambda _: httpx.Response(403, json=refusal)).send(MESSAGE) is False
-    assert "HTTP 403, validation_error: The x.com domain is not verified." in caplog.text
+    assert (
+        "Sending email failed: HTTP 403, validation_error: The x.com domain is not verified."
+        in (caplog.text)
+    )
+    assert "gabi@example.com" not in caplog.text
+    assert "the-key" not in caplog.text
 
 
 async def test_an_address_in_a_refusal_is_masked(caplog):

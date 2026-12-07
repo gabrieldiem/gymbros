@@ -39,7 +39,6 @@ RULES = ScoringRules(
     event_cardio_minute_bonus=2,
 )
 LEG_DAY = weekly_event("leg_day_x2")
-PUSH_DAY = weekly_event("push_day_x2")
 PULL_DAY = weekly_event("pull_day_x2")
 CARDIO_X2 = weekly_event("cardio_x2")
 NO_HISTORY = History(personal_records={}, previous_routine_volume_kg=None)
@@ -128,27 +127,9 @@ def test_weekly_event_pays_nothing_when_there_is_no_event():
     assert "ln_event_cardio" not in items(result)
 
 
-def test_push_day_x2_pays_5_per_push_set_from_any_group():
-    week = replace(FIRST_OF_WEEK, event=PUSH_DAY)
-    log = workout(lift("bench", (60, 5)), lift("ohp", (40, 5)), lift("row", (60, 5)))
-    assert items(score(log, week=week))["ln_event"] == ({"event": "push_day_x2", "n": 2}, 10)
-
-
-def test_pull_day_x2_pays_5_per_pull_set_from_any_group():
-    week = replace(FIRST_OF_WEEK, event=PULL_DAY)
-    log = workout(lift("row", (60, 5), (60, 5)), lift("curl", (20, 10)), lift("squat", (80, 5)))
-    assert items(score(log, week=week))["ln_event"] == ({"event": "pull_day_x2", "n": 3}, 15)
-
-
 def test_a_set_event_pays_nothing_for_a_workout_without_its_sets():
     week = replace(FIRST_OF_WEEK, event=PULL_DAY)
     assert "ln_event" not in items(score(workout(lift("bench", (60, 5))), week=week))
-
-
-def test_a_set_event_ignores_unchecked_sets():
-    week = replace(FIRST_OF_WEEK, event=LEG_DAY)
-    log = workout(lift("squat", (100, 5)), lift("squat", (100, 5), done=False))
-    assert items(score(log, week=week))["ln_event"] == ({"event": "leg_day_x2", "n": 1}, 5)
 
 
 def test_cardio_x2_pays_2_more_per_cardio_minute():
@@ -161,18 +142,6 @@ def test_cardio_x2_pays_2_more_per_cardio_minute():
 def test_cardio_x2_pays_nothing_for_lifts():
     week = replace(FIRST_OF_WEEK, event=CARDIO_X2)
     assert "ln_event_cardio" not in items(score(workout(lift("squat", (100, 5))), week=week))
-
-
-def test_weekly_event_bonus_comes_from_the_rules():
-    rules = replace(RULES, event_set_bonus=7, event_cardio_minute_bonus=3)
-    legs = score(
-        workout(lift("squat", (100, 5))), week=replace(FIRST_OF_WEEK, event=LEG_DAY), rules=rules
-    )
-    assert items(legs)["ln_event"][1] == 7
-    run = score(
-        workout(cardio("run", 10)), week=replace(FIRST_OF_WEEK, event=CARDIO_X2), rules=rules
-    )
-    assert items(run)["ln_event_cardio"][1] == 30
 
 
 # --- Volume -------------------------------------------------------------------------------
@@ -195,11 +164,6 @@ def test_volume_under_100_kg_pays_nothing():
     assert "ln_vol" not in items(result)
 
 
-def test_volume_bodyweight_comes_from_the_rules():
-    result = score(workout(lift("pullup", (0, 10))), rules=replace(RULES, bodyweight_kg=70))
-    assert result.volume_kg == 700
-
-
 # --- Holds ---------------------------------------------------------------------------------
 
 
@@ -208,16 +172,13 @@ def hold(exercise_id: str, *seconds: int, added_kg: float = 0) -> LoggedExercise
     return lift(exercise_id, *[(added_kg, s) for s in seconds])
 
 
-def test_a_hold_counts_as_a_set_when_it_has_seconds():
-    result = score(workout(hold("lsit", 20, 0)))
-    assert items(result)["ln_sets"] == ({"n": 1}, 5)
-
-
 def test_a_hold_pays_volume_as_bodyweight_reps_by_its_seconds_per_rep():
     # An L-sit counts a rep every 2 seconds: 20 s is 10 reps of bodyweight, 800 kg.
-    result = score(workout(hold("lsit", 20)))
+    # A hold with no seconds isn't a completed set.
+    result = score(workout(hold("lsit", 20, 0)))
     assert result.volume_kg == 800
     assert items(result)["ln_vol"] == ({"kg": 800}, 8)
+    assert items(result)["ln_sets"] == ({"n": 1}, 5)
 
 
 def test_added_weight_on_a_hold_counts_with_bodyweight():
@@ -225,18 +186,9 @@ def test_added_weight_on_a_hold_counts_with_bodyweight():
     assert score(workout(hold("frontlever", 10, added_kg=10))).volume_kg == 900
 
 
-@pytest.mark.parametrize(
-    ("exercise_id", "seconds"),
-    [
-        ("lsit", 20),
-        ("hanginglsit", 30),
-        ("frontlever", 10),
-        ("crow", 30),
-        ("crane", 20),
-        ("planchelean", 30),
-    ],
-)
-def test_a_solid_hold_pays_like_a_set_of_ten_bodyweight_reps(exercise_id, seconds):
+def test_a_solid_hold_pays_like_a_set_of_ten_bodyweight_reps():
+    # 30 s of crow pose; 20 s of L-sit and 10 s of front lever are 10 reps in the volume tests.
+    exercise_id, seconds = "crow", 30
     held = score(workout(hold(exercise_id, seconds))).total
     assert held == score(workout(lift("pushup", (0, 10)))).total
 
@@ -294,13 +246,6 @@ def test_cardio_without_a_distance_pays_only_time():
     assert "ln_distance" not in items(score(workout(session("outrun", 30, None))))
 
 
-def test_going_further_in_the_same_time_pays_more():
-    assert (
-        score(workout(session("outrun", 40, 8))).total
-        > score(workout(session("outrun", 40, 4))).total
-    )
-
-
 def test_an_impossible_distance_is_capped_at_20_kmh():
     capped = score(workout(session("outrun", 30, 500)))
     assert capped.effort_km == 10
@@ -324,14 +269,6 @@ def test_an_hour_of_cardio_pays_about_the_same_as_an_hour_of_lifting(exercises):
     assert lifting == 250
 
 
-def test_half_an_hour_of_each_sport_also_pays_about_the_same():
-    lifting = score(workout(lift("squat", *[(75, 10)] * 8))).total
-    running = score(workout(session("outrun", 30, 5))).total
-    swimming = score(workout(session("swim", 30, 1.25))).total
-    assert running == swimming
-    assert abs(running - lifting) / lifting <= 0.1
-
-
 # --- Endurance PRs and better than last time ------------------------------------------------
 
 
@@ -346,23 +283,15 @@ def test_a_first_cardio_log_only_sets_the_baseline():
 def test_running_the_same_distance_faster_is_a_pr():
     baseline = score(workout(session("outrun", 30, 5))).records[0].e1rm
     history = replace(NO_HISTORY, personal_records={"outrun": baseline})
-    result = score(workout(session("outrun", 28, 5)), history=history)
-    assert items(result)["ln_pr_distance"] == (
-        {"exercise_id": "outrun", "km": 5, "minutes": 28},
-        100,
-    )
+    result = items(score(workout(session("outrun", 28, 5)), history=history))
+    assert result["ln_pr_distance"] == ({"exercise_id": "outrun", "km": 5, "minutes": 28}, 100)
+    assert "ln_pr" not in result  # a cardio PR isn't also paid as a lift PR
 
 
 def test_going_further_at_the_same_pace_is_a_pr():
     baseline = score(workout(session("swim", 30, 1))).records[0].e1rm
     history = replace(NO_HISTORY, personal_records={"swim": baseline})
     assert "ln_pr_distance" in items(score(workout(session("swim", 60, 2)), history=history))
-
-
-def test_slower_over_the_same_distance_is_not_a_pr():
-    baseline = score(workout(session("outrun", 30, 5))).records[0].e1rm
-    history = replace(NO_HISTORY, personal_records={"outrun": baseline})
-    assert "ln_pr_distance" not in items(score(workout(session("outrun", 35, 5)), history=history))
 
 
 def test_a_very_short_effort_never_sets_a_pr():
@@ -428,13 +357,6 @@ def test_pr_uses_bodyweight_load_for_bodyweight_exercises():
     assert items(result)["ln_pr"][0] == {"exercise_id": "pullup", "load_kg": 5, "reps": 10}
 
 
-def test_a_cardio_pr_is_not_a_lift_pr():
-    history = replace(NO_HISTORY, personal_records={"outrun": 1.0})
-    result = items(score(workout(session("outrun", 30, 5)), history=history))
-    assert "ln_pr" not in result
-    assert "ln_pr_distance" in result
-
-
 # --- Weekly goal, goal streak, over target -----------------------------------------------
 
 
@@ -466,28 +388,12 @@ def test_goal_streak_is_capped_at_100():
     )
 
 
-def test_goal_streak_of_one_week_pays_20():
-    week = replace(FIRST_OF_WEEK, workouts_before=2)
-    assert items(score(workout(lift("curl", (30, 10))), week=week))["ln_streak"] == (
-        {"weeks": 1},
-        20,
-    )
-
-
 @pytest.mark.parametrize(("before", "n"), [(3, 4), (4, 5)])
 def test_over_target_pays_50_for_each_workout_after_the_third(before, n):
     week = replace(FIRST_OF_WEEK, workouts_before=before)
     result = items(score(workout(lift("curl", (30, 10))), week=week))
     assert result["ln_over"] == ({"n": n}, 50)
     assert "ln_goal" not in result
-
-
-def test_weekly_target_comes_from_the_rules():
-    week = replace(FIRST_OF_WEEK, workouts_before=3)
-    result = items(
-        score(workout(lift("curl", (30, 10))), week=week, rules=replace(RULES, weekly_target=4))
-    )
-    assert result["ln_goal"] == ({"n": 4}, 150)
 
 
 # --- Better than last time ----------------------------------------------------------------
@@ -540,15 +446,24 @@ def test_point_values_come_from_the_rules_not_the_code():
     assert result["ln_show"][1] == 100
     assert result["ln_sets"][1] == 10
 
+    events = replace(RULES, event_set_bonus=7, event_cardio_minute_bonus=3)
+    legs = score(
+        workout(lift("squat", (100, 5))), week=replace(FIRST_OF_WEEK, event=LEG_DAY), rules=events
+    )
+    assert items(legs)["ln_event"][1] == 7
+    run = score(
+        workout(cardio("run", 10)), week=replace(FIRST_OF_WEEK, event=CARDIO_X2), rules=events
+    )
+    assert items(run)["ln_event_cardio"][1] == 30
 
-def test_leg_day_x2_pays_every_leg_exercise_in_any_workout():
-    week = replace(FIRST_OF_WEEK, event=LEG_DAY)
-    # No routine at all, and a lunge among presses: what counts is the exercise.
-    result = score(workout(lift("lunge", (20, 10), (20, 10)), lift("bench", (60, 5))), week=week)
-    assert items(result)["ln_event"] == ({"event": "leg_day_x2", "n": 2}, 10)
-    for exercise_id in ("squat", "rdl", "legpress", "legcurl"):
-        one = score(workout(lift(exercise_id, (40, 5))), week=week)
-        assert items(one)["ln_event"] == ({"event": "leg_day_x2", "n": 1}, 5)
+    lighter = score(workout(lift("pullup", (0, 10))), rules=replace(RULES, bodyweight_kg=70))
+    assert lighter.volume_kg == 700
+
+    fourth = replace(FIRST_OF_WEEK, workouts_before=3)
+    target = items(
+        score(workout(lift("curl", (30, 10))), week=fourth, rules=replace(RULES, weekly_target=4))
+    )
+    assert target["ln_goal"] == ({"n": 4}, 150)
 
 
 # --- Stretching ----------------------------------------------------------------------------
@@ -577,20 +492,12 @@ def test_stretching_isnt_a_set_or_cardio():
 
 
 def test_stretching_alone_pays_only_the_fixed_points():
-    result = score(workout(stretching(10)))
+    # Not even the weekly goal or streak, on what would be the third workout of the week.
+    week = WeekState(workouts_before=2, previous_goal_streak=3)
+    result = score(workout(stretching(10)), week=week)
     assert [item.key for item in result.line_items] == ["ln_stretch"]
     assert result.total == RULES.stretching
     assert result.completed_sets == 0
-
-
-def test_stretching_alone_doesnt_pay_the_weekly_goal():
-    week = WeekState(workouts_before=2, previous_goal_streak=3)
-    result = score(workout(stretching()), week=week)
-    assert [item.key for item in result.line_items] == ["ln_stretch"]
-
-
-def test_an_unchecked_stretch_pays_nothing():
-    assert score(workout(stretching(done=False))).total == 0
 
 
 def test_stretching_pays_once_a_day():

@@ -84,21 +84,10 @@ async def test_saving_the_same_thing_changes_nothing(client, member):
     second = await edited(client, finished["workout_id"], [bench()])
     assert first["points"] == second["points"] == finished["total"]
     assert sorted(keys(second)) == sorted(item["key"] for item in finished["line_items"])
+    # The scoring lines come before the bonuses.
+    assert keys(second)[0] == "ln_show"
+    assert keys(second)[-1] == "ln_badge"
     assert await my_total(client) == total
-
-
-async def test_the_scoring_lines_come_before_the_bonuses(client, member):
-    finished = await finish(client)
-    detail = await edited(client, finished["workout_id"], [bench()])
-    assert keys(detail)[0] == "ln_show"
-    assert keys(detail)[-1] == "ln_badge"
-
-
-async def test_a_badge_already_earned_stays_and_isnt_paid_twice(client, member):
-    finished = await finish(client)
-    assert "ln_badge" in [item["key"] for item in finished["line_items"]]
-    detail = await edited(client, finished["workout_id"], [bench(40, 3)])
-    assert keys(detail).count("ln_badge") == 1
 
 
 async def test_a_pr_goes_when_the_set_that_made_it_goes(client, member, db_session):
@@ -168,17 +157,15 @@ async def test_stretching_can_be_changed_without_counting_against_itself(client,
     assert "ln_stretch" in keys(detail)
 
 
-async def test_an_emptied_workout_is_refused(client, member):
+async def test_an_emptied_workout_or_an_unknown_exercise_is_refused(client, member):
     finished = await finish(client)
     empty = [{"exercise_id": "bench", "sets": [{"load_kg": None, "reps": None, "done": False}]}]
     response = await edit(client, finished["workout_id"], empty)
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "workout_empty"
-
-
-async def test_an_unknown_exercise_is_refused(client, member):
-    finished = await finish(client)
-    response = await edit(client, finished["workout_id"], [{"exercise_id": "nope", "sets": []}])
+    # On another workout: the test's shared session doesn't roll back a refused request.
+    other = await finish(client)
+    response = await edit(client, other["workout_id"], [{"exercise_id": "nope", "sets": []}])
     assert response.status_code in (404, 422)
 
 
@@ -200,7 +187,11 @@ async def test_the_two_days_count_from_when_it_was_logged(client, member, db_ses
     assert fresh["editable_until"] is not None
 
     await age(db_session, workout_id, hours=47)
-    assert (await edit(client, workout_id, [bench()])).status_code == 200
+    assert (await edit(client, workout_id, [bench(70)])).status_code == 200
+    # Editing keeps the clock running from the first time.
+    db_session.expire_all()
+    detail = (await client.get(f"/api/me/workouts/{workout_id}")).json()
+    assert datetime.fromisoformat(detail["editable_until"]) < utc_now() + timedelta(hours=2)
 
     await age(db_session, workout_id, hours=49)
     late = await edit(client, workout_id, [bench(100)])
@@ -208,18 +199,6 @@ async def test_the_two_days_count_from_when_it_was_logged(client, member, db_ses
     assert late.json()["detail"]["code"] == "workout_edit_expired"
     db_session.expire_all()
     assert (await client.get(f"/api/me/workouts/{workout_id}")).json()["editable_until"] is None
-
-
-async def test_editing_keeps_the_clock_running_from_the_first_time(client, member, db_session):
-    finished = await finish(client)
-    workout_id = finished["workout_id"]
-    await age(db_session, workout_id, hours=47)
-    await edited(client, workout_id, [bench(70)])
-    db_session.expire_all()
-    detail = (await client.get(f"/api/me/workouts/{workout_id}")).json()
-    assert detail["editable_until"] is not None
-    left = datetime.fromisoformat(detail["editable_until"])
-    assert left < utc_now() + timedelta(hours=2)
 
 
 async def test_a_past_day_gets_its_two_days_from_when_you_logged_it(client, member):
@@ -246,10 +225,7 @@ async def test_the_crew_sees_the_same_post_corrected_and_marked(client, member, 
     assert posts[0].vars["original"]["exercises"][0]["sets"][0]["load_kg"] == 60
     assert posts[0].vars["original"]["points"] == finished["total"]
 
-
-async def test_the_post_compares_with_how_it_was_first_posted(client, member, db_session):
-    finished = await finish(client)
-    await edited(client, finished["workout_id"], [bench(70)], name="Second")
+    # Later edits still compare with how it was first posted.
     await edited(client, finished["workout_id"], [bench(80)], name="Third")
     db_session.expire_all()
     post = await db_session.scalar(select(FeedItem).where(FeedItem.kind == "workout"))

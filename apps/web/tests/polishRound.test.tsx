@@ -54,12 +54,6 @@ describe('What an edit changed', () => {
       { kind: 'removed', exercise: sled },
     ]);
   });
-
-  it('has nothing to say on a post edited before this was kept', () => {
-    expect(
-      editChanges(post({ original: undefined } as unknown as Partial<WorkoutPostVars>)),
-    ).toEqual([]);
-  });
 });
 
 describe('The Edited tag', () => {
@@ -84,6 +78,7 @@ describe('The Edited tag', () => {
     expect(info.getByText('Points: 100 → 140')).toBeInTheDocument();
   });
 
+  // A post edited before the original was kept has nothing to compare with.
   it('says so when there’s nothing to compare with', async () => {
     show(post({ original: undefined } as unknown as Partial<WorkoutPostVars>));
     expect(await screen.findByText('Changed after it was posted.')).toBeInTheDocument();
@@ -110,16 +105,12 @@ describe('The color picker', () => {
     expect(sheet.getByText('Your own color: #3e8bff')).toBeVisible();
   });
 
-  it('doesn’t when a palette color is chosen', async () => {
-    const { sheet } = await open('volt');
+  it('doesn’t for a palette color, and saves a typed color only when you say so', async () => {
+    const { fetchMock, sheet } = await open('volt');
     const custom = await sheet.findByRole('button', { name: 'Pick any color' });
     expect(custom).toHaveAttribute('aria-pressed', 'false');
     expect(sheet.queryByText(/^Your own color/)).toBeNull();
-  });
-
-  it('saves a typed color only when you say so', async () => {
-    const { fetchMock, sheet } = await open('volt');
-    await userEvent.click(await sheet.findByRole('button', { name: 'Pick any color' }));
+    await userEvent.click(custom);
     const code = sheet.getByLabelText('Color code');
     fireEvent.change(code, { target: { value: '#123456' } });
     const patches = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH');

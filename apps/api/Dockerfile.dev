@@ -8,7 +8,7 @@ WORKDIR /app
 COPY pyproject.toml poetry.lock /app/
 
 # Install Poetry (dependency manager) globally, disable venvs to install into system site-packages
-RUN pip install --no-cache-dir "poetry==2.3.2" && poetry config virtualenvs.create false
+RUN pip install --no-cache-dir "poetry==2.5.2" && poetry config virtualenvs.create false
 
 # Re-generate lock file if it is outdated, then install all dependencies (except dev/test deps)
 # "--without dev": keep container smaller by skipping development deps

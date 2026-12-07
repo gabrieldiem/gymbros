@@ -13,6 +13,8 @@ async def test_whoami_says_today_and_the_days_a_workout_can_be_logged_for(client
     assert me["crew"] == "Iron Ridge"
     assert me["loggable_days"][0] == me["today"]
     assert me["key_name"] == "Claude"
+    assert me["display_name"] == "Gabi"
+    assert me["can_write"] is True
 
 
 async def test_exercises_are_found_by_english_or_spanish_words(client, member):
@@ -32,15 +34,6 @@ async def test_routines_and_stats_are_readable(client, member):
     assert (await client.get("/api/agent/stats", headers=headers)).status_code == 200
     climb = (await client.get("/api/agent/climb?mode=week", headers=headers)).json()
     assert climb["mode"] == "week"
-
-
-async def test_a_preview_scores_without_saving(client, member):
-    headers = await agent_key(client, can_write=False)
-    body = {"exercises": [BENCH]}
-    preview = (await client.post("/api/agent/workouts/preview", json=body, headers=headers)).json()
-    assert preview["total"] > 0
-    assert "ln_show" in [item["key"] for item in preview["line_items"]]
-    assert (await client.get("/api/agent/workouts", headers=headers)).json() == []
 
 
 async def test_a_logged_workout_is_scored_and_shows_up_like_any_other(client, member):
@@ -64,8 +57,12 @@ async def test_a_logged_workout_is_scored_and_shows_up_like_any_other(client, me
     assert feed["items"][0]["kind"] == "workout"
 
 
-async def test_a_read_only_key_cannot_log(client, member):
+async def test_a_read_only_key_previews_but_cannot_log(client, member):
     headers = await agent_key(client, can_write=False)
+    body = {"exercises": [BENCH]}
+    preview = (await client.post("/api/agent/workouts/preview", json=body, headers=headers)).json()
+    assert preview["total"] > 0
+    assert "ln_show" in [item["key"] for item in preview["line_items"]]
     workout = await client.post("/api/agent/workouts", json={"exercises": [BENCH]}, headers=headers)
     assert workout.status_code == 403
     assert workout.json()["detail"]["code"] == "api_key_read_only"

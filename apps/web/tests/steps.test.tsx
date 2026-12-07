@@ -109,12 +109,9 @@ const bodyOf = (fetchMock: ReturnType<typeof mockApi>) =>
   ) as unknown;
 
 describe('Dates on the steps calendar', () => {
-  it('don’t go through a time zone', () => {
+  it('don’t go through a time zone, and know whether a period is free', () => {
     expect(toDay(fromDay('2026-11-03'))).toBe('2026-11-03');
     expect(addDays('2026-11-01', -1)).toBe('2026-10-31');
-  });
-
-  it('know whether a period is free', () => {
     const taken = ['2026-11-02'];
     expect(rangeIsFree({ start: '2026-11-03', end: '2026-11-03' }, taken)).toBe(true);
     expect(rangeIsFree({ start: '2026-11-01', end: '2026-11-03' }, taken)).toBe(false);
@@ -122,18 +119,14 @@ describe('Dates on the steps calendar', () => {
 });
 
 describe('The steps page', () => {
-  it('shows the crew on the mountain, in steps, and your numbers', async () => {
-    open();
+  it('shows the crew on the mountain, in steps, and your numbers, all time first', async () => {
+    const fetchMock = open();
     expect(await screen.findByRole('heading', { level: 1, name: 'Steps' })).toBeVisible();
     expect(await screen.findByTestId('map')).toHaveTextContent('Maxo:9000,Gabi:5000');
     expect(screen.getByTestId('map')).toHaveTextContent('11,666 steps');
     expect(screen.getByText('12,345')).toBeVisible();
     expect(screen.getByText(/^1 point every 250 steps, up to 20,000 a day/)).toBeVisible();
-  });
-
-  it('opens on all time, like ATUS Climb, and switches to this week', async () => {
-    const fetchMock = open();
-    await screen.findByTestId('map');
+    // Opens on all time, like ATUS Climb, and switches to this week.
     const urls = () => fetchMock.mock.calls.map(([url]) => String(url));
     expect(screen.getByRole('button', { name: /all time/i })).toHaveAttribute(
       'aria-pressed',
@@ -145,26 +138,24 @@ describe('The steps page', () => {
     await waitFor(() => expect(urls()).toContain('/api/steps?mode=week'));
   });
 
-  it('can’t save until there are days and a number', async () => {
-    open();
-    const save = await screen.findByRole('button', { name: 'Save steps' });
-    expect(save).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
-    expect(save).toBeDisabled();
-    await userEvent.type(screen.getByRole('spinbutton', { name: 'Steps' }), '10000');
-    expect(save).toBeEnabled();
-  });
-
-  it('logs today in one tap, and says what it paid', async () => {
+  it('logs today in one tap, saving only with days and a number, and says what it paid', async () => {
     const fetchMock = open({
       'POST /api/steps': [
         201,
         { id: 'e9', start_date: '2026-11-03', end_date: '2026-11-03', steps: 10000, points: 40 },
       ],
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Today' }));
+    await screen.findByTestId('map');
+    const save = screen.getByRole('button', { name: 'Save steps' });
+    expect(save).toBeDisabled();
+    // No shortcut onto a day already logged.
+    expect(screen.getByRole('button', { name: 'Yesterday' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Last 3 days' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(save).toBeDisabled();
     await userEvent.type(screen.getByRole('spinbutton', { name: 'Steps' }), '10000');
-    await userEvent.click(screen.getByRole('button', { name: 'Save steps' }));
+    expect(save).toBeEnabled();
+    await userEvent.click(save);
     await waitFor(() =>
       expect(bodyOf(fetchMock)).toEqual({
         start_date: '2026-11-03',
@@ -193,13 +184,6 @@ describe('The steps page', () => {
         steps: 30000,
       }),
     );
-  });
-
-  it('won’t offer a shortcut onto a day already logged', async () => {
-    open();
-    expect(await screen.findByRole('button', { name: 'Yesterday' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Last 3 days' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Today' })).toBeEnabled();
   });
 
   it('says why when a day is taken', async () => {

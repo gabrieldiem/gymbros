@@ -21,10 +21,6 @@ async def add_photo(client, workout_id, data=JPEG):
     )
 
 
-async def test_a_workout_starts_without_a_photo(client, member):
-    assert (await start(client))["photo_url"] is None
-
-
 async def test_a_photo_goes_up_while_logging_and_comes_back(client, member):
     workout = await start(client)
     response = await add_photo(client, workout["id"])
@@ -36,38 +32,31 @@ async def test_a_photo_goes_up_while_logging_and_comes_back(client, member):
     assert picture.headers["content-type"] == "image/jpeg"
     assert picture.headers["x-content-type-options"] == "nosniff"
     assert (await client.get("/api/workouts/active")).json()["photo_url"] == url
-
-
-async def test_saving_the_logger_keeps_the_photo(client, member):
-    workout = await start(client)
-    url = (await add_photo(client, workout["id"])).json()["photo_url"]
+    # Saving the logger keeps it.
     saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [BENCH]})
     assert saved.json()["photo_url"] == url
 
 
-async def test_a_photo_can_be_added_after_finishing(client, member):
+async def test_a_photo_can_be_added_after_finishing_and_shows_on_the_post(client, member):
     workout = await start(client)
     await finish(client, workout["id"])
     url = (await add_photo(client, workout["id"])).json()["photo_url"]
     detail = (await client.get(f"/api/me/workouts/{workout['id']}")).json()
     assert detail["photo_url"] == url
+    feed = (await client.get("/api/feed")).json()["items"]
+    assert next(i for i in feed if i["kind"] == "workout")["photo_url"] == url
 
 
-async def test_a_new_photo_replaces_it_with_a_new_url(client, member):
+async def test_a_new_photo_replaces_it_with_a_new_url_and_it_can_be_removed(client, member):
     workout = await start(client)
     first = (await add_photo(client, workout["id"])).json()["photo_url"]
     second = (await add_photo(client, workout["id"], PNG)).json()["photo_url"]
     assert first != second
     assert (await client.get(second)).content.startswith(b"\x89PNG")
-
-
-async def test_a_photo_can_be_removed(client, member):
-    workout = await start(client)
-    url = (await add_photo(client, workout["id"])).json()["photo_url"]
     removed = await client.delete(f"/api/workouts/{workout['id']}/photo")
     assert removed.status_code == 200
     assert removed.json()["photo_url"] is None
-    assert (await client.get(url)).status_code == 404
+    assert (await client.get(second)).status_code == 404
 
 
 async def test_what_isnt_a_picture_is_refused(client, member):
@@ -93,16 +82,9 @@ async def test_your_crew_sees_it_on_the_feed(client, other_client, crew, member)
     assert (await other_client.get(url)).content.startswith(b"\xff\xd8\xff")
 
 
-async def test_a_photo_added_later_shows_on_the_post(client, member):
+async def test_a_workout_and_its_post_without_a_photo_say_so(client, member):
     workout = await start(client)
-    await finish(client, workout["id"])
-    url = (await add_photo(client, workout["id"])).json()["photo_url"]
-    feed = (await client.get("/api/feed")).json()["items"]
-    assert next(i for i in feed if i["kind"] == "workout")["photo_url"] == url
-
-
-async def test_a_post_without_a_photo_says_so(client, member):
-    workout = await start(client)
+    assert workout["photo_url"] is None
     await finish(client, workout["id"])
     feed = (await client.get("/api/feed")).json()["items"]
     assert next(i for i in feed if i["kind"] == "workout")["photo_url"] is None

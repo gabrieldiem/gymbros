@@ -56,7 +56,7 @@ const RULES: [number, unknown] = [
 ];
 
 describe('Landing page', () => {
-  it('shows the dashboard to signed-out visitors with a made-up crew', async () => {
+  it('shows the dashboard to signed-out visitors with a made-up crew, never the real one', async () => {
     mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': OPTIONS });
     renderApp('/');
     await screen.findByRole('heading', { level: 1, name: 'Climb with your crew.' });
@@ -66,28 +66,16 @@ describe('Landing page', () => {
       expect(rope.getByText(name)).toBeVisible();
     expect(rope.getByText('Alex (You)')).toBeVisible();
     expect(screen.getByText('A sample crew. The names and points are made up.')).toBeVisible();
-  });
-
-  it('never shows the real crew', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': OPTIONS });
-    renderApp('/');
-    await screen.findByRole('heading', { level: 1, name: 'Climb with your crew.' });
     for (const name of ['Gabi', 'Santi', 'Maxo', 'Jose', 'Matex']) {
       expect(document.body.textContent).not.toContain(name);
     }
   });
 
-  it('has a place to log in and a way to sign in', async () => {
+  it('has a place to log in, a way to sign in, and the repository and legal pages', async () => {
     mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': OPTIONS });
     renderApp('/');
     expect(await screen.findByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     expect(screen.getAllByRole('link', { name: 'Continue with Google' })[0]).toBeVisible();
-  });
-
-  it('links to the repository and the legal pages in the footer', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/auth/options': OPTIONS });
-    renderApp('/');
-    await screen.findByRole('heading', { level: 1, name: 'Climb with your crew.' });
     const footer = within(screen.getByRole('contentinfo'));
     expect(footer.getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
       'href',
@@ -103,7 +91,7 @@ describe('Landing page', () => {
     );
   });
 
-  it('lists what every task pays, from the API', async () => {
+  it('lists what every task pays, every achievement and an hour of each sport, from the API', async () => {
     mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/rules': RULES });
     renderApp('/');
     const points = within(await screen.findByRole('region', { name: 'What every task pays' }));
@@ -111,21 +99,11 @@ describe('Landing page', () => {
     expect(points.getByText('A new personal record').parentElement).toHaveTextContent('+100');
     expect(points.getByText('Run 20 km or swim 5 km').parentElement).toHaveTextContent('+200');
     expect(points.getByText('Win a duel').parentElement).toHaveTextContent('+150');
-  });
-
-  it('lists every achievement with its points', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/rules': RULES });
-    renderApp('/');
-    const list = within(await screen.findByRole('region', { name: '2 achievements' }));
+    const list = within(screen.getByRole('region', { name: '2 achievements' }));
     expect(list.getByText('Ten K')).toBeVisible();
     expect(list.getByText('Swim 1.5 km in one go.')).toBeVisible();
     expect(list.getAllByText('+200')).toHaveLength(2);
-  });
-
-  it('compares an hour of each sport', async () => {
-    mockApi({ 'GET /api/me': SIGNED_OUT, 'GET /api/rules': RULES });
-    renderApp('/');
-    const sports = within(await screen.findByRole('region', { name: 'An hour is an hour' }));
+    const sports = within(screen.getByRole('region', { name: 'An hour is an hour' }));
     expect(sports.getByRole('heading', { name: 'Swim' })).toBeVisible();
     expect(sports.getByText(/2\.5 km/)).toBeVisible();
     expect(sports.getByText('250 pts')).toBeVisible();

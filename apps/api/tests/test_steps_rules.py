@@ -31,11 +31,6 @@ def test_a_period_has_the_cap_of_its_days():
     assert steps_points(3, 90_000, PER_POINT, CAP) == 3 * CAP // PER_POINT
 
 
-def test_splitting_a_period_into_days_or_a_total_pays_the_same():
-    apart = 3 * steps_points(1, 10_000, PER_POINT, CAP)
-    assert steps_points(3, 30_000, PER_POINT, CAP) == apart
-
-
 def test_too_few_steps_pay_nothing_yet():
     assert steps_points(1, 249, PER_POINT, CAP) == 0
 

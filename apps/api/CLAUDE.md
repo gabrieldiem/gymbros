@@ -1,6 +1,6 @@
 # CLAUDE.md: api
 
-FastAPI service (Python 3.13, Poetry 2.3.2) that owns every GYMBROS rule: accounts, crews, workouts, scoring, ATUS Climb standings, feed, quests, badges, duels and bounties. Postgres through SQLAlchemy 2 (async, asyncpg) with Alembic migrations.
+FastAPI service (Python 3.13, Poetry 2.5.2) that owns every GYMBROS rule: accounts, crews, workouts, scoring, ATUS Climb standings, feed, quests, badges, duels and bounties. Postgres through SQLAlchemy 2 (async, asyncpg) with Alembic migrations.
 
 The structure and conventions copy `TFI/apps/data-service`. When in doubt, do what data-service does.
 
@@ -9,7 +9,7 @@ The structure and conventions copy `TFI/apps/data-service`. When in doubt, do wh
 ```bash
 poetry install
 cd src && uvicorn main:app --host 0.0.0.0 --port 8080 --reload     # native dev (needs a running postgres: `docker compose -f ../../docker-compose-dev.yaml up -d postgres`)
-poetry run pytest -m "not skip" --cov=src --cov-report=html:reports/coverage   # needs the same postgres; creates gymbros_test
+poetry run pytest -m "not skip" -n auto --dist worksteal --cov=src --cov-report=html:reports/coverage   # needs the same postgres; a gymbros_test_gwN database per worker
 poetry run pytest tests/application/test_basic_endpoints.py::test_health_ok
 poetry run alembic upgrade head
 poetry run alembic revision --autogenerate -m "add sets table"
