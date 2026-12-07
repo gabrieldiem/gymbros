@@ -130,6 +130,7 @@ Someone starts a workout and forgets it, or was just trying the app. A workout w
 - **It isn't training now.** It leaves the Training now chips, the red dot on the climb and the dot on the rail, so nobody "has been training" for days.
 - **Nothing is deleted.** It may hold real sets someone forgot to finish, so it waits for its owner.
 - **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open. Logging anything in it picks it up again too, like Keep logging.
+- **The same on a phone with no signal.** A workout started with no signal is only on the phone until it's finished, so the phone applies the same rule to it, with the hours the server last sent (`/api/workouts/week`): it asks, Keep logging restarts its clock there, and Finish it sends it ended at the last thing logged. A synced workout that ended more than 7 days ago counts as now, with no length.
 
 ## Past workouts
 

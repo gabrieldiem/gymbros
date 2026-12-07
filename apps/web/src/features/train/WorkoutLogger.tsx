@@ -78,7 +78,7 @@ export function WorkoutLogger(props: Props) {
   const gain = usePointsGain(livePoints);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   // Asked once, when you come back to a workout left open, not while you're logging in it.
-  const [leftOpen, setLeftOpen] = useState(() => Boolean(workout.idle) && !workout.local);
+  const [leftOpen, setLeftOpen] = useState(() => Boolean(workout.idle));
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
   // A workout started with no signal has no week of its own from the server: this week's, then.
   const event = workout.weekly_event ?? week?.event ?? null;
