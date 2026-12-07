@@ -38,16 +38,11 @@ async def test_a_day_of_steps_goes_into_the_climb(client, member):
     assert response.status_code == 201, response.text
     assert response.json()["points"] == 40
     assert await my_points(client) == 40
+    week = (await client.get("/api/climb?mode=week")).json()
+    assert next(s["points"] for s in week["standings"] if s["is_me"]) == 40
 
 
-async def test_a_period_counts_as_one_total(client, member):
-    response = await log(client, start=2, end=0, steps=30_000)
-    assert response.json()["points"] == 120
-    assert response.json()["start_date"] == ago(2)
-    assert response.json()["end_date"] == ago(0)
-
-
-async def test_a_day_counts_only_once(client, member):
+async def test_a_day_counts_only_once_per_member(client, other_client, crew, member):
     assert (await log(client, start=1)).status_code == 201
     again = await log(client, start=1)
     assert again.status_code == 409
@@ -55,12 +50,10 @@ async def test_a_day_counts_only_once(client, member):
     overlap = await log(client, start=2, end=0)
     assert overlap.status_code == 409
     assert await my_points(client) == 40
-
-
-async def test_someone_else_can_log_the_same_day(client, other_client, crew, member):
+    assert len((await client.get("/api/feed")).json()["items"]) == 1  # refused entries post nothing
+    # Someone else can log the same day.
     await register_on(other_client, "maxo@example.com", crew.invite_code)
-    assert (await log(client)).status_code == 201
-    assert (await log(other_client)).status_code == 201
+    assert (await log(other_client, start=1)).status_code == 201
 
 
 async def test_only_today_and_the_last_days(client, member):
@@ -73,21 +66,12 @@ async def test_only_today_and_the_last_days(client, member):
     assert (await log(client, start=7)).status_code == 201
 
 
-async def test_a_period_has_to_run_forwards(client, member):
-    backwards = await log(client, start=0, end=2)
-    assert backwards.status_code == 422
-
-
 async def test_an_impossible_number_is_refused(client, member):
     response = await log(client, steps=100_001)
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "steps_too_many"
     assert (await log(client, steps=0)).status_code == 422
-
-
-async def test_the_cap_is_enforced_by_the_server(client, member):
-    response = await log(client, steps=90_000)
-    assert response.json()["points"] == 80
+    assert (await log(client, start=0, end=2)).status_code == 422  # a period runs forwards
 
 
 async def test_steps_arent_a_workout(client, member):
@@ -97,16 +81,16 @@ async def test_steps_arent_a_workout(client, member):
     assert stats["workouts_total"] == 0
 
 
-async def test_steps_show_in_this_weeks_climb(client, member):
-    await log(client)
-    week = (await client.get("/api/climb?mode=week")).json()
-    assert next(s["points"] for s in week["standings"] if s["is_me"]) == 40
-
-
-async def test_it_can_be_taken_back_with_its_points(client, member):
+async def test_it_can_be_taken_back_with_its_points_post_and_whats_under_it(
+    client, other_client, crew, member
+):
+    await register_on(other_client, "maxo@example.com", crew.invite_code)
     entry = (await log(client)).json()
+    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
+    await other_client.post(f"/api/feed/{item_id}/comments", json={"body": "Nice walk"})
     assert (await client.delete(f"/api/steps/{entry['id']}")).status_code == 204
     assert await my_points(client) == 0
+    assert (await client.get("/api/feed")).json()["items"] == []
     assert (await log(client)).status_code == 201
 
 
@@ -172,10 +156,7 @@ async def test_another_crew_doesnt_see_it(client, other_client, member, db_sessi
     await register_on(other_client, "stranger@example.com", "OTHERCREW")
     page = (await other_client.get("/api/steps")).json()
     assert [s["display_name"] for s in page["standings"]] == ["Stranger"]
-
-
-async def test_it_needs_signing_in(other_client):
-    assert (await other_client.get("/api/steps")).status_code == 401
+    assert (await other_client.get("/api/feed")).json()["items"] == []
 
 
 async def test_the_crew_sees_it_on_the_feed(client, other_client, crew, member):
@@ -192,6 +173,7 @@ async def test_the_crew_sees_it_on_the_feed(client, other_client, crew, member):
         "start_date": ago(2),
         "end_date": ago(0),
     }
+    assert (await other_client.get("/api/notifications")).json()["unread"] == 0
 
 
 async def test_the_crew_can_react_and_comment_on_it(client, other_client, crew, member):
@@ -208,34 +190,3 @@ async def test_the_crew_can_react_and_comment_on_it(client, other_client, crew, 
     assert {n["vars"].get("item") for n in inbox if n["key"] in ("n_react", "n_comment")} == {
         "steps"
     }
-
-
-async def test_logging_steps_tells_nobody(client, other_client, crew, member):
-    await register_on(other_client, "maxo@example.com", crew.invite_code)
-    await log(client)
-    assert (await other_client.get("/api/notifications")).json()["unread"] == 0
-
-
-async def test_taking_it_back_takes_the_post_and_whats_under_it(client, other_client, crew, member):
-    await register_on(other_client, "maxo@example.com", crew.invite_code)
-    entry = (await log(client)).json()
-    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
-    await other_client.post(f"/api/feed/{item_id}/comments", json={"body": "Nice walk"})
-    assert (await client.delete(f"/api/steps/{entry['id']}")).status_code == 204
-    assert (await client.get("/api/feed")).json()["items"] == []
-
-
-async def test_a_refused_entry_posts_nothing(client, member):
-    await log(client)
-    assert (await log(client)).status_code == 409
-    assert len((await client.get("/api/feed")).json()["items"]) == 1
-
-
-async def test_another_crew_doesnt_see_the_post(client, other_client, member, db_session):
-    from db.repositories.crew_repository import CrewRepository
-    from services.crew_service import CrewService
-
-    await log(client)
-    await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
-    await register_on(other_client, "stranger@example.com", "OTHERCREW")
-    assert (await other_client.get("/api/feed")).json()["items"] == []

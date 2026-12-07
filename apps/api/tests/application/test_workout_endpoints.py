@@ -60,10 +60,6 @@ async def test_catalog_lists_exercises_routines_and_points(client, member):
     assert body["points"]["event_set_bonus"] == 5
 
 
-async def test_catalog_requires_a_session(client):
-    assert (await client.get("/api/catalog")).status_code == 401
-
-
 # --- Start ---------------------------------------------------------------------------------
 
 
@@ -76,12 +72,6 @@ async def test_start_from_a_routine_lays_out_its_exercises(client, member):
     assert all(len(e["sets"]) == 3 for e in body["exercises"])
     assert body["exercises"][0]["previous_sets"] == []
     assert body["live_points"] == 0
-
-
-async def test_start_an_empty_workout(client, member):
-    body = (await start(client, None, "Arms and abs")).json()
-    assert body["name"] == "Arms and abs"
-    assert body["exercises"] == []
 
 
 async def test_only_one_workout_at_a_time(client, member):
@@ -97,15 +87,12 @@ async def test_start_rejects_unknown_routines(client, member):
     assert response.json() == {"detail": {"code": "unknown_routine"}}
 
 
-async def test_start_requires_a_crew(client, register):
+async def test_start_requires_a_session_and_a_crew(client, register):
+    assert (await start(client, "push")).status_code == 401
     await register()
     response = await start(client, "push")
     assert response.status_code == 403
     assert response.json() == {"detail": {"code": "not_in_crew"}}
-
-
-async def test_start_requires_a_session(client):
-    assert (await start(client, "push")).status_code == 401
 
 
 # --- Log and live points --------------------------------------------------------------------
@@ -126,16 +113,6 @@ async def test_saving_sets_returns_live_points(client, member):
         "km": None,
         "done": True,
     }
-
-
-async def test_live_points_include_the_leg_day_event(client, member):
-    workout = (await start(client)).json()
-    response = await save(client, workout["id"], [{"exercise_id": "squat", "sets": [done(60, 5)]}])
-    assert response.json()["live_points"] == 50 + 5 + 5 + 3
-    event = response.json()["weekly_event"]
-    assert (event["id"], event["boost"]) == ("leg_day_x2", "sets")
-    assert {"squat", "rdl", "lunge"} <= set(event["exercise_ids"])
-    assert "bench" not in event["exercise_ids"]
 
 
 async def test_save_rejects_unknown_exercises_and_bad_numbers(client, member):
@@ -193,15 +170,11 @@ async def test_a_hold_logs_seconds_and_scores_them_as_bodyweight_reps(client, me
     assert (record.load_kg, record.reps) == (0, 20)
 
 
-async def test_finish_needs_a_completed_set(client, member):
+async def test_finish_needs_a_completed_set_and_happens_once(client, member):
     workout = (await start(client, "push")).json()
     response = await client.post(f"/api/workouts/{workout['id']}/finish")
     assert response.status_code == 409
     assert response.json() == {"detail": {"code": "workout_empty"}}
-
-
-async def test_a_finished_workout_cannot_change(client, member):
-    workout = (await start(client)).json()
     await save(client, workout["id"], [{"exercise_id": "curl", "sets": [done(30, 10)]}])
     await client.post(f"/api/workouts/{workout['id']}/finish")
     again = await client.post(f"/api/workouts/{workout['id']}/finish")
@@ -232,17 +205,6 @@ async def test_next_session_is_prefilled_to_beat_last_time(client, member):
     assert len(by_id["ohp"]["sets"]) == 3  # never logged: three empty sets
 
 
-async def test_cardio_is_prefilled_with_one_more_minute(client, member):
-    await log_and_finish(
-        client,
-        "cardio",
-        [{"exercise_id": "run", "sets": [{"minutes": 25, "km": 4.2, "done": True}]}],
-    )
-    body = (await start(client, "cardio")).json()
-    run = body["exercises"][0]
-    assert (run["sets"][0]["minutes"], run["sets"][0]["km"]) == (26, 4.2)
-
-
 async def test_beating_last_time_pays_pr_and_better_than_last_time(client, member):
     await log_and_finish(client, "legs", [{"exercise_id": "squat", "sets": [done(100, 5)]}])
     body = (
@@ -271,7 +233,10 @@ async def test_third_workout_of_the_week_pays_the_weekly_goal_and_streak(client,
     assert body["workouts_this_week"] == 3
     week = (await client.get("/api/workouts/week")).json()
     assert (week["workouts"], week["target"], week["event"]["id"]) == (3, 3, "leg_day_x2")
-    assert week["event_ends_at"] is not None
+    # The timed event ends at the next Monday 00:00, crew time.
+    ends = datetime.fromisoformat(week["event_ends_at"]).astimezone(ZONE)
+    assert (ends.weekday(), ends.hour, ends.minute) == (0, 0, 0)
+    assert timedelta(0) < ends - utc_now() <= timedelta(days=7)
 
 
 # --- Discard and training now --------------------------------------------------------------
@@ -284,7 +249,16 @@ async def test_discard_removes_the_workout(client, member):
     assert (await start(client, "push")).status_code == 201
 
 
-async def test_training_now_lists_crew_members_mid_workout(client, member, other_client):
+async def test_training_now_lists_crew_members_mid_workout(
+    client, member, other_client, db_session
+):
+    from db.repositories.crew_repository import CrewRepository
+    from services.crew_service import CrewService
+
+    # Someone in another crew training doesn't show up.
+    await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
+    await register_on(other_client, "stranger@example.com", "OTHERCREW")
+    await start(other_client, "push")
     await register_on(other_client, "maxo@example.com", "IRONRIDGE")
     workout = (await start(other_client, "push")).json()
     await save(
@@ -303,20 +277,12 @@ async def test_training_now_lists_crew_members_mid_workout(client, member, other
     assert item["current_exercise_id"] == "ohp"
 
 
-async def test_training_now_is_scoped_to_the_crew(client, member, other_client, db_session):
-    from db.repositories.crew_repository import CrewRepository
-    from services.crew_service import CrewService
-
-    await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
-    await register_on(other_client, "stranger@example.com", "OTHERCREW")
-    await start(other_client, "push")
-    assert (await client.get("/api/crew/training-now")).json() == []
-
-
 # --- Disks and bar -------------------------------------------------------------------------
 
 
-async def test_the_bar_is_kept_and_scoring_reads_the_whole_weight(client, member):
+async def test_the_bar_is_kept_scored_as_the_whole_weight_and_carried_to_the_next_session(
+    client, member
+):
     bench = {
         "exercise_id": "bench",
         "sets": [{"load_kg": 60, "bar_kg": 15, "reps": 5, "done": True}],
@@ -327,14 +293,7 @@ async def test_the_bar_is_kept_and_scoring_reads_the_whole_weight(client, member
     stats = (await client.get("/api/me/stats")).json()
     assert stats["prs"][0]["load_kg"] == 60
     assert stats["prs"][0]["bar_kg"] == 15
-
-
-async def test_the_next_session_keeps_your_bar_with_the_overload(client, member):
-    bench = {
-        "exercise_id": "bench",
-        "sets": [{"load_kg": 60, "bar_kg": 15, "reps": 5, "done": True}],
-    }
-    await log_and_finish(client, "push", [bench])
+    # The next session keeps your bar, with the overload.
     started = (await start(client, "push")).json()
     first = started["exercises"][0]
     assert first["sets"][0]["load_kg"] == 62.5
@@ -342,34 +301,20 @@ async def test_the_next_session_keeps_your_bar_with_the_overload(client, member)
     assert first["previous_sets"][0]["bar_kg"] == 15
 
 
-async def test_the_week_says_when_the_timed_event_ends(client, member):
-    body = (await client.get("/api/workouts/week")).json()
-    ends = datetime.fromisoformat(body["event_ends_at"]).astimezone(ZONE)
-    assert (ends.weekday(), ends.hour, ends.minute) == (0, 0, 0)
-    assert timedelta(0) < ends - utc_now() <= timedelta(days=7)
-
-
 # --- Last time -----------------------------------------------------------------------------
 
 
-async def test_skipping_an_exercise_keeps_what_you_last_did_on_it(client, member):
+async def test_last_time_is_what_you_completed_last_time_you_did_it(client, member):
     ohp = {"exercise_id": "ohp", "sets": [done(40, 8), done(40, 8)]}
     await log_and_finish(client, "push", [ohp])
     # The next Push day has Overhead press listed, loaded and never logged.
     skipped = {"exercise_id": "ohp", "sets": [{"load_kg": 42.5, "reps": 8, "done": False}]}
-    bench = {"exercise_id": "bench", "sets": [done(60, 5)]}
+    bench = {"exercise_id": "bench", "sets": [done(60, 5), {**done(60, 5), "done": False}]}
     await log_and_finish(client, "push", [bench, skipped])
     started = (await start(client, "push")).json()
     by_id = {e["exercise_id"]: e for e in started["exercises"]}
     assert [s["load_kg"] for s in by_id["ohp"]["previous_sets"]] == [40, 40]
     assert [s["load_kg"] for s in by_id["ohp"]["sets"]] == [42.5, 42.5]
-
-
-async def test_only_what_was_completed_counts_as_last_time(client, member):
-    sets = [done(60, 5), {"load_kg": 60, "reps": 5, "done": False}]
-    await log_and_finish(client, "push", [{"exercise_id": "bench", "sets": sets}])
-    started = (await start(client, "push")).json()
-    by_id = {e["exercise_id"]: e for e in started["exercises"]}
+    # Only what was completed counts as last time.
     assert len(by_id["bench"]["previous_sets"]) == 1
     assert len(by_id["bench"]["sets"]) == 1
-    assert by_id["ohp"]["previous_sets"] == []

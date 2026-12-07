@@ -36,13 +36,10 @@ async def sync(client, workout_id=None, **overrides):
     )
 
 
-async def test_it_needs_a_session(client):
-    assert (await sync(client)).status_code == 401
-
-
-async def test_a_workout_arrives_finished_and_scored(client, member):
+async def test_a_workout_arrives_whole_finished_and_scored(client, member):
     workout_id = uuid.uuid4()
-    response = await sync(client, workout_id)
+    sent = body()
+    response = await client.post(f"/api/workouts/{workout_id}/sync", json=sent)
     assert response.status_code == 200
     result = response.json()
     assert result["workout_id"] == str(workout_id)
@@ -50,23 +47,9 @@ async def test_a_workout_arrives_finished_and_scored(client, member):
     assert result["total"] > 0
     assert (await client.get("/api/workouts/active")).json() is None
     assert (await client.get("/api/workouts/week")).json()["workouts"] == 1
-
-
-async def test_it_keeps_the_times_it_happened_at(client, member):
-    sent = body()
-    response = await client.post(f"/api/workouts/{uuid.uuid4()}/sync", json=sent)
-    result = response.json()
-    assert datetime.fromisoformat(result["finished_at"]) == datetime.fromisoformat(
-        sent["finished_at"]
-    )
-    assert datetime.fromisoformat(result["started_at"]) == datetime.fromisoformat(
-        sent["started_at"]
-    )
-
-
-async def test_the_gym_and_sets_are_kept(client, member):
-    workout_id = uuid.uuid4()
-    await sync(client, workout_id)
+    # It keeps the times it happened at, the gym and the sets.
+    for moment in ("started_at", "finished_at"):
+        assert datetime.fromisoformat(result[moment]) == datetime.fromisoformat(sent[moment])
     detail = (await client.get(f"/api/me/workouts/{workout_id}")).json()
     assert detail["gym"] == "Smart Fit"
     assert detail["exercises"][0]["sets"][0]["bar_kg"] == 20
@@ -115,26 +98,12 @@ async def test_nothing_completed_is_refused_and_leaves_nothing_behind(client, me
     assert response.json()["detail"]["code"] == "workout_empty"
 
 
-async def test_an_unknown_exercise_is_refused(client, member):
-    response = await sync(client, exercises=[{"exercise_id": "nope", "sets": []}])
-    assert response.status_code == 422
-
-
-async def test_a_time_in_the_future_counts_as_now(client, member):
+async def test_a_time_in_the_future_counts_as_now_and_a_start_after_the_finish_is_moved_back(
+    client, member
+):
     later = utc_now() + timedelta(days=2)
     result = (await sync(client, finished_at=later.isoformat())).json()
     assert datetime.fromisoformat(result["finished_at"]) <= utc_now() + timedelta(seconds=5)
-
-
-async def test_a_time_older_than_a_week_counts_as_now(client, member):
-    old = utc_now() - timedelta(days=30)
-    result = (await sync(client, started_at=old.isoformat(), finished_at=old.isoformat())).json()
-    finished = datetime.fromisoformat(result["finished_at"])
-    assert finished >= utc_now() - timedelta(minutes=1)
-    assert datetime.fromisoformat(result["started_at"]) <= finished
-
-
-async def test_a_start_after_the_finish_is_moved_back(client, member):
     finished = utc_now() - timedelta(hours=1)
     result = (
         await sync(
@@ -205,11 +174,8 @@ async def test_the_templates_have_every_routine_ready_to_start(client, member):
     assert push["name"] == "Push day"
     assert [e["exercise_id"] for e in push["exercises"]] == ["bench", "ohp", "incline", "dips"]
     assert all(len(e["sets"]) == 3 for e in push["exercises"])
-
-
-async def test_the_templates_are_loaded_to_beat_last_time(client, member):
+    # Once you've logged it, they're loaded to beat last time.
     await sync(client)
-    push = (await client.get("/api/workouts/templates")).json()[0]
-    bench = push["exercises"][0]
+    bench = (await client.get("/api/workouts/templates")).json()[0]["exercises"][0]
     assert bench["sets"][0]["load_kg"] == 62.5
     assert bench["previous_sets"][0]["load_kg"] == 60

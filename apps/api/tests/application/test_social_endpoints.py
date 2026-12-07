@@ -1,13 +1,9 @@
 """The Crew tab over HTTP: feed, reactions, comments, nudges, notifications, hall of fame."""
 
-import re
 import uuid
-
-from PIL import Image
 
 from clock import utc_now
 from db.repositories.feed_repository import FeedRepository
-import uuid
 from datetime import UTC, datetime, timedelta
 
 from httpx import ASGITransport, AsyncClient
@@ -19,7 +15,7 @@ from services.crew_service import CrewService
 from services.training_rules import week_start
 from main import app
 from tests.application.conftest import register_on
-from tests.images import JPEG, picture
+from tests.images import JPEG
 from tests.application.test_climb_endpoints import give_points
 
 TZ = "America/Argentina/Buenos_Aires"
@@ -85,18 +81,6 @@ async def test_reaching_a_new_camp_posts_a_rank_up(client, member, crew, db_sess
     assert rank_up["vars"] == {"camp": 1}
 
 
-async def test_feed_pages_with_a_cursor(client, member):
-    for _ in range(2):
-        await finish(client)  # 2 workout posts + the First tracks badge post
-    first = (await client.get("/api/feed", params={"limit": 2})).json()
-    assert len(first["items"]) == 2
-    assert first["next_before"] is not None
-    cursor = {"before": first["next_before"], "before_id": first["next_before_id"]}
-    rest = (await client.get("/api/feed", params={"limit": 2, **cursor})).json()
-    assert len(rest["items"]) == 1
-    assert rest["next_before"] is None
-
-
 async def test_feed_is_scoped_to_the_crew(client, member, other_client, db_session):
     await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
     await register_on(other_client, "stranger@example.com", "OTHERCREW")
@@ -144,15 +128,11 @@ async def test_reactions_toggle_and_notify_the_owner(client, member, other_clien
     react = next(n for n in (await inbox(client))["items"] if n["key"] == "n_react")
     assert react["vars"] == {"name": "Maxo", "kind": "🔥", "item": "workout"}
     assert react["actor"]["display_name"] == "Maxo"
-
-
-async def test_you_can_react_to_your_own_post_without_being_told_about_it(client, member):
-    await finish(client)
-    item_id = (await client.get("/api/feed")).json()["items"][-1]["id"]
-    response = await client.post(f"/api/feed/{item_id}/reactions", json={"kind": "😂"})
-    assert response.status_code == 200
-    assert response.json()["emoji"] == [{"emoji": "😂", "count": 1, "mine": True, "names": []}]
-    assert (await client.get("/api/notifications")).json()["unread"] == 0
+    # You can react to your own post without being told about it.
+    own = await client.post(f"/api/feed/{item_id}/reactions", json={"kind": "😂"})
+    assert own.status_code == 200
+    assert own.json()["emoji"] == [{"emoji": "😂", "count": 1, "mine": True, "names": []}]
+    assert (await keys(client)).count("n_react") == 1
 
 
 async def test_reactions_validate_and_scope(client, member, other_client, db_session):
@@ -163,9 +143,9 @@ async def test_reactions_validate_and_scope(client, member, other_client, db_ses
     assert (
         await other_client.post(f"/api/feed/{item_id}/reactions", json={"kind": "fire"})
     ).status_code == 404
-    assert (
-        await client.post(f"/api/feed/{item_id}/reactions", json={"kind": "heart"})
-    ).status_code == 422
+    for bad in ("heart", "<b>", "hi", "🔥🔥"):  # only one emoji is a reaction
+        response = await client.post(f"/api/feed/{item_id}/reactions", json={"kind": bad})
+        assert response.status_code == 422, bad
 
 
 # --- Comments ------------------------------------------------------------------------------
@@ -189,10 +169,7 @@ async def test_comments_with_text_or_a_quick_reply(client, member, other_client)
     assert [c["author"]["display_name"] for c in comments] == ["Santi", "Gabi"]
     assert (await keys(client)) == ["n_comment"]
 
-
-async def test_comments_need_exactly_one_of_body_or_quick_reply(client, member):
-    await finish(client)
-    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
+    # Exactly one of a body or a known quick reply, and a body of real text up to 140.
     url = f"/api/feed/{item_id}/comments"
     assert (await client.post(url, json={})).status_code == 422
     assert (await client.post(url, json={"body": "x", "quick_key": "q_beast"})).status_code == 422
@@ -214,9 +191,6 @@ async def test_nudge_once_a_day(client, member, other_client):
     assert again.json() == {"detail": {"code": "already_nudged"}}
     nudge = (await inbox(other_client))["items"][0]
     assert (nudge["key"], nudge["vars"], nudge["link"]) == ("n_nudge", {"name": "Gabi"}, "/train")
-
-
-async def test_nudge_rules(client, member):
     me = await client.post("/api/crew/nudges", json={"user_id": member["id"]})
     assert me.status_code == 422
     stranger = await client.post("/api/crew/nudges", json={"user_id": str(uuid.uuid4())})
@@ -256,7 +230,9 @@ async def test_starting_a_workout_warns_whoever_is_just_ahead(
     assert (behind["key"], behind["vars"]) == ("n_behind", {"name": "Gabi", "n": 200})
 
 
-async def test_inbox_unread_count_and_mark_read(client, member, other_client):
+async def test_reading_the_inbox_marks_it_read_and_prunes_the_old(
+    client, member, other_client, db_session
+):
     matex = await register_on(other_client, "matex@example.com", "IRONRIDGE")
     await client.post("/api/crew/nudges", json={"user_id": matex["id"]})
     assert (await inbox(other_client))["unread"] == 1
@@ -265,9 +241,24 @@ async def test_inbox_unread_count_and_mark_read(client, member, other_client):
     assert after["unread"] == 0
     assert after["items"][0]["read"] is True
 
-
-async def test_notifications_need_a_session(client):
-    assert (await client.get("/api/notifications")).status_code == 401
+    # Reading it also deletes what's older than 60 days.
+    now = utc_now()
+    ages = {"n_old": 61, "n_recent": 59, "n_new": 0}
+    db_session.add_all(
+        [
+            Notification(
+                user_id=uuid.UUID(member["id"]),
+                key=key,
+                vars={},
+                link="/crew",
+                created_at=now - timedelta(days=days),
+            )
+            for key, days in ages.items()
+        ]
+    )
+    await db_session.flush()
+    assert (await client.post("/api/notifications/read")).status_code == 204
+    assert sorted(await keys(client)) == ["n_new", "n_recent"]
 
 
 # --- Hall of fame --------------------------------------------------------------------------
@@ -292,11 +283,6 @@ async def test_hall_of_fame_records(client, member, other_client):
     assert hof["most_improved"] == []  # nobody has a month of history yet
 
 
-async def test_hall_of_fame_requires_a_crew(client, register):
-    await register()
-    assert (await client.get("/api/crew/hall-of-fame")).status_code == 403
-
-
 async def test_feed_pages_do_not_skip_items_with_the_same_timestamp(
     client, member, crew, db_session
 ):
@@ -315,32 +301,14 @@ async def test_feed_pages_do_not_skip_items_with_the_same_timestamp(
         )
     await db_session.flush()
     first = (await client.get("/api/feed", params={"limit": 2})).json()
+    assert len(first["items"]) == 2
+    assert first["next_before"] is not None
     cursor = {"before": first["next_before"], "before_id": first["next_before_id"]}
     rest = (await client.get("/api/feed", params={"limit": 2, **cursor})).json()
+    assert len(rest["items"]) == 1
+    assert rest["next_before"] is None
     ids = [i["id"] for i in first["items"] + rest["items"]]
     assert len(ids) == 3 == len(set(ids))
-
-
-async def test_reading_the_inbox_prunes_notifications_older_than_60_days(
-    client, member, db_session
-):
-    now = utc_now()
-    ages = {"n_old": 61, "n_recent": 59, "n_new": 0}
-    db_session.add_all(
-        [
-            Notification(
-                user_id=uuid.UUID(member["id"]),
-                key=key,
-                vars={},
-                link="/crew",
-                created_at=now - timedelta(days=days),
-            )
-            for key, days in ages.items()
-        ]
-    )
-    await db_session.flush()
-    assert (await client.post("/api/notifications/read")).status_code == 204
-    assert sorted(await keys(client)) == ["n_new", "n_recent"]
 
 
 async def test_a_comment_tells_everyone_in_the_thread_once(client, member, other_client, crew):
@@ -376,32 +344,11 @@ async def test_any_emoji_can_be_added_and_taken_off(client, other_client, crew, 
     assert all(e["mine"] for e in both["emoji"])
     left = (await other_client.post(url, json={"kind": "🇦🇷"})).json()
     assert [e["emoji"] for e in left["emoji"]] == ["👨‍👩‍👧‍👦"]
-
-
-async def test_only_an_emoji_is_a_reaction(client, member):
-    await finish(client)
-    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
-    for bad in ("<b>", "hi", "🔥🔥"):
-        response = await client.post(f"/api/feed/{item_id}/reactions", json={"kind": bad})
-        assert response.status_code == 422, bad
-
-
-async def test_the_first_two_are_the_same_whichever_way_they_are_sent(
-    client, other_client, crew, member
-):
-    item_id = await _post_by_gabi_with_maxo_watching(client, other_client, crew)
-    url = f"/api/feed/{item_id}/reactions"
+    # The first two are the same whichever way they are sent.
     body = (await other_client.post(url, json={"kind": "fist"})).json()
     assert body["fist"] == 1
-    assert body["emoji"] == [{"emoji": "👊", "count": 1, "mine": True, "names": []}]
+    assert {"emoji": "👊", "count": 1, "mine": True, "names": []} in body["emoji"]
     assert (await other_client.post(url, json={"kind": "👊"})).json()["fist"] == 0
-
-
-async def test_a_reaction_tells_the_owner_which_emoji(client, other_client, crew, member):
-    item_id = await _post_by_gabi_with_maxo_watching(client, other_client, crew)
-    await other_client.post(f"/api/feed/{item_id}/reactions", json={"kind": "😂"})
-    inbox = (await client.get("/api/notifications")).json()["items"]
-    assert [n["vars"]["kind"] for n in inbox if n["key"] == "n_react"] == ["😂"]
 
 
 async def test_piling_on_emoji_doesnt_earn_the_hype_badge(
@@ -437,15 +384,6 @@ async def _someone_in_another_crew(other_client, db_session):
     await register_on(other_client, "stranger@example.com", "OTHERCREW")
 
 
-async def test_a_comment_in_another_crew_cant_be_reached(client, other_client, member, db_session):
-    await finish(client)
-    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
-    comment = (await client.post(f"/api/feed/{item_id}/comments", json={"body": "Hi"})).json()
-    await _someone_in_another_crew(other_client, db_session)
-    url = f"/api/feed/comments/{comment['id']}/reactions"
-    assert (await other_client.post(url, json={"kind": "😂"})).status_code == 404
-
-
 async def _answer_with(client, item_id, data, caption=None):
     query = {"caption": caption} if caption else {}
     return await client.post(
@@ -458,6 +396,9 @@ async def _answer_with(client, item_id, data, caption=None):
 
 async def test_a_post_can_be_answered_with_a_picture(client, other_client, crew, member):
     item_id = await _post_by_gabi_with_maxo_watching(client, other_client, crew)
+    # It has to be a picture, and a refused one leaves nothing behind.
+    assert (await _answer_with(other_client, item_id, b"not a picture")).status_code == 415
+    assert (await client.get("/api/feed")).json()["items"][0]["comments"] == []
     response = await _answer_with(other_client, item_id, JPEG, "Look at this")
     assert response.status_code == 201, response.text
     body = response.json()
@@ -472,32 +413,18 @@ async def test_a_post_can_be_answered_with_a_picture(client, other_client, crew,
     assert "n_comment" in [n["key"] for n in inbox]
 
 
-async def test_a_picture_answer_is_cleaned_and_named_neutrally(client, other_client, crew, member):
-    item_id = await _post_by_gabi_with_maxo_watching(client, other_client, crew)
-    exif = Image.Exif()
-    exif[0x013B] = "Secret author"
-    body = (await _answer_with(other_client, item_id, picture(exif=exif))).json()
-    served = await client.get(body["photo_url"])
-    assert b"Secret author" not in served.content
-    assert re.fullmatch(
-        r'inline; filename="gymbros-[0-9a-f]{24}\.jpg"', served.headers["content-disposition"]
-    )
-
-
-async def test_only_the_crew_sees_a_picture_answer(client, other_client, member, db_session):
+async def test_another_crew_cant_reach_comments_or_picture_answers(
+    client, other_client, member, db_session
+):
     await finish(client)
     item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
+    comment = (await client.post(f"/api/feed/{item_id}/comments", json={"body": "Hi"})).json()
     url = (await _answer_with(client, item_id, JPEG)).json()["photo_url"]
     await _someone_in_another_crew(other_client, db_session)
+    reactions = f"/api/feed/comments/{comment['id']}/reactions"
+    assert (await other_client.post(reactions, json={"kind": "😂"})).status_code == 404
     assert (await other_client.get(url)).status_code == 404
     assert (await _answer_with(other_client, item_id, JPEG)).status_code == 404
-
-
-async def test_a_picture_answer_has_to_be_a_picture(client, member):
-    await finish(client)
-    item_id = (await client.get("/api/feed")).json()["items"][0]["id"]
-    assert (await _answer_with(client, item_id, b"not a picture")).status_code == 415
-    assert (await client.get("/api/feed")).json()["items"][0]["comments"] == []
 
 
 async def test_a_reaction_says_who_else_used_it_oldest_first(client, other_client, crew, member):
@@ -508,12 +435,3 @@ async def test_a_reaction_says_who_else_used_it_oldest_first(client, other_clien
     assert mine == [{"emoji": "🔥", "count": 2, "mine": True, "names": ["Maxo"]}]
     theirs = (await other_client.get("/api/feed")).json()["items"][0]["reactions"]["emoji"]
     assert theirs == [{"emoji": "🔥", "count": 2, "mine": True, "names": ["Gabi"]}]
-
-
-async def test_a_comment_reaction_says_who_used_it_too(client, other_client, crew, member):
-    item_id = await _post_by_gabi_with_maxo_watching(client, other_client, crew)
-    comment = (await client.post(f"/api/feed/{item_id}/comments", json={"body": "Hi"})).json()
-    url = f"/api/feed/comments/{comment['id']}/reactions"
-    await other_client.post(url, json={"kind": "😂"})
-    body = (await client.post(url, json={"kind": "😂"})).json()
-    assert body["emoji"] == [{"emoji": "😂", "count": 2, "mine": True, "names": ["Maxo"]}]

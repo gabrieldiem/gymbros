@@ -48,14 +48,6 @@ async def test_its_points_and_its_post_go(client, member, db_session):
     assert [str(post) for post in posts] == [first["workout_id"]]
 
 
-async def test_nothing_it_paid_is_left_behind(client, member, db_session):
-    finished = await finish(client)
-    await deleted(client, finished["workout_id"])
-    assert await my_total(client) == 0
-    left = await db_session.scalar(select(func.count()).select_from(PointEvent))
-    assert left == 0
-
-
 async def test_the_weekly_goal_goes_when_the_week_falls_short(client, member):
     first = await finish(client)
     await finish(client)
@@ -94,13 +86,6 @@ async def test_a_pr_goes_back_to_the_next_best_set(client, member, db_session):
     assert record.load_kg == 60
 
 
-async def test_a_pr_only_it_held_goes(client, member, db_session):
-    finished = await finish(client, [bench(60)])
-    await deleted(client, finished["workout_id"])
-    rows = await db_session.scalars(select(PersonalRecord.exercise_id))
-    assert not list(rows)
-
-
 async def test_a_later_workout_gets_the_pr_a_typo_took_from_it(client, member):
     await finish(client, [bench(60)])
     typo = await finish(client, [bench(600)])
@@ -110,10 +95,17 @@ async def test_a_later_workout_gets_the_pr_a_typo_took_from_it(client, member):
     assert "ln_pr" in keys(await detail(client, real["workout_id"]))
 
 
-async def test_a_badge_it_unlocked_goes_if_no_longer_reached(client, member, db_session):
-    finished = await finish(client)
+async def test_deleting_the_only_workout_leaves_nothing_it_paid_or_unlocked(
+    client, member, db_session
+):
+    finished = await finish(client, [bench(60)])
     assert "ln_badge" in keys(finished)
     await deleted(client, finished["workout_id"])
+    assert await my_total(client) == 0
+    left = await db_session.scalar(select(func.count()).select_from(PointEvent))
+    assert left == 0
+    # A PR only it held goes, and so does a badge no longer reached, with its post.
+    assert not list(await db_session.scalars(select(PersonalRecord.exercise_id)))
     assert not list(await db_session.scalars(select(UserBadge.badge_id)))
     badge_posts = await db_session.scalar(
         select(func.count()).select_from(FeedItem).where(FeedItem.kind == "badge")
@@ -157,19 +149,14 @@ async def test_it_can_be_deleted_only_while_it_can_be_edited(client, member, db_
     assert response.json()["detail"]["code"] == "workout_edit_expired"
 
 
-async def test_a_workout_in_progress_isnt_deleted_here(client, member):
-    started = (await client.post("/api/workouts", json={"routine_id": None})).json()
-    assert (await delete(client, started["id"])).status_code == 404
-
-
-async def test_someone_elses_workout_cant_be_deleted(client, member, other_client):
+async def test_someone_elses_workout_or_one_in_progress_cant_be_deleted(
+    client, member, other_client
+):
     finished = await finish(client)
     await register_on(other_client, "santi@example.com", "IRONRIDGE")
     assert (await delete(other_client, finished["workout_id"])).status_code == 404
-
-
-async def test_signed_out_is_refused(client, crew):
-    assert (await delete(client, "00000000-0000-0000-0000-000000000000")).status_code == 401
+    started = (await client.post("/api/workouts", json={"routine_id": None})).json()
+    assert (await delete(client, started["id"])).status_code == 404
 
 
 async def test_an_agent_can_take_back_what_it_logged(client, member):

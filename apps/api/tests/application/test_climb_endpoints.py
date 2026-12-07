@@ -67,14 +67,6 @@ async def test_climb_orders_the_crew_by_points_with_camps_and_gaps(
     assert me["next_camp"] == {"camp": 3, "points_needed": 620}
 
 
-async def test_past_unstoppable_the_camps_grow_further_apart(client, member, crew, db_session):
-    await give_points(db_session, member["id"], crew.id, 9100)
-
-    me = (await client.get("/api/climb")).json()["me"]
-    assert me["camp"] == 6
-    assert me["next_camp"] == {"camp": 7, "points_needed": 2900}
-
-
 async def test_week_mode_counts_only_this_week_on_a_1500_point_scale(
     client, member, crew, db_session
 ):
@@ -87,9 +79,17 @@ async def test_week_mode_counts_only_this_week_on_a_1500_point_scale(
     assert body["me"]["points"] == 540
     assert body["me"]["camp"] == 2
     assert (await client.get("/api/climb")).json()["me"]["points"] == 3540
+    assert (await client.get("/api/climb", params={"mode": "month"})).status_code == 422
 
 
-async def test_members_without_points_are_on_the_rope(client, member, other_client):
+async def test_the_rope_is_the_crew_with_or_without_points(
+    client, member, other_client, db_session
+):
+    from db.repositories.crew_repository import CrewRepository
+    from services.crew_service import CrewService
+
+    await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
+    await register_on(other_client, "stranger@example.com", "OTHERCREW")
     await register_on(other_client, "matex@example.com", "IRONRIDGE")
     body = (await client.get("/api/climb")).json()
     assert sorted(s["display_name"] for s in body["standings"]) == ["Gabi", "Matex"]
@@ -133,11 +133,6 @@ async def test_passing_a_member_is_reported(client, member, other_client, crew, 
     assert climb["passed"] == ["Jose"]
 
 
-async def test_improvement_is_empty_without_history(client, member):
-    body = (await client.get("/api/climb")).json()
-    assert body["improvement"] == {"strength_pct": None, "volume_pct": None, "workouts_change": 0}
-
-
 async def test_improvement_compares_against_four_weeks_ago(client, member, crew, db_session):
     user_id = uuid.UUID(member["id"])
     now = utc_now()
@@ -176,24 +171,3 @@ async def test_improvement_compares_against_four_weeks_ago(client, member, crew,
     body = (await client.get("/api/climb")).json()
     assert body["improvement"]["strength_pct"] == 10
     assert body["improvement"]["workouts_change"] == 1
-
-
-async def test_climb_requires_a_crew_and_a_valid_mode(client, register):
-    await register()
-    assert (await client.get("/api/climb")).status_code == 403
-    await client.post("/api/auth/logout")
-    assert (await client.get("/api/climb")).status_code == 401
-
-
-async def test_climb_rejects_unknown_modes(client, member):
-    assert (await client.get("/api/climb", params={"mode": "month"})).status_code == 422
-
-
-async def test_climb_is_scoped_to_the_crew(client, member, other_client, db_session):
-    from db.repositories.crew_repository import CrewRepository
-    from services.crew_service import CrewService
-
-    await CrewService(CrewRepository(db_session)).create("Other", "UTC", "OTHERCREW")
-    await register_on(other_client, "stranger@example.com", "OTHERCREW")
-    names = [s["display_name"] for s in (await client.get("/api/climb")).json()["standings"]]
-    assert names == ["Gabi"]

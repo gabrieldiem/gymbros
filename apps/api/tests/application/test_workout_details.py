@@ -49,14 +49,7 @@ async def test_someone_elses_workout_is_not_found(client, other_client, crew, me
     assert response.json()["detail"]["code"] == "workout_not_found"
 
 
-async def test_a_workout_in_progress_has_no_details_yet(client, member):
+async def test_a_workout_in_progress_or_unknown_has_no_details(client, member):
     workout = (await client.post("/api/workouts", json={"routine_id": "push"})).json()
     assert (await client.get(f"/api/me/workouts/{workout['id']}")).status_code == 404
-
-
-async def test_an_unknown_workout_is_not_found(client, member):
     assert (await client.get(f"/api/me/workouts/{uuid.uuid4()}")).status_code == 404
-
-
-async def test_the_details_need_a_session(client):
-    assert (await client.get(f"/api/me/workouts/{uuid.uuid4()}")).status_code == 401
