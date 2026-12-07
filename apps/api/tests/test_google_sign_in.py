@@ -60,6 +60,7 @@ def test_the_display_name_falls_back_to_the_name_then_the_email():
         {"nonce": "replayed-nonce"},
         {"email_verified": "true"},
         {"sub": ""},
+        {"exp": "tomorrow"},
     ],
 )
 def test_a_token_failing_any_check_is_rejected(overrides):
@@ -67,7 +68,8 @@ def test_a_token_failing_any_check_is_rejected(overrides):
         _parse(_token(**overrides))
 
 
-@pytest.mark.parametrize("token", ["a.b", "a.!!!.c"])
+# The last one is JSON, but a list, not the object of claims.
+@pytest.mark.parametrize("token", ["a.b", "a.!!!.c", "a.WzEsIDJd.c"])
 def test_a_malformed_token_is_rejected(token):
     with pytest.raises(GoogleSignInFailed):
         _parse(token)

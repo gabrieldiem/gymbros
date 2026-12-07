@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiRequest } from '../src/api/client';
+import { ApiError, apiRequest, isConnectionError } from '../src/api/client';
 import { mockFetchJson } from './renderApp';
 
 describe('apiRequest', () => {
@@ -30,5 +30,52 @@ describe('apiRequest', () => {
   it('accepts empty responses', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
     await expect(apiRequest('/x', { method: 'DELETE' })).resolves.toBeNull();
+  });
+});
+
+describe('A request with no answer', () => {
+  /** A fetch that hangs until its signal gives up, like one bar of signal. */
+  function hangingFetch() {
+    return vi.spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+  }
+
+  /** Stands in for AbortSignal.timeout, so the test decides when time is up. */
+  function controlTimeouts() {
+    const timers: { ms: number; controller: AbortController }[] = [];
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const controller = new AbortController();
+      timers.push({ ms, controller });
+      return controller.signal;
+    });
+    return timers;
+  }
+
+  it('gives up after 15 seconds, as a connection error worth retrying', async () => {
+    hangingFetch();
+    const timers = controlTimeouts();
+    const request = apiRequest('/me').catch((e: unknown) => e);
+    expect(timers.map((t) => t.ms)).toEqual([15_000]);
+    timers[0]?.controller.abort(new DOMException('timed out', 'TimeoutError'));
+    const error = await request;
+    expect(error).toMatchObject({ name: 'TimeoutError' });
+    expect(isConnectionError(error)).toBe(true);
+  });
+
+  it('gives an upload a minute, and still stops when the caller does', async () => {
+    hangingFetch();
+    const timers = controlTimeouts();
+    const caller = new AbortController();
+    const file = new Blob(['x'], { type: 'image/png' });
+    const request = apiRequest('/me/avatar', { method: 'PUT', file, signal: caller.signal }).catch(
+      (e: unknown) => e,
+    );
+    expect(timers.map((t) => t.ms)).toEqual([60_000]);
+    caller.abort(new DOMException('left the page', 'AbortError'));
+    expect(await request).toMatchObject({ name: 'AbortError' });
   });
 });

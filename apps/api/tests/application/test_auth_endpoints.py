@@ -10,6 +10,7 @@ from dependencies import get_email_sender, get_google_sign_in, get_settings, set
 from main import app
 from services.errors import GoogleSignInFailed
 from services.google_identity import GoogleIdentity
+from tests.application.conftest import register_on
 
 CALLBACK = "/api/auth/google/callback"
 IDENTITY = GoogleIdentity("google-123", "gabi@example.com", "Gabi")
@@ -229,3 +230,15 @@ async def test_a_forged_cookie_is_rejected(client):
     response = await client.get("/api/me")
     assert response.status_code == 401
     assert response.json() == {"detail": {"code": "not_authenticated"}}
+
+
+async def test_a_bearer_header_wins_over_the_cookie(client, other_client, register, crew):
+    assert (await register(email="gabi@example.com", invite_code="IRONRIDGE")).status_code == 200
+    await register_on(other_client, "maxo@example.com", "IRONRIDGE")
+    maxo_token = other_client.cookies["gymbros_session"]
+    # Signed in as Gabi by cookie, the header says Maxo: Maxo it is.
+    me = await client.get("/api/me", headers={"Authorization": f"Bearer {maxo_token}"})
+    assert me.json()["email"] == "maxo@example.com"
+    # A bad header isn't saved by a good cookie.
+    bad = await client.get("/api/me", headers={"Authorization": "Bearer not-a-session"})
+    assert bad.status_code == 401

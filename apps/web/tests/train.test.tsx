@@ -663,7 +663,8 @@ describe('Train: finishing', () => {
       within(dialog).getByText('+3% volume vs last time. Better than yesterday.'),
     ).toBeVisible();
     expect(within(dialog).getByText('+100')).toBeVisible();
-    expect(within(dialog).getByText(/213/)).toBeInTheDocument();
+    // What a screen reader hears; the big number counts up to the same total.
+    expect(within(dialog).getByText('Points to climb')).toHaveTextContent('213 Points to climb');
     await userEvent.click(within(dialog).getByRole('button', { name: 'See ATUS Climb' }));
     expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
   });
@@ -689,5 +690,12 @@ describe('Active workout bar', () => {
     expect(bar).toHaveAttribute('href', '/train');
     expect(bar).toHaveTextContent('120 pts so far');
     expect(screen.getByRole('img', { name: 'Training now' })).toBeInTheDocument();
+  });
+
+  it('still links to a workout left open, without saying you are training now', async () => {
+    trainApi({ 'GET /api/workouts/active': [200, makeWorkout({ idle: true })] });
+    renderApp('/crew');
+    expect(await screen.findByRole('link', { name: /Back to your workout/ })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Training now' })).not.toBeInTheDocument();
   });
 });

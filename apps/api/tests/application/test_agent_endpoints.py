@@ -78,7 +78,8 @@ async def test_a_workout_on_a_day_it_cannot_be_logged_for_is_refused(client, mem
     headers = await agent_key(client)
     body = {"exercises": [BENCH], "performed_on": "2020-01-01"}
     response = await client.post("/api/agent/workouts", json=body, headers=headers)
-    assert response.status_code in (409, 422)
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "workout_date_out_of_range"}}
     assert (await client.get("/api/agent/workouts", headers=headers)).json() == []
 
 
@@ -86,7 +87,9 @@ async def test_an_unknown_exercise_is_refused(client, member):
     headers = await agent_key(client)
     body = {"exercises": [{"exercise_id": "levitation", "sets": [{"reps": 5}]}]}
     response = await client.post("/api/agent/workouts", json=body, headers=headers)
-    assert response.status_code in (404, 422)
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "unknown_exercise"}}
+    assert (await client.get("/api/agent/workouts", headers=headers)).json() == []
 
 
 async def test_steps_are_logged_and_paid(client, member):

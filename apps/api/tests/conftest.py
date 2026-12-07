@@ -161,8 +161,15 @@ async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
     """HTTP client against the app, with every request sharing the test's session."""
 
     async def _override_session() -> AsyncIterator[AsyncSession]:
-        yield db_session
-        await db_session.commit()
+        # Like get_session: commit a request that succeeds, roll back one that fails. Each commit
+        # here only releases a savepoint, and a rollback goes back to it, so a refused request
+        # leaves nothing behind, as in production, and the test's transaction still rolls back.
+        try:
+            yield db_session
+            await db_session.commit()
+        except BaseException:
+            await db_session.rollback()
+            raise
 
     app.dependency_overrides[get_session] = _override_session
     transport = ASGITransport(app=app)

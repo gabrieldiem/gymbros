@@ -103,7 +103,7 @@ describe('Backoffice', () => {
     mockApi(ROUTES);
     renderApp('/admin');
     expect(await screen.findByText('Workouts, last 7 days')).toBeVisible();
-    await waitFor(() => expect(screen.getByText('340')).toBeVisible(), { timeout: 4000 });
+    expect(screen.getByText('340')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Back to the app' })).toBeVisible();
   });
 

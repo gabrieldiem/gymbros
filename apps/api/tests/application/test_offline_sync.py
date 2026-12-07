@@ -1,7 +1,7 @@
 """A workout logged with no signal arrives whole: once, dated when it happened."""
 
 import uuid
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from clock import utc_now
@@ -9,6 +9,11 @@ from services.training_rules import week_start
 
 ZONE = "America/Argentina/Buenos_Aires"
 BENCH = {"exercise_id": "bench", "sets": [{"load_kg": 60, "bar_kg": 20, "reps": 5, "done": True}]}
+
+
+def week_start_of(day: date) -> date:
+    """The Monday of the week `day` is in."""
+    return day - timedelta(days=day.weekday())
 
 
 def recently() -> datetime:
@@ -140,11 +145,15 @@ async def test_just_after_midnight_on_monday_two_hours_ago_is_last_week(client, 
 
 
 async def test_a_past_day_logged_offline_still_counts_on_that_day(client, member):
-    today = utc_now().date()
-    yesterday = (today - timedelta(days=2)).isoformat()
-    result = await sync(client, performed_on=yesterday)
+    # A week ago in crew time: always last week, since every test starts mid-week.
+    day = utc_now().astimezone(ZoneInfo(ZONE)).date() - timedelta(days=7)
+    result = await sync(client, performed_on=day.isoformat())
     assert result.status_code == 200
-    assert result.json()["performed_on"] == yesterday
+    assert result.json()["performed_on"] == day.isoformat()
+    # It pays into that day's week, not this one.
+    assert (await client.get("/api/workouts/week")).json()["workouts"] == 0
+    stats = (await client.get("/api/me/stats")).json()
+    assert week_start_of(day).isoformat() in [w["week_start"] for w in stats["weekly_volume"]]
 
 
 async def test_the_crew_isnt_told_youre_coming(client, other_client, crew, member):

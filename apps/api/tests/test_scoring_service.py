@@ -506,3 +506,49 @@ def test_stretching_pays_once_a_day():
     mixed = score(workout(stretching(), BENCH), history)
     assert "ln_stretch" not in items(mixed)
     assert "ln_show" in items(mixed)
+
+
+# --- Timed sports, no weight and custom exercises ----------------------------------------------
+
+
+def timed(exercise_id: str, minutes: int) -> LoggedExercise:
+    exercise = CATALOG.exercise(exercise_id)
+    assert exercise is not None and exercise.is_timed
+    return LoggedExercise(exercise=exercise, sets=(LoggedSet(minutes=minutes, done=True),))
+
+
+def test_timed_sports_pay_each_minute_like_cardio_plus_an_effort_credit():
+    result = score(workout(timed("muaythai", 60)))
+    assert items(result)["ln_cardio"] == ({"minutes": 60}, 120)
+    # 60 minutes at Muay Thai's 0.13 km a minute: 7.8 effort km, at 8 points each.
+    assert items(result)["ln_intensity"] == ({"minutes": 60}, 62)
+    assert result.total == 237
+
+
+def test_timed_sports_have_no_pr_because_longer_isnt_a_record():
+    history = History(personal_records={"muaythai": 1.0}, previous_routine_volume_kg=None)
+    result = score(workout(timed("muaythai", 90)), history=history)
+    assert result.records == ()
+    assert "ln_pr" not in items(result)
+
+
+def test_timed_sports_count_towards_the_weekly_goal():
+    third = WeekState(workouts_before=2, previous_goal_streak=0)
+    assert "ln_goal" in items(score(workout(timed("boxing", 30)), week=third))
+
+
+def test_a_set_with_no_weight_pays_as_usual_with_no_volume_and_no_pr():
+    history = History(personal_records={"bench": 1.0}, previous_routine_volume_kg=None)
+    result = score(workout(lift("bench", (0, 10))), history=history)
+    assert items(result) == {"ln_show": ({}, 50), "ln_sets": ({"n": 1}, 5)}
+    assert result.records == ()
+
+
+def test_custom_exercises_pay_nothing_and_dont_count_towards_the_weekly_goal():
+    custom = CATALOG.exercise("custom")
+    assert custom is not None
+    sets = (LoggedSet(load_kg=50, reps=10, done=True), LoggedSet(load_kg=50, reps=8, done=True))
+    third = WeekState(workouts_before=2, previous_goal_streak=0)
+    result = score(workout(LoggedExercise(exercise=custom, sets=sets)), week=third)
+    assert items(result) == {"ln_custom": ({"n": 2}, 0)}
+    assert result.total == 0
