@@ -221,7 +221,7 @@ class WorkoutService:
         if changes.change_gym:
             await self.set_gym(member, workout, changes.gym)
         workout.sets = to_rows(changes.entries)
-        workout.last_active_at = self._now()
+        self._touch(workout)
         return await self.view(member, await self._workouts.save(workout))
 
     async def resume(self, member: Member, workout_id: uuid.UUID) -> WorkoutView:
@@ -229,10 +229,16 @@ class WorkoutService:
         sat open weren't training."""
         workout = await self.get_in_progress(member, workout_id)
         if self.is_idle(workout):
-            workout.started_at = self._now()
-            workout.last_active_at = self._now()
+            self._touch(workout)
             workout = await self._workouts.save(workout)
         return await self.view(member, workout)
+
+    def _touch(self, workout: Workout) -> None:
+        """Something was logged now. In a workout left open, that picks it up again: its clock
+        starts from now, as if resumed."""
+        if self.is_idle(workout):
+            workout.started_at = self._now()
+        workout.last_active_at = self._now()
 
     def is_idle(self, workout: Workout) -> bool:
         """Left open: nothing logged in it for a while."""

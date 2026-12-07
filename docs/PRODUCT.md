@@ -127,7 +127,7 @@ Someone starts a workout and forgets it, or was just trying the app. A workout w
 
 - **It isn't training now.** It leaves the Training now chips, the red dot on the climb and the dot on the rail, so nobody "has been training" for days.
 - **Nothing is deleted.** It may hold real sets someone forgot to finish, so it waits for its owner.
-- **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open, and logging anything in it also wakes it up.
+- **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open. Logging anything in it picks it up again too, like Keep logging.
 
 ## Past workouts
 

@@ -59,6 +59,13 @@ async def test_logging_in_it_again_wakes_it(client, member, db_session):
     await leave_open(db_session, workout["id"], hours=5)
     saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [bench(70)]})
     assert saved.json()["idle"] is False
+    assert utc_now() - parse(saved.json()["started_at"]) < timedelta(minutes=1)
+
+
+async def test_logging_in_one_still_going_keeps_its_clock(client, member):
+    workout = await start(client)
+    saved = await client.put(f"/api/workouts/{workout['id']}", json={"exercises": [bench(70)]})
+    assert saved.json()["started_at"] == workout["started_at"]
 
 
 async def test_carrying_on_starts_the_clock_again(client, member, db_session):
