@@ -20,6 +20,16 @@ def recently() -> datetime:
     return max(now - timedelta(hours=2), monday + (now - monday) / 2)
 
 
+def last_week_within_reach() -> datetime:
+    """A moment in the crew week before this one that a synced workout may still be dated with
+    (no more than 7 days back): halfway between 7 days ago and this Monday at 00:00. Plain "7 days
+    ago plus a minute" broke in the last minute of every Sunday, when it fell in this week."""
+    now = utc_now()
+    monday = datetime.combine(week_start(now, ZONE), time(0), ZoneInfo(ZONE))
+    oldest = now - timedelta(days=7)
+    return oldest + (monday - oldest) / 2
+
+
 def body(**overrides):
     finished = recently()
     return {
@@ -153,7 +163,7 @@ async def test_a_start_after_the_finish_is_moved_back(client, member):
 
 
 async def test_it_counts_in_the_week_it_happened(client, member):
-    finished = utc_now() - timedelta(days=7) + timedelta(minutes=1)
+    finished = last_week_within_reach()
     await sync(client, finished_at=finished.isoformat(), started_at=finished.isoformat())
     assert (await client.get("/api/workouts/week")).json()["workouts"] == 0
     stats = (await client.get("/api/me/stats")).json()
