@@ -26,6 +26,7 @@ export const PRIVACY_PAGE: LegalContent = {
     { heading: 'privacy_health_h', body: 'privacy_health' },
     { heading: 'privacy_use_h', body: 'privacy_use' },
     { heading: 'privacy_who_h', body: 'privacy_who' },
+    { heading: 'privacy_agents_h', body: 'privacy_agents' },
     { heading: 'privacy_protect_h', body: 'privacy_protect' },
     { heading: 'privacy_keep_h', body: 'privacy_keep' },
     { heading: 'privacy_limited_h', body: 'privacy_limited' },

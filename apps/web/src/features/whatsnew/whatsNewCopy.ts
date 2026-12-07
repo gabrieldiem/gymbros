@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'ai-agents': {
+    title: 'wn_agents_title',
+    body: 'wn_agents_body',
+    points: 'wn_agents_points',
+  },
   'terms-own-risk': {
     title: 'wn_terms_title',
     body: 'wn_terms_body',
