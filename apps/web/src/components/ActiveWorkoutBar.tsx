@@ -20,11 +20,13 @@ export function ActiveWorkoutBar() {
   return (
     <div className={styles.bar}>
       <Link to="/train" className={styles.back}>
-        {!workout.performed_on && <span className={styles.pulse} aria-hidden="true" />}
+        {!workout.performed_on && !workout.idle && (
+          <span className={styles.pulse} aria-hidden="true" />
+        )}
         <span className={styles.grow}>
           <b>{workout.name}</b>
           <span>
-            {n(workout.live_points)} {t('pts_so_far')}
+            {workout.idle ? t('left_open_bar') : `${n(workout.live_points)} ${t('pts_so_far')}`}
           </span>
         </span>
         <span className={styles.cta}>{t('back_workout')}</span>

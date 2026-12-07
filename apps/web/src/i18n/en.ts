@@ -403,12 +403,27 @@ export const en = {
   discard: 'Discard',
   discard_q: 'Discard this workout? Your sets will not be saved.',
   discard_yes: 'Discard workout',
+  left_open_title: 'You left a workout open',
+  left_open_body: 'Nothing has been logged in {name} since {when}. Want to do something about it?',
+  left_open_finish: 'Finish it',
+  left_open_finish_hint:
+    'Saved as it is, dated when you last logged something if that was this past week.',
+  left_open_keep: 'Keep logging',
+  left_open_keep_hint: 'The clock starts again from now.',
+  left_open_discard: 'Discard it',
+  left_open_bar: 'Left open',
   cancel: 'Cancel',
   col_set: 'Set',
   col_last: 'Last time',
   col_repeat: 'Repeat',
   edit_workout: 'Edit workout',
-  edit_until: 'You can edit it until {when}.',
+  edit_until: 'You can edit or delete it until {when}.',
+  delete_workout: 'Delete',
+  delete_workout_q: 'Delete this workout?',
+  delete_workout_body:
+    'Its {points} points come off the climb, its post leaves Activity and a PR it holds goes back to your next best. Workouts you logged after it are worked out again, and quests or badges it earned go if you no longer reach them. This can’t be undone.',
+  delete_workout_yes: 'Delete workout',
+  workout_deleted: 'Workout deleted',
   edit_hint: 'Points are worked out again when you save. Bonuses you already earned stay.',
   edit_save: 'Save changes',
   feed_edited: 'Edited',
@@ -468,6 +483,16 @@ export const en = {
   err_steps_out_of_range: 'Steps can only go on today and the last few days.',
   err_steps_too_many: 'That’s more steps than a day can hold. Check the number.',
   err_steps_edit_expired: 'It’s too late to remove these steps.',
+  wn_left_open_title: 'Forgot to finish a workout?',
+  wn_left_open_body:
+    'A workout with nothing logged in it for 4 hours no longer shows you training.',
+  wn_left_open_points:
+    'When you come back, the app asks: finish it, keep logging or discard it\nFinished, it counts when you last logged something, not days later\nDiscard now floats beside Finish, in red',
+  wn_delete_workout_title: 'Delete a workout logged by mistake',
+  wn_delete_workout_body:
+    'For 2 days after logging a workout, you can delete it from its details on the You tab.',
+  wn_delete_workout_points:
+    'Its points, post and PRs go, and the workouts after it are worked out again\nQuests and badges it earned go too if you no longer reach them\nAn AI agent with a key that can write can do it for you',
   wn_agents_title: 'Log workouts by talking to an AI',
   wn_agents_body: 'Connect Claude, Codex, Gemini or another AI agent and tell it what you trained.',
   wn_agents_points:

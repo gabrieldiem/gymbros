@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { useWorkoutDetail, type WorkoutDetail } from '../../api/compete';
@@ -12,6 +12,7 @@ import { formatDay, formatMoment } from '../../i18n/formatDay';
 import { formatPostedSet } from '../crew/format';
 import { lineItemText } from '../train/format';
 import { WorkoutPhoto } from '../train/WorkoutPhoto';
+import { DeleteWorkoutSheet } from './DeleteWorkoutSheet';
 import { EditWorkoutSheet } from './EditWorkoutSheet';
 import styles from './WorkoutDetail.module.css';
 
@@ -28,6 +29,7 @@ export function WorkoutDetailSheet({ workoutId, title, onClose }: Props) {
   const exercises = useCatalog().data?.exercises ?? [];
   const exercise = (id: string) => exercises.find((e) => e.id === id);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   return (
     <Sheet title={title} onClose={onClose}>
@@ -44,12 +46,27 @@ export function WorkoutDetailSheet({ workoutId, title, onClose }: Props) {
                 <Button variant="ghost" icon={Pencil} onClick={() => setEditing(true)}>
                   {t('edit_workout')}
                 </Button>
+                <Button
+                  variant="ghost"
+                  icon={Trash2}
+                  className={styles.deleteButton}
+                  onClick={() => setDeleting(true)}
+                >
+                  {t('delete_workout')}
+                </Button>
                 <small>
                   {t('edit_until', { when: formatMoment(lang, workout.editable_until ?? '') })}
                 </small>
               </div>
             )}
             {editing && <EditWorkoutSheet workout={workout} onClose={() => setEditing(false)} />}
+            {deleting && (
+              <DeleteWorkoutSheet
+                workout={workout}
+                onClose={() => setDeleting(false)}
+                onDeleted={onClose}
+              />
+            )}
             <div className={styles.chips}>
               {workout.gym && (
                 <GymLink

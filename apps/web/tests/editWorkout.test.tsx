@@ -57,7 +57,7 @@ describe('Editing a finished workout', () => {
   it('is offered with its deadline while there is time', async () => {
     open(DETAIL);
     expect(await screen.findByRole('button', { name: 'Edit workout' })).toBeVisible();
-    expect(screen.getByText(/^You can edit it until/)).toBeVisible();
+    expect(screen.getByText(/^You can edit or delete it until/)).toBeVisible();
   });
 
   it('is not offered once the time is up', async () => {

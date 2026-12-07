@@ -163,6 +163,17 @@
   color: var(--chalk);
 }
 
+.leftOpenBody {
+  margin-top: 4px;
+  color: var(--smoke);
+}
+
+.leftOpenHint {
+  margin: -4px 0 6px;
+  font-size: var(--fs-small);
+  color: var(--smoke);
+}
+
 @media (min-width: 960px) {
   .finishBar {
     bottom: 24px;

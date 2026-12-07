@@ -73,6 +73,21 @@
   color: var(--smoke);
 }
 
+.editRow small {
+  flex-basis: 100%;
+}
+
+.deleteButton {
+  border-color: var(--red);
+  background: var(--red-tint);
+  color: var(--red-text);
+}
+
+.danger {
+  background: var(--red);
+  color: var(--chalk);
+}
+
 .editor {
   display: grid;
   gap: 12px;
