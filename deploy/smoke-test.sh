@@ -4,7 +4,8 @@
 #
 #   deploy/smoke-test.sh <image-tag>
 #
-# Catches images that don't start, migrations that fail on a clean database, and stack file mistakes.
+# Catches images that don't start, migrations that fail on a clean database, stack file mistakes
+# and missing security headers.
 # It also rehearses a rollback: the api must still start when the database is ahead of it.
 set -euo pipefail
 
@@ -62,6 +63,8 @@ check "Google sign-in offered, dev login off" '"google":true,"dev_login":false' 
 check "Google sign-in redirects" 'location: https://accounts.google.com' -D - -o /dev/null "$BASE/api/auth/google/start"
 check "dev login is blocked" '^404' -o /dev/null -w '%{http_code}' -X POST \
   -H 'content-type: application/json' -d '{"email":"smoke@example.com"}' "$BASE/api/auth/dev-login"
+check "app shell can't be framed" 'X-Frame-Options: DENY' -D - -o /dev/null "$BASE/climb"
+check "app shell sends a referrer policy" 'Referrer-Policy: strict-origin' -D - -o /dev/null "$BASE/"
 
 echo "⏪ Rehearsing a rollback: the database is ahead of this image"
 "${compose[@]}" exec -T postgres psql -U gymbros -d gymbros -qc \
