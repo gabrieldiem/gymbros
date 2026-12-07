@@ -1,6 +1,10 @@
 """feed_items: what the crew sees in the Crew tab. Snapshots with i18n keys + vars, never
 prose. Only editing a workout changes one."""
 
+# astroid mis-infers `Mapped` as unsubscriptable for these modules in a full-package run
+# (not when linted alone). Typing is checked by mypy.
+# pylint: disable=unsubscriptable-object
+
 import uuid
 from datetime import datetime
 from typing import Any

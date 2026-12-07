@@ -1,5 +1,9 @@
 """comment_photos: a picture someone answered a post with. In Postgres, like the others."""
 
+# astroid mis-infers `Mapped` as unsubscriptable for these modules in a full-package run
+# (not when linted alone). Typing is checked by mypy.
+# pylint: disable=unsubscriptable-object
+
 import uuid
 from datetime import datetime
 
