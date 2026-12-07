@@ -12,22 +12,8 @@ BENCH = {"exercise_id": "bench", "sets": [{"load_kg": 60, "bar_kg": 20, "reps": 
 
 
 def recently() -> datetime:
-    """Two hours ago, or halfway into this crew week if it began less than that ago: the workout
-    has to land in the week the counts below read. Plain "two hours ago" broke every Monday from
-    00:00 to 02:45 crew time, when it fell in the week before."""
-    now = utc_now()
-    monday = datetime.combine(week_start(now, ZONE), time(0), ZoneInfo(ZONE))
-    return max(now - timedelta(hours=2), monday + (now - monday) / 2)
-
-
-def last_week_within_reach() -> datetime:
-    """A moment in the crew week before this one that a synced workout may still be dated with
-    (no more than 7 days back): halfway between 7 days ago and this Monday at 00:00. Plain "7 days
-    ago plus a minute" broke in the last minute of every Sunday, when it fell in this week."""
-    now = utc_now()
-    monday = datetime.combine(week_start(now, ZONE), time(0), ZoneInfo(ZONE))
-    oldest = now - timedelta(days=7)
-    return oldest + (monday - oldest) / 2
+    """Two hours ago: in this crew week, because every test starts mid-week (`clock`)."""
+    return utc_now() - timedelta(hours=2)
 
 
 def body(**overrides):
@@ -163,12 +149,25 @@ async def test_a_start_after_the_finish_is_moved_back(client, member):
 
 
 async def test_it_counts_in_the_week_it_happened(client, member):
-    finished = last_week_within_reach()
+    finished = utc_now() - timedelta(days=7) + timedelta(minutes=1)
     await sync(client, finished_at=finished.isoformat(), started_at=finished.isoformat())
     assert (await client.get("/api/workouts/week")).json()["workouts"] == 0
     stats = (await client.get("/api/me/stats")).json()
     last_week = week_start(finished, ZONE)
     assert last_week.isoformat() in [w["week_start"] for w in stats["weekly_volume"]]
+
+
+async def test_just_after_midnight_on_monday_two_hours_ago_is_last_week(client, member, clock):
+    next_monday = week_start(utc_now(), ZONE) + timedelta(weeks=1)
+    clock.at(datetime.combine(next_monday, time(0, 13), ZoneInfo(ZONE)))
+    finished = utc_now() - timedelta(hours=2)
+    response = await sync(client, finished_at=finished.isoformat())
+    assert response.status_code == 200
+    assert (await client.get("/api/workouts/week")).json()["workouts"] == 0
+    stats = (await client.get("/api/me/stats")).json()
+    assert (next_monday - timedelta(weeks=1)).isoformat() in [
+        w["week_start"] for w in stats["weekly_volume"]
+    ]
 
 
 async def test_a_past_day_logged_offline_still_counts_on_that_day(client, member):

@@ -5,6 +5,7 @@ import uuid
 
 from PIL import Image
 
+from clock import utc_now
 from db.repositories.feed_repository import FeedRepository
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -107,7 +108,7 @@ async def test_members_who_stopped_training_show_up_to_be_nudged(
     client, member, other_client, crew, db_session
 ):
     matex = await register_on(other_client, "matex@example.com", "IRONRIDGE")
-    finished = datetime.now(UTC) - timedelta(days=4, hours=1)
+    finished = utc_now() - timedelta(days=4, hours=1)
     db_session.add(
         Workout(
             user_id=uuid.UUID(matex["id"]),
@@ -301,7 +302,7 @@ async def test_feed_pages_do_not_skip_items_with_the_same_timestamp(
 ):
     from db.tables.feed_item import FeedItem
 
-    moment = datetime.now(UTC)
+    moment = utc_now()
     for _ in range(3):
         db_session.add(
             FeedItem(
@@ -323,7 +324,7 @@ async def test_feed_pages_do_not_skip_items_with_the_same_timestamp(
 async def test_reading_the_inbox_prunes_notifications_older_than_60_days(
     client, member, db_session
 ):
-    now = datetime.now(UTC)
+    now = utc_now()
     ages = {"n_old": 61, "n_recent": 59, "n_new": 0}
     db_session.add_all(
         [

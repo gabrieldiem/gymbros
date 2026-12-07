@@ -1,10 +1,11 @@
 """Quests, crew quest, bounty, badges, duels, recap and the You tab over HTTP."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 
+from clock import utc_now
 from db.tables.duel import Duel
 from db.tables.point_event import PointEvent
 from services.training_rules import week_start
@@ -182,7 +183,7 @@ async def test_duel_rules(client, member):
 
 async def test_an_ended_duel_pays_the_winner(client, member, other_client, crew, db_session):
     maxo = await register_on(other_client, "maxo@example.com", "IRONRIDGE")
-    last_week = week_start(datetime.now(UTC), TZ) - timedelta(weeks=1)
+    last_week = week_start(utc_now(), TZ) - timedelta(weeks=1)
     db_session.add(
         Duel(
             crew_id=crew.id,
@@ -194,10 +195,8 @@ async def test_an_ended_duel_pays_the_winner(client, member, other_client, crew,
             status="active",
         )
     )
-    await give_points(
-        db_session, member["id"], crew.id, 300, datetime.now(UTC) - timedelta(weeks=1)
-    )
-    await give_points(db_session, maxo["id"], crew.id, 200, datetime.now(UTC) - timedelta(weeks=1))
+    await give_points(db_session, member["id"], crew.id, 300, utc_now() - timedelta(weeks=1))
+    await give_points(db_session, maxo["id"], crew.id, 200, utc_now() - timedelta(weeks=1))
     [settled] = (await client.get("/api/duels")).json()
     assert (settled["status"], settled["winner_id"]) == ("settled", member["id"])
     await other_client.get("/api/duels")  # a second settlement pass pays nothing more
@@ -211,7 +210,7 @@ async def test_an_ended_duel_pays_the_winner(client, member, other_client, crew,
 
 async def test_recap_tells_last_weeks_story(client, member, other_client, crew, db_session):
     maxo = await register_on(other_client, "maxo@example.com", "IRONRIDGE")
-    last_week = datetime.now(UTC) - timedelta(weeks=1)
+    last_week = utc_now() - timedelta(weeks=1)
     await give_points(db_session, maxo["id"], crew.id, 500, last_week)
     await give_points(db_session, member["id"], crew.id, 300, last_week)
     db_session.add(

@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from clock import utc_now
 from dependencies import get_email_sender
 from main import app
 from tests.application.conftest import register_on
@@ -283,7 +284,7 @@ def outbox(client):
 
 
 def _in(hours: int) -> str:
-    return (datetime.now(UTC) + timedelta(hours=hours)).isoformat()
+    return (utc_now() + timedelta(hours=hours)).isoformat()
 
 
 async def _join(http_client, email: str, code: str):
@@ -350,7 +351,7 @@ async def test_max_uses_stops_new_joins_and_counts_them(client, other_client, ad
 
 
 async def test_an_expired_code_stops_joins(client, other_client, admin, crew, db_session):
-    crew.invite_expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    crew.invite_expires_at = utc_now() - timedelta(minutes=1)
     await db_session.flush()
     response = await _join(other_client, "late@member.com", "IRONRIDGE")
     assert response.status_code == 410

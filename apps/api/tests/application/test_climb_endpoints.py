@@ -3,6 +3,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from clock import utc_now
 from db.tables.point_event import PointEvent
 from db.tables.workout import Workout
 from db.tables.workout_set import WorkoutSet
@@ -14,7 +15,7 @@ TZ = "America/Argentina/Buenos_Aires"
 
 async def give_points(db_session, user_id, crew_id, points, when=None):
     """A point event (and its week) for a member, without logging a workout."""
-    when = when or datetime.now(UTC)
+    when = when or utc_now()
     db_session.add(
         PointEvent(
             user_id=uuid.UUID(str(user_id)),
@@ -77,9 +78,7 @@ async def test_past_unstoppable_the_camps_grow_further_apart(client, member, cre
 async def test_week_mode_counts_only_this_week_on_a_1500_point_scale(
     client, member, crew, db_session
 ):
-    await give_points(
-        db_session, member["id"], crew.id, 3000, datetime.now(UTC) - timedelta(weeks=3)
-    )
+    await give_points(db_session, member["id"], crew.id, 3000, utc_now() - timedelta(weeks=3))
     await give_points(db_session, member["id"], crew.id, 540)
 
     body = (await client.get("/api/climb", params={"mode": "week"})).json()
@@ -141,7 +140,7 @@ async def test_improvement_is_empty_without_history(client, member):
 
 async def test_improvement_compares_against_four_weeks_ago(client, member, crew, db_session):
     user_id = uuid.UUID(member["id"])
-    now = datetime.now(UTC)
+    now = utc_now()
     for weeks_ago, load in ((9, 100.0), (1, 110.0)):
         finished = now - timedelta(weeks=weeks_ago)
         db_session.add(

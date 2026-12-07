@@ -31,7 +31,6 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 ## Tech debt
 
-- [ ] `GYM-96` **Run the API tests at a fixed clock** (api, M): application tests run at the real time and two have broken at crew-week edges (Monday 00:00-02:45, Sunday 23:59, which stopped a deploy before #44). Freeze `utc_now`, overridable per test. _Added 2026-12-07_
 - [ ] `GYM-97` **Run the e2e suite in CI** (infra, M): `make e2e` only runs locally, so GYM-94 went unnoticed for a day. Start the stack in `test.yml` and run Playwright on pull requests. _Added 2026-12-07_
 - [ ] `GYM-95` **Remove stale pylint suppressions and fail on new ones** (api, S): about 70 `# pylint: disable=` comments no longer suppress anything under the pyproject limits, and would hide a real violation if that code grows. Remove them, then turn on `useless-suppression` with `fail-on`. _Added 2026-12-06_
 - [ ] `GYM-94` **Invite-limits e2e doesn't accept the terms** (web, S): `tests/e2e/smoke.spec.ts` "invite limits…" fails on both viewports since the terms gate: the new visitor lands on `/accept`, not `/join`. _Added 2026-12-06_
@@ -46,6 +45,7 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 Move items here with the date and the commit or PR that closed them.
 
+- [x] `GYM-96` **Run the API tests at a fixed clock**: every test starts on the Wednesday 15:00 UTC nearest the real time (mid-week in any time zone, close to Postgres `now()`), the `clock` fixture moves it per test and `TEST_CLOCK_START` replays a moment; the week-edge workarounds are gone. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-74` **API access log keeps Google sign-in codes**: uvicorn's and nginx's access logs hide the query string of the Google callback and unsubscribe links (and the referer that carries one); the deploy smoke test checks no code reaches either log. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-73` **nginx drops security headers on the app shell**: every location merges the server's headers (`add_header_inherit merge`), and the deploy smoke test checks the app shell can't be framed. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-98` **A workout started with no signal can't be left open**: the phone applies the server's left-open rule (`features/train/leftOpen.ts`, hours from `/api/workouts/week`) and Finish it ends it at the last thing logged. Closed 2026-12-07 on chore/backlog-88-89-98.
