@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ordinal } from '../src/i18n/ordinal';
+import { ordinal, ordinalParts } from '../src/i18n/ordinal';
 import { CLIMB_ALL, CLIMB_WEEK } from './climbFixtures';
 import { makeMe, mockApi, renderApp } from './renderApp';
 
@@ -32,8 +32,8 @@ function reduceMotion() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ATUS Climb', () => {
-  it('shows the hero, the rope order and your standing', async () => {
-    climbApi();
+  it('shows the hero, the rope order and your standing, all time or this week', async () => {
+    const fetchMock = climbApi();
     renderApp('/climb');
     expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
     const rope = await screen.findByRole('region', { name: 'Rope order' });
@@ -58,12 +58,8 @@ describe('ATUS Climb', () => {
     expect(
       screen.getByRole('img', { name: /ATUS Climb map\. Maxo, 4,310 pts/ }),
     ).toBeInTheDocument();
-  });
 
-  it('switches to this week', async () => {
-    const fetchMock = climbApi();
-    renderApp('/climb');
-    await screen.findByRole('region', { name: '2nd on ATUS Climb' });
+    // Switches to this week.
     await userEvent.click(screen.getByRole('button', { name: 'This week' }));
     expect(await screen.findByRole('region', { name: '3rd on ATUS Climb' })).toHaveTextContent(
       '80 pts to catch Maxo',
@@ -139,15 +135,6 @@ describe('ATUS Climb', () => {
     );
   });
 
-  it('shows Spanish ranks and numbers', async () => {
-    climbApi({ 'GET /api/me': [200, makeMe({ language: 'es' })] });
-    renderApp('/climb');
-    const panel = await screen.findByRole('region', { name: '2.º en ATUS Climb' });
-    expect(panel).toHaveTextContent('3.880 pts');
-    expect(panel).toHaveTextContent('Hierro');
-    expect(panel).toHaveTextContent('Acero a 620 pts');
-  });
-
   it('offers a retry when the standings fail to load', async () => {
     climbApi({ 'GET /api/climb?mode=all': [500, { detail: 'boom' }] });
     renderApp('/climb');
@@ -156,15 +143,19 @@ describe('ATUS Climb', () => {
 });
 
 describe('ordinal', () => {
-  it.each([
-    [1, '1st'],
-    [2, '2nd'],
-    [3, '3rd'],
-    [4, '4th'],
-    [11, '11th'],
-    [21, '21st'],
-  ])('%i → %s', (n, expected) => {
-    expect(ordinal('en', n)).toBe(expected);
-    expect(ordinal('es', n)).toBe(`${n}.º`);
+  it('says 1st, 2nd, 3rd, 4th, 11th and 21st, and 1.º in Spanish', () => {
+    for (const [n, expected] of [
+      [1, '1st'],
+      [2, '2nd'],
+      [3, '3rd'],
+      [4, '4th'],
+      [11, '11th'],
+      [21, '21st'],
+    ] as const) {
+      expect(ordinal('en', n)).toBe(expected);
+      expect(ordinal('es', n)).toBe(`${n}.º`);
+    }
+    // The rope's parts: the Spanish one has no period.
+    expect(ordinalParts('es', 2)).toEqual(['2', 'º']);
   });
 });

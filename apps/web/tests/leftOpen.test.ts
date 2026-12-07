@@ -29,15 +29,13 @@ describe('A workout only this phone has, left open', () => {
     expect(withLeftOpen(started, NOW, 4 * HOUR).idle).toBe(true);
   });
 
-  it('starts its clock again when you log in it', () => {
+  it('starts its clock again when you log in it, but not one still being logged', () => {
     const left = makeWorkout({ started_at: ago(7 * HOUR), last_active_at: ago(6 * HOUR) });
     const again = touched(left, NOW, 4 * HOUR);
     expect(again.started_at).toBe(NOW.toISOString());
     expect(again.last_active_at).toBe(NOW.toISOString());
     expect(again.idle).toBe(false);
-  });
-
-  it('keeps the clock of one still being logged', () => {
+    // One still being logged keeps its clock.
     const going = makeWorkout({ started_at: ago(HOUR), last_active_at: ago(60_000) });
     expect(touched(going, NOW, 4 * HOUR).started_at).toBe(going.started_at);
   });

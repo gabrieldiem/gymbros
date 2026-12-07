@@ -76,21 +76,12 @@ const en = { t: translate.bind(null, 'en'), n: (v: number) => formatNumber('en',
 const es = { t: translate.bind(null, 'es'), n: (v: number) => formatNumber('es', v) };
 
 describe('platesPerSide', () => {
-  it('loads the heaviest plates first', () => {
+  it('loads the heaviest plates first, is just the bar at or under 20 kg, and reports leftovers', () => {
     expect(platesPerSide(140)).toEqual({ perSide: [25, 25, 10], leftoverKg: 0 });
     expect(platesPerSide(102.5)).toEqual({ perSide: [25, 15, 1.25], leftoverKg: 0 });
-  });
-
-  it('is just the bar at or under 20 kg', () => {
     expect(platesPerSide(20).perSide).toEqual([]);
     expect(platesPerSide(10).perSide).toEqual([]);
-  });
-
-  it('reports what standard plates cannot make', () => {
     expect(platesPerSide(21)).toEqual({ perSide: [], leftoverKg: 1 });
-  });
-
-  it('counts plates', () => {
     expect(countPlates([25, 25, 10])).toEqual([
       [25, 2],
       [10, 1],
@@ -222,12 +213,9 @@ describe('barbell weight', () => {
     expect(disksOf(10, 20)).toBe(0);
   });
 
-  it('uses the bar on the sets, else the standard one', () => {
+  it('uses the bar on the sets, else the standard one, and keeps the disks on another bar', () => {
     expect(barOf([row(null, null), row(55, 5, 15)])).toBe(15);
     expect(barOf([row(60, 5)])).toBe(20);
-  });
-
-  it('keeps the disks on another bar', () => {
     expect(withBar([row(60, 5, 20), row(null, null)], 15)).toEqual([
       row(55, 5, 15),
       row(null, null, 15),
@@ -243,9 +231,7 @@ describe('barbell weight', () => {
     expect(repeatSource([row(null, null), row(null, null)], [last, last], 1)).toBe(last);
     expect(repeatSource([row(null, null)], [last], 0)).toBe(last);
     expect(repeatSource([row(null, null)], [], 0)).toBeUndefined();
-  });
-
-  it('ignores an empty set from last time', () => {
+    // An empty set from last time is nothing to repeat.
     expect(repeatSource([row(null, null)], [row(null, null)], 0)).toBeUndefined();
   });
 });
@@ -263,40 +249,30 @@ describe('logging a set without ticking it', () => {
     ...over,
   });
 
-  it('counts a lift once it has reps', () => {
+  it('counts a lift once it has reps, and cardio once it has minutes', () => {
     expect(editSet(lift, set(), 'load_kg', 40, 20).done).toBe(false);
     expect(editSet(lift, set({ load_kg: 60 }), 'reps', 5, 20).done).toBe(true);
     expect(editSet(machine, set({ reps: 5, done: true }), 'reps', null, 20).done).toBe(false);
-  });
-
-  it('counts cardio once it has minutes', () => {
     expect(editSet(cardio, set(), 'km', 5, 20).done).toBe(false);
     expect(editSet(cardio, set({ km: 5 }), 'minutes', 30, 20).done).toBe(true);
-  });
-
-  it('treats a loaded row as a suggestion until it’s touched', () => {
-    expect(isSuggestion(set({ load_kg: 60, reps: 5 }))).toBe(true);
-    expect(isSuggestion(set())).toBe(false);
-    expect(isSuggestion(set({ load_kg: 60, reps: 5, done: true }))).toBe(false);
-    expect(isSuggestion(editSet(lift, set({ load_kg: 60 }), 'load_kg', 50, 20))).toBe(false);
-  });
-
-  it('keeps what’s suggested when one number changes', () => {
-    const next = editSet(lift, set({ load_kg: 60, bar_kg: 20, reps: 5 }), 'load_kg', 50, 20);
-    expect(next).toMatchObject({ load_kg: 70, reps: 5, done: true });
-  });
-
-  it('calls reps with nothing loaded the empty bar', () => {
+    // Reps with nothing loaded are the empty bar, on a barbell only.
     expect(editSet(lift, set(), 'reps', 10, 15)).toMatchObject({ load_kg: 15, bar_kg: 15 });
     expect(editSet(machine, set(), 'reps', 10, 15).load_kg).toBeNull();
   });
 
-  it('logs what repeat copies', () => {
-    const logged = repeated(lift, set(), set({ load_kg: 60, bar_kg: 20, reps: 5 }), 20);
-    expect(logged).toMatchObject({ load_kg: 60, reps: 5, done: true, started: true });
+  it('treats a loaded row as a suggestion until it’s touched, keeping the rest of it', () => {
+    expect(isSuggestion(set({ load_kg: 60, reps: 5 }))).toBe(true);
+    expect(isSuggestion(set())).toBe(false);
+    expect(isSuggestion(set({ load_kg: 60, reps: 5, done: true }))).toBe(false);
+    expect(isSuggestion(editSet(lift, set({ load_kg: 60 }), 'load_kg', 50, 20))).toBe(false);
+    // Touching one number keeps the rest of what was suggested.
+    const next = editSet(lift, set({ load_kg: 60, bar_kg: 20, reps: 5 }), 'load_kg', 50, 20);
+    expect(next).toMatchObject({ load_kg: 70, reps: 5, done: true });
   });
 
-  it('never sends what only this screen needs', () => {
-    expect(forServer([{ ...set(), started: true }])[0]).not.toHaveProperty('started');
+  it('logs what repeat copies, but never sends what only this screen needs', () => {
+    const logged = repeated(lift, set(), set({ load_kg: 60, bar_kg: 20, reps: 5 }), 20);
+    expect(logged).toMatchObject({ load_kg: 60, reps: 5, done: true, started: true });
+    expect(forServer([logged])[0]).not.toHaveProperty('started');
   });
 });

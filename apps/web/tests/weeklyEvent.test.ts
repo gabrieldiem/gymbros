@@ -23,9 +23,7 @@ describe('weekly event copy', () => {
         expect(es[key], key).toBeTruthy();
       }
     }
-  });
-
-  it('knows nothing it would show for an event it has no copy for', () => {
+    // And knows nothing it would show for an event it has no copy for.
     expect(eventCopy('volume_x2')).toBeNull();
     expect(eventCopy(null)).toBeNull();
   });

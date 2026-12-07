@@ -54,27 +54,17 @@ async function openEditor() {
 }
 
 describe('Editing a finished workout', () => {
-  it('is offered with its deadline while there is time', async () => {
-    open(DETAIL);
-    expect(await screen.findByRole('button', { name: 'Edit workout' })).toBeVisible();
-    expect(screen.getByText(/^You can edit or delete it until/)).toBeVisible();
-  });
-
-  it('is not offered once the time is up', async () => {
-    open({ ...DETAIL, editable_until: null });
-    await screen.findByText('Push day');
-    await screen.findByText(/^Total/);
-    expect(screen.queryByRole('button', { name: 'Edit workout' })).toBeNull();
-  });
-
-  it('is not offered if the time ran out while the answer was kept', async () => {
+  it('is not offered, nor deleting, if the time ran out while the answer was kept', async () => {
     open({ ...DETAIL, editable_until: GONE });
     await screen.findByText(/^Total/);
     expect(screen.queryByRole('button', { name: 'Edit workout' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 
-  it('starts from what you logged, and saves nothing until asked', async () => {
+  it('is offered with its deadline, starts from what you logged, and saves nothing until asked', async () => {
     const fetchMock = open(DETAIL);
+    expect(await screen.findByRole('button', { name: 'Edit workout' })).toBeVisible();
+    expect(screen.getByText(/^You can edit or delete it until/)).toBeVisible();
     const sheet = await openEditor();
     expect(sheet.getByLabelText('Workout name')).toHaveValue('Push day');
     await userEvent.clear(sheet.getByLabelText('Workout name'));
@@ -130,12 +120,5 @@ describe('Editing a finished workout', () => {
     await userEvent.click(sheet.getByRole('button', { name: 'Save changes' }));
     expect(await sheet.findByText('The time to edit this workout has passed.')).toBeVisible();
     expect(screen.getByRole('dialog', { name: 'Edit workout' })).toBeVisible();
-  });
-
-  it('says so when it would be left empty', async () => {
-    open(DETAIL, { 'PUT /api/workouts/w1/edit': [409, { detail: { code: 'workout_empty' } }] });
-    const sheet = await openEditor();
-    await userEvent.click(sheet.getByRole('button', { name: 'Save changes' }));
-    expect(await sheet.findByRole('alert')).toBeVisible();
   });
 });

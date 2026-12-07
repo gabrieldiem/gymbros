@@ -99,9 +99,11 @@ describe('A set with no weight', () => {
     expect(shown()[0]).toMatchObject({ load_kg: 0, reps: 20, done: true });
   });
 
-  it('is shown as body weight on a post', () => {
+  it('is shown as body weight on a post, as a timed sport shows no distance', () => {
     const post = { load_kg: 0, reps: 20, minutes: null, km: null };
     expect(formatPostedSet(SQUAT, post, String, () => '')).toBe('BW×20');
+    const timed = { load_kg: null, reps: null, minutes: 60, km: null };
+    expect(formatPostedSet(THAI, timed, String, () => '')).toBe('60 min');
   });
 });
 
@@ -110,11 +112,6 @@ describe('A timed sport', () => {
     renderCard(THAI, [{ load_kg: null, reps: null, minutes: null, km: null, done: false }]);
     expect(await screen.findByLabelText('Muay Thai, set 1, min')).toBeVisible();
     expect(screen.queryByLabelText('Muay Thai, set 1, km')).toBeNull();
-  });
-
-  it('shows no distance on a post', () => {
-    const post = { load_kg: null, reps: null, minutes: 60, km: null };
-    expect(formatPostedSet(THAI, post, String, () => '')).toBe('60 min');
   });
 });
 
@@ -143,15 +140,11 @@ describe('A custom exercise', () => {
     return { onPick, onPickCustom };
   };
 
-  it('isn’t listed with the real ones', async () => {
-    openPicker();
+  it('isn’t listed with the real ones, but can be added by name, saying it pays nothing', async () => {
+    const { onPickCustom } = openPicker();
     expect(await screen.findByRole('button', { name: 'Back squat' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Custom exercise' })).toBeNull();
-  });
-
-  it('can be added by name, saying it pays nothing', async () => {
-    const { onPickCustom } = openPicker();
-    expect(await screen.findByText(/pay no points/)).toBeVisible();
+    expect(screen.getByText(/pay no points/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Add it' })).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/^Not on the list/), 'Sled push');
     await userEvent.click(screen.getByRole('button', { name: 'Add it' }));
@@ -179,14 +172,10 @@ describe('The workout banner', () => {
     return fetchMock;
   };
 
-  it('still goes back to the workout', async () => {
-    open();
+  it('still goes back to the workout, and cancels it only after asking', async () => {
+    const fetchMock = open();
     const back = await screen.findByRole('link', { name: /Back to your workout/ });
     expect(back).toHaveAttribute('href', '/train');
-  });
-
-  it('cancels the workout, only after asking', async () => {
-    const fetchMock = open();
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel workout' }));
     const sheet = within(await screen.findByRole('dialog'));
     const deletes = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE');

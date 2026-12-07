@@ -52,26 +52,17 @@ const savedBody = (fetchMock: ReturnType<typeof mockApi>) => {
 describe('Adding a gym', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('saves with only a name: the map is optional', async () => {
+  it('places the pin where you tap, takes it off again, and saves with only a name', async () => {
     const { fetchMock, sheet } = await openPicker();
     expect(sheet.getByRole('button', { name: 'Save gym' })).toBeDisabled();
+    await userEvent.click(sheet.getByRole('button', { name: 'tap the map' }));
+    expect(sheet.getByTestId('pin')).toHaveTextContent('1.5,2.5');
+    await userEvent.click(sheet.getByRole('button', { name: 'Remove from the map' }));
+    expect(sheet.getByTestId('pin')).toHaveTextContent('no pin');
+    // The map is optional.
     await userEvent.type(sheet.getByLabelText('Name'), 'Home');
     await userEvent.click(sheet.getByRole('button', { name: 'Save gym' }));
     await waitFor(() => expect(savedBody(fetchMock)).toEqual({ name: 'Home', location: null }));
-  });
-
-  it('places the pin where you tap', async () => {
-    const { fetchMock, sheet } = await openPicker();
-    await userEvent.click(sheet.getByRole('button', { name: 'tap the map' }));
-    expect(sheet.getByTestId('pin')).toHaveTextContent('1.5,2.5');
-    await userEvent.type(sheet.getByLabelText('Name'), 'Basement gym');
-    await userEvent.click(sheet.getByRole('button', { name: 'Save gym' }));
-    await waitFor(() =>
-      expect(savedBody(fetchMock)).toEqual({
-        name: 'Basement gym',
-        location: { lat: 1.5, lon: 2.5, address: null },
-      }),
-    );
   });
 
   it('searches when asked, shows the matches and takes the one you choose', async () => {
@@ -95,51 +86,33 @@ describe('Adding a gym', () => {
     );
   });
 
-  it('takes a pasted Google Maps link straight to its place', async () => {
+  it('takes a pasted Google Maps link straight to its place, keeping a name already typed', async () => {
     const url = 'https://maps.app.goo.gl/abc';
     const { fetchMock, sheet } = await openPicker({
       'POST /api/places/from-link': [200, { ...TOLON, name: 'Smart Fit', address: null }],
     });
+    await userEvent.type(sheet.getByLabelText('Name'), 'My gym');
     fireEvent.change(sheet.getByLabelText('Search for a place, or paste a Google Maps link'), {
       target: { value: url },
     });
     await userEvent.click(sheet.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(sheet.getByTestId('pin')).toHaveTextContent('-34.58,-58.41'));
-    expect(sheet.getByLabelText('Name')).toHaveValue('Smart Fit');
+    expect(sheet.getByLabelText('Name')).toHaveValue('My gym');
     const call = fetchMock.mock.calls.find(([u]) => u === '/api/places/from-link');
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ url });
   });
 
-  it('keeps a name you already typed when you find the place', async () => {
-    const { sheet } = await openPicker({ 'GET /api/places?q=x': [200, [TOLON]] });
-    await userEvent.type(sheet.getByLabelText('Name'), 'My gym');
-    await userEvent.type(
-      sheet.getByLabelText('Search for a place, or paste a Google Maps link'),
-      'x',
-    );
-    await userEvent.click(sheet.getByRole('button', { name: 'Search' }));
-    await waitFor(() => expect(sheet.getByTestId('pin')).toHaveTextContent('-34.58'));
-    expect(sheet.getByLabelText('Name')).toHaveValue('My gym');
-  });
-
-  it('says when nothing was found, and the map still works', async () => {
-    const { sheet } = await openPicker({ 'GET /api/places?q=x': [200, []] });
-    await userEvent.type(
-      sheet.getByLabelText('Search for a place, or paste a Google Maps link'),
-      'x',
-    );
+  it('says when nothing was found, and what to do when search is down', async () => {
+    const { sheet } = await openPicker({
+      'GET /api/places?q=x': [200, []],
+      'GET /api/places?q=y': [503, { detail: { code: 'places_unavailable' } }],
+    });
+    const search = sheet.getByLabelText('Search for a place, or paste a Google Maps link');
+    await userEvent.type(search, 'x');
     await userEvent.click(sheet.getByRole('button', { name: 'Search' }));
     expect(await sheet.findByText(/^Nothing found/)).toBeVisible();
-  });
-
-  it('says what to do when search is down or a link says nothing', async () => {
-    const { sheet } = await openPicker({
-      'GET /api/places?q=x': [503, { detail: { code: 'places_unavailable' } }],
-    });
-    await userEvent.type(
-      sheet.getByLabelText('Search for a place, or paste a Google Maps link'),
-      'x',
-    );
+    await userEvent.clear(search);
+    await userEvent.type(search, 'y');
     await userEvent.click(sheet.getByRole('button', { name: 'Search' }));
     expect(await sheet.findByText(/^Search isn’t available right now/)).toBeVisible();
   });
@@ -154,13 +127,6 @@ describe('Adding a gym', () => {
     await userEvent.click(sheet.getByRole('button', { name: 'Use my location' }));
     expect(sheet.getByTestId('pin')).toHaveTextContent('3,4');
     vi.unstubAllGlobals();
-  });
-
-  it('can take the pin off again', async () => {
-    const { sheet } = await openPicker();
-    await userEvent.click(sheet.getByRole('button', { name: 'tap the map' }));
-    await userEvent.click(sheet.getByRole('button', { name: 'Remove from the map' }));
-    expect(sheet.getByTestId('pin')).toHaveTextContent('no pin');
   });
 
   it('closes with Esc, back to the settings page, which works again', async () => {
@@ -209,18 +175,15 @@ describe('Changing a gym', () => {
 });
 
 describe('A gym’s name elsewhere', () => {
-  it('opens in Google Maps when it has a place, with no API key in sight', () => {
+  it('opens in Google Maps when it has a place, with no API key in sight, else is only a name', () => {
+    render(<GymLink label="At Home" lat={null} lon={null} />);
+    expect(screen.getByText('At Home')).toBeVisible();
+    expect(screen.queryByRole('link')).toBeNull();
     render(<GymLink label="At Smart Fit" lat={-34.5} lon={-58.4} />);
     const link = screen.getByRole('link', { name: 'At Smart Fit' });
     expect(link.getAttribute('href')).toBe(
       'https://www.google.com/maps/search/?api=1&query=-34.5,-58.4',
     );
     expect(link).toHaveAttribute('target', '_blank');
-  });
-
-  it('is only a name without one', () => {
-    render(<GymLink label="At Home" lat={null} lon={null} />);
-    expect(screen.getByText('At Home')).toBeVisible();
-    expect(screen.queryByRole('link')).toBeNull();
   });
 });

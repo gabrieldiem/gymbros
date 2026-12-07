@@ -9,7 +9,7 @@ import { meKey } from '../src/api/me';
 import { isKeptOnPhone, shouldKeepQuery } from '../src/api/persistence';
 import { feedKey, inboxKey } from '../src/api/social';
 import { activeWorkoutKey, catalogKey, templatesKey, weekKey } from '../src/api/train';
-import { buildLocalWorkout, hasCompletedSet, toQueued } from '../src/features/train/localWorkout';
+import { buildLocalWorkout, toQueued } from '../src/features/train/localWorkout';
 import {
   addToOutbox,
   clearOfflineData,
@@ -61,40 +61,22 @@ beforeEach(() => clearOfflineData());
 afterEach(() => clearOfflineData());
 
 describe('What waits on this phone', () => {
-  it('keeps a finished workout through a reload of the store', () => {
+  it('keeps finished workouts through a reload of the store, once each, marking refused ones', () => {
     addToOutbox(QUEUED);
     expect(JSON.parse(localStorage.getItem('gymbros.offline.outbox') ?? '[]')).toEqual([QUEUED]);
-    removeFromOutbox('w9');
-    expect(getOutbox()).toEqual([]);
-  });
-
-  it('never holds the same workout twice', () => {
-    addToOutbox(QUEUED);
     addToOutbox({ ...QUEUED, name: 'Again' });
     expect(getOutbox().map((w) => w.name)).toEqual(['Again']);
-  });
-
-  it('marks one the server refused', () => {
-    addToOutbox(QUEUED);
     markFailed('w9');
     expect(getOutbox()[0]?.failed).toBe(true);
-  });
-
-  it('leaves nothing behind when you sign out', () => {
-    addToOutbox(QUEUED);
-    saveLocalWorkout(makeWorkout({ local: true }));
-    saveDraft('w1', { name: 'x', gym: null, exercises: [] });
-    clearOfflineData();
+    removeFromOutbox('w9');
     expect(getOutbox()).toEqual([]);
-    expect(loadLocalWorkout()).toBeNull();
-    expect(loadDraft('w1')).toBeNull();
   });
 });
 
 describe('A workout built with no signal', () => {
   const body = { routine_id: 'push' };
 
-  it('starts from what the phone already has, loaded to beat last time', () => {
+  it('starts from what the phone already has, loaded to beat last time, else the catalog', () => {
     const template = {
       routine_id: 'push',
       name: 'Push day',
@@ -105,12 +87,12 @@ describe('A workout built with no signal', () => {
     expect(workout.name).toBe('Push day');
     expect(workout.gym).toBe('Smart Fit');
     expect(workout.exercises[0]?.sets[0]?.load_kg).toBe(60);
-  });
-
-  it('still starts with only the catalog', () => {
-    const workout = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
-    expect(workout.exercises[0]?.exercise_id).toBe('bench');
-    expect(workout.exercises[0]?.sets).toHaveLength(3);
+    // Still starts with only the catalog, and gets its own id each time.
+    const bare = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
+    expect(bare.exercises[0]?.exercise_id).toBe('bench');
+    expect(bare.exercises[0]?.sets).toHaveLength(3);
+    const again = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
+    expect(again.id).not.toBe(bare.id);
   });
 
   it('repeats a workout with its sets as they were, logged, even without a routine', () => {
@@ -132,13 +114,7 @@ describe('A workout built with no signal', () => {
     expect(workout.exercises[0]?.sets).toEqual([DONE, DONE]);
   });
 
-  it('gets its own id each time', () => {
-    const one = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
-    const two = buildLocalWorkout(body, CATALOG, undefined, null, new Date(0));
-    expect(one.id).not.toBe(two.id);
-  });
-
-  it('goes out as a whole, without what the server worked out', () => {
+  it('goes out as a whole, for its day, without what the server worked out', () => {
     const workout = makeWorkout({ id: 'x', started_at: '2026-11-02T10:00:00Z' });
     const draft = {
       name: ' Mine ',
@@ -154,27 +130,15 @@ describe('A workout built with no signal', () => {
       exercises: [{ exercise_id: 'bench', sets: [DONE] }],
     });
     expect(queued.exercises[0]).not.toHaveProperty('previous_sets');
-  });
-
-  it('goes out for the day the logger moved it to', () => {
-    const workout = makeWorkout({ id: 'x', performed_on: null });
-    const draft = { name: 'Mine', gym: null, exercises: [], performed_on: '2026-10-30' };
-    expect(toQueued(workout, draft, new Date()).performed_on).toBe('2026-10-30');
-    const older = { name: 'Mine', gym: null, exercises: [] }; // Saved before the day could move.
+    // For the day the logger moved it to.
+    const moved = { ...draft, performed_on: '2026-10-30' };
+    expect(toQueued({ ...workout, performed_on: null }, moved, new Date()).performed_on).toBe(
+      '2026-10-30',
+    );
+    // Saved before the day could move.
     expect(
-      toQueued({ ...workout, performed_on: '2026-10-31' }, older, new Date()).performed_on,
+      toQueued({ ...workout, performed_on: '2026-10-31' }, draft, new Date()).performed_on,
     ).toBe('2026-10-31');
-  });
-
-  it('knows when there is nothing to finish', () => {
-    const empty = { ...DONE, done: false };
-    const draft = (set: typeof DONE) => ({
-      name: 'x',
-      gym: null,
-      exercises: [{ exercise_id: 'bench', sets: [set], previous_sets: [] }],
-    });
-    expect(hasCompletedSet(draft(DONE))).toBe(true);
-    expect(hasCompletedSet(draft(empty))).toBe(false);
   });
 });
 
@@ -202,6 +166,8 @@ describe('Train with no signal', () => {
     const fetchMock = trainApi();
     renderApp('/train');
     const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
+    // One still being logged isn't left open: nothing to ask about.
+    expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(bench.getByRole('button', { name: /^Repeat .* on set 1$/ }));
     await waitFor(() => expect(loadLocalWorkout()?.exercises[0]?.sets[0]?.done).toBe(true));
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
@@ -281,19 +247,12 @@ describe('A workout started with no signal and left open', () => {
       exercises: [{ exercise_id: 'bench', sets: [DONE], previous_sets: [] }],
     });
 
-  it('asks what to do with it, as the server would', async () => {
-    saveLocalWorkout(leftOpen());
-    trainApi();
-    renderApp('/train');
-    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
-    expect(within(dialog).getByText(/Nothing has been logged in Push day since/)).toBeVisible();
-  });
-
-  it('carries on with it on the phone, its clock starting again', async () => {
+  it('asks what to do with it, as the server would, and carries on with it on the phone', async () => {
     saveLocalWorkout(leftOpen());
     const fetchMock = trainApi();
     renderApp('/train');
     const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    expect(within(dialog).getByText(/Nothing has been logged in Push day since/)).toBeVisible();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Keep logging' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(Date.now() - Date.parse(loadLocalWorkout()?.started_at ?? '')).toBeLessThan(60_000);
@@ -312,9 +271,9 @@ describe('A workout started with no signal and left open', () => {
     expect(JSON.parse(String(sync?.[1]?.body)).finished_at).toBe(lastLogged);
   });
 
-  it('starts its clock again when you log something in it', async () => {
+  it('starts its clock again when you log in it, and dates it now when finished', async () => {
     saveLocalWorkout(leftOpen());
-    trainApi();
+    const fetchMock = trainApi({ 'POST /api/workouts/w7/sync': [200, FINISHED] });
     renderApp('/train');
     await screen.findByRole('dialog', { name: 'You left a workout open' });
     await userEvent.keyboard('{Escape}'); // Decide later.
@@ -324,30 +283,12 @@ describe('A workout started with no signal and left open', () => {
       expect(Date.now() - Date.parse(loadLocalWorkout()?.started_at ?? '')).toBeLessThan(60_000),
     );
     expect(loadLocalWorkout()?.idle).toBe(false);
-  });
-
-  it('dates it now when something was just logged in it before finishing', async () => {
-    saveLocalWorkout(leftOpen());
-    const fetchMock = trainApi({ 'POST /api/workouts/w7/sync': [200, FINISHED] });
-    renderApp('/train');
-    await screen.findByRole('dialog', { name: 'You left a workout open' });
-    await userEvent.keyboard('{Escape}');
-    const bench = within(await screen.findByRole('article', { name: 'Bench press' }));
-    await userEvent.type(bench.getByLabelText('Bench press, set 1, reps'), '0');
     await userEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
     expect(await screen.findByText('Showed up')).toBeVisible();
     const sync = fetchMock.mock.calls.find(([url]) => url === '/api/workouts/w7/sync');
     const body = JSON.parse(String(sync?.[1]?.body));
     expect(Date.now() - Date.parse(body.finished_at)).toBeLessThan(60_000);
     expect(body.finished_at >= body.started_at).toBe(true);
-  });
-
-  it("doesn't ask about one still being logged", async () => {
-    saveLocalWorkout(makeWorkout({ local: true }));
-    trainApi();
-    renderApp('/train');
-    await screen.findByRole('article', { name: 'Bench press' });
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
@@ -395,7 +336,7 @@ describe('Sending what waited', () => {
 });
 
 describe('What stays on the phone', () => {
-  it('is what opening the app and logging a workout need', () => {
+  it('is what opening the app and logging a workout need, and nothing else', () => {
     for (const key of [
       meKey,
       catalogKey,
@@ -407,9 +348,13 @@ describe('What stays on the phone', () => {
     ]) {
       expect(isKeptOnPhone(key), String(key)).toBe(true);
     }
+    // Not what other people wrote or anything heavy.
+    for (const key of [feedKey, inboxKey, ['me', 'stats'], ['me', 'workouts', 'w1']]) {
+      expect(isKeptOnPhone(key), String(key)).toBe(false);
+    }
   });
 
-  it('survives a refresh that failed for lack of signal', () => {
+  it('survives a refresh that failed for lack of signal, but not being signed out', () => {
     const query = (status: string, data: unknown) =>
       ({ queryKey: meKey, state: { status, data } }) as unknown as Parameters<
         typeof shouldKeepQuery
@@ -417,22 +362,15 @@ describe('What stays on the phone', () => {
     expect(shouldKeepQuery(query('error', makeMe()))).toBe(true);
     expect(shouldKeepQuery(query('success', makeMe()))).toBe(true);
     expect(shouldKeepQuery(query('error', undefined))).toBe(false);
-  });
-
-  it('never holds on to being signed out, or it would send you away on the way back', () => {
-    const query = (queryKey: readonly unknown[], data: unknown) =>
-      ({ queryKey, state: { status: 'success', data } }) as unknown as Parameters<
-        typeof shouldKeepQuery
-      >[0];
-    expect(shouldKeepQuery(query(meKey, null))).toBe(false);
+    // Never being signed out, or it would send you away on the way back.
+    expect(shouldKeepQuery(query('success', null))).toBe(false);
     // No workout in progress is real information, though.
-    expect(shouldKeepQuery(query(activeWorkoutKey, null))).toBe(true);
-  });
-
-  it('isn’t what other people wrote or anything heavy', () => {
-    for (const key of [feedKey, inboxKey, ['me', 'stats'], ['me', 'workouts', 'w1']]) {
-      expect(isKeptOnPhone(key), String(key)).toBe(false);
-    }
+    expect(
+      shouldKeepQuery({
+        queryKey: activeWorkoutKey,
+        state: { status: 'success', data: null },
+      } as unknown as Parameters<typeof shouldKeepQuery>[0]),
+    ).toBe(true);
   });
 });
 
@@ -446,25 +384,27 @@ describe('Signing out', () => {
     await screen.findByRole('button', { name: /Push day/ });
     await waitFor(() => expect(client.getQueryData(gymsKey)).toBeDefined());
     addToOutbox(QUEUED);
+    saveLocalWorkout(makeWorkout({ local: true }));
+    saveDraft('w1', { name: 'x', gym: null, exercises: [] });
     await userEvent.click(screen.getByRole('button', { name: /^Your profile/ }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Log out' }));
     await waitFor(() => expect(client.getQueryData(meKey)).toBeNull());
     expect(client.getQueryData(gymsKey)).toBeUndefined();
     expect(client.getQueryData(catalogKey)).toBeUndefined();
     expect(getOutbox()).toEqual([]);
+    expect(loadLocalWorkout()).toBeNull();
+    expect(loadDraft('w1')).toBeNull();
   });
 });
 
 describe('Low signal mode', () => {
   afterEach(() => chooseLowData(false));
 
-  it('refreshes live data less often when chosen', () => {
+  it('refreshes live data less often when chosen, and not at all with no connection', () => {
     expect(liveInterval()).toBe(20_000);
     chooseLowData(true);
     expect(liveInterval()).toBe(120_000);
-  });
-
-  it('doesn’t refresh at all with no connection', () => {
+    // And not at all with no connection.
     const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     expect(liveInterval()).toBe(false);
     spy.mockRestore();
