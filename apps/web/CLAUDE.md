@@ -23,7 +23,7 @@ npm run e2e          # playwright test (needs the dev stack running)
 - Styling: plain CSS with the custom properties from `src/styles/tokens.css` and CSS Modules per component. No UI kit, no Tailwind.
 - Fonts: Barlow Condensed (display numbers, headings) and Barlow (everything else).
 - PWA: manifest plus a service worker that caches the app shell (`vite-plugin-pwa`).
-- Testing: Vitest + Testing Library for components and hooks, Playwright for e2e smoke and screenshots at 390×844 and 1440×900.
+- Testing: Vitest + Testing Library for components and hooks, Playwright for e2e smoke and screenshots at 390×844 and 1440×900. Unit tests run with reduced motion and wait up to 3 s for what they find (`tests/setup.ts`), so a loaded runner doesn't time out on a page render or an animation; a test about motion stubs `matchMedia` itself.
 
 ## i18n
 

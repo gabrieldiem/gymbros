@@ -663,7 +663,8 @@ describe('Train: finishing', () => {
       within(dialog).getByText('+3% volume vs last time. Better than yesterday.'),
     ).toBeVisible();
     expect(within(dialog).getByText('+100')).toBeVisible();
-    expect(within(dialog).getByText(/213/)).toBeInTheDocument();
+    // What a screen reader hears; the big number counts up to the same total.
+    expect(within(dialog).getByText('Points to climb')).toHaveTextContent('213 Points to climb');
     await userEvent.click(within(dialog).getByRole('button', { name: 'See ATUS Climb' }));
     expect(await screen.findByRole('heading', { level: 1, name: /Better than/ })).toBeVisible();
   });
