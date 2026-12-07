@@ -62,7 +62,9 @@ async def age(db_session, workout_id, **ago):
         .where(PointEvent.workout_id == workout_id)
         .values(created_at=utc_now() - timedelta(**ago))
     )
-    await db_session.flush()
+    # Committed (a savepoint released inside the test's transaction), so a refused request's
+    # rollback doesn't take it back.
+    await db_session.commit()
 
 
 async def test_more_work_pays_more_and_the_standings_follow(client, member):
@@ -157,16 +159,19 @@ async def test_stretching_can_be_changed_without_counting_against_itself(client,
     assert "ln_stretch" in keys(detail)
 
 
-async def test_an_emptied_workout_or_an_unknown_exercise_is_refused(client, member):
+async def test_a_refused_edit_changes_nothing(client, member):
     finished = await finish(client)
+    url = f"/api/me/workouts/{finished['workout_id']}"
+    before = (await client.get(url)).json()
     empty = [{"exercise_id": "bench", "sets": [{"load_kg": None, "reps": None, "done": False}]}]
     response = await edit(client, finished["workout_id"], empty)
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "workout_empty"
-    # On another workout: the test's shared session doesn't roll back a refused request.
-    other = await finish(client)
-    response = await edit(client, other["workout_id"], [{"exercise_id": "nope", "sets": []}])
-    assert response.status_code in (404, 422)
+    response = await edit(client, finished["workout_id"], [{"exercise_id": "nope", "sets": []}])
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "unknown_exercise"}}
+    # Both refusals left the workout as it was, and still editable.
+    assert (await client.get(url)).json() == before
 
 
 async def test_the_name_and_gym_can_change_too(client, member):

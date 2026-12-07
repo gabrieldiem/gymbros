@@ -302,15 +302,16 @@ async def test_a_new_crew_can_start_with_a_custom_code_and_limits(client, admin)
 
 
 async def test_a_custom_code_must_be_free(client, admin, crew):
+    url = f"/api/admin/crews/{crew.id}"  # read before a refused request expires the crew
     other = await client.post(
         "/api/admin/crews", json={"name": "Other", "time_zone": "UTC", "invite_code": "TAKEN1"}
     )
     assert other.status_code == 201
-    response = await client.patch(f"/api/admin/crews/{crew.id}", json={"invite_code": "taken-1"})
+    response = await client.patch(url, json={"invite_code": "taken-1"})
     assert response.status_code == 409
     assert response.json() == {"detail": {"code": "invite_code_taken"}}
     # A crew's own code is not taken.
-    response = await client.patch(f"/api/admin/crews/{crew.id}", json={"invite_code": "ironridge"})
+    response = await client.patch(url, json={"invite_code": "ironridge"})
     assert response.status_code == 200
 
 
@@ -345,15 +346,13 @@ async def test_an_expired_code_stops_joins(client, other_client, admin, crew, db
 
 
 async def test_an_expiry_must_be_in_the_future_with_a_time_zone(client, other_client, admin, crew):
-    url = f"/api/admin/crews/{crew.id}"
+    url = f"/api/admin/crews/{crew.id}"  # read before a refused request expires the crew
     response = await client.patch(url, json={"invite_expires_at": _in(-1)})
     assert response.status_code == 422
     assert response.json() == {"detail": {"code": "invite_expiry_in_past"}}
     naive = await client.patch(url, json={"invite_expires_at": "2030-01-01T10:00:00"})
     assert naive.status_code == 422
-    response = await client.patch(
-        f"/api/admin/crews/{crew.id}", json={"invite_expires_at": _in(24)}
-    )
+    response = await client.patch(url, json={"invite_expires_at": _in(24)})
     assert response.status_code == 200
     assert (await _join(other_client, "soon@member.com", "IRONRIDGE")).status_code == 200
 
