@@ -4,8 +4,8 @@
 #
 #   deploy/smoke-test.sh <image-tag>
 #
-# Catches images that don't start, migrations that fail on a clean database, stack file mistakes
-# and missing security headers.
+# Catches images that don't start, migrations that fail on a clean database, stack file mistakes,
+# missing security headers and secrets in the access logs.
 # It also rehearses a rollback: the api must still start when the database is ahead of it.
 set -euo pipefail
 
@@ -65,6 +65,18 @@ check "dev login is blocked" '^404' -o /dev/null -w '%{http_code}' -X POST \
   -H 'content-type: application/json' -d '{"email":"smoke@example.com"}' "$BASE/api/auth/dev-login"
 check "app shell can't be framed" 'X-Frame-Options: DENY' -D - -o /dev/null "$BASE/climb"
 check "app shell sends a referrer policy" 'Referrer-Policy: strict-origin' -D - -o /dev/null "$BASE/"
+
+echo "🔑 Checking the logs keep no sign-in code"
+curl -s -o /dev/null --max-time 10 "$BASE/api/auth/google/callback?code=smoke-sign-in-code&state=smoke-state"
+sleep 1
+for service in api web; do
+  logs=$("${compose[@]}" logs "$service" 2>&1)
+  if grep -q 'smoke-sign-in-code' <<<"$logs" || ! grep -q 'google/callback?\[hidden\]' <<<"$logs"; then
+    echo "   ${service} logged the sign-in code, or not the request: $(grep 'google/callback' <<<"$logs")"
+    exit 1
+  fi
+  echo "   ${service} access log: ok"
+done
 
 echo "⏪ Rehearsing a rollback: the database is ahead of this image"
 "${compose[@]}" exec -T postgres psql -U gymbros -d gymbros -qc \
