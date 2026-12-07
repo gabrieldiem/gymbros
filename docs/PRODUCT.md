@@ -377,4 +377,6 @@ A member connects an agent with a personal API key, made in settings under AI ag
 
 ## Not in v1
 
-kg/lb toggle, photo or video proof, multiple crews per user, push notifications, Apple/Google Health import. Each of these is tracked in `BACKLOG.md`.
+Decided against: a kg/lb toggle (the crew lifts in kg), and photo or video proof for PRs (the crew trusts what anyone logs; a mistake is fixed by editing or deleting the workout within 2 days).
+
+Not yet, tracked in `BACKLOG.md`: multiple crews per user, push notifications, Apple/Google Health import.

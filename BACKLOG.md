@@ -8,46 +8,25 @@ Format: ``- [ ] `GYM-N` **Short title** (area, size S/M/L): why it matters / wha
 
 Product or technical decisions that are still open. If one blocks work, pick the safest default, note it here, and continue.
 
-- [ ] `GYM-93` **What deleting a workout should take back from the crew** (game, S): deleting keeps the crew quest, bounty, duel winnings and an existing rank-up post (safest default), and later workouts' posts only get new points. Should a bounty won only thanks to the deleted workout reopen, or the rank-up post go? _Added 2026-12-06_
-- [ ] `GYM-1` **Crew name** (product, S): it's still the placeholder "Iron Ridge". Is ATUS the crew name? _Added 2026-10-31_
-- [ ] `GYM-2` **Weekly event name** (product, S): English says "Leg storm", Spanish says "Leg day x2". Pick one shared name. Default chosen: "Leg day x2" in both languages (`leg_event_name`). _Added 2026-10-31_
-- [ ] `GYM-3` **Units** (product, M): kg only in v1. Add a per-user kg/lb toggle? _Added 2026-10-31_
-- [ ] `GYM-4` **Anti-cheat** (product, L): trust the crew, or require proof (photo/video for PRs, crew confirmation)? _Added 2026-10-31_
 - [ ] `GYM-6` **Spanish slang** (i18n, S): Spanish rank names (Novato … Imparable) and other words the crew actually uses. _Added 2026-10-31_
-- [ ] `GYM-10` **First log of an exercise and PR points** (game, S): default chosen: the first time you log an exercise it sets your baseline PR and pays nothing; PRODUCT.md says a PR must beat the stored one. The prototype paid 100 for it, which lets anyone farm points by logging every exercise once. _Added 2026-10-31_
-- [ ] `GYM-11` **Most improved formula** (game, S): default chosen: the mean of strength change (squat/bench/deadlift e1RM vs 4 weeks ago) and volume change (last 3 weeks vs the 3 before), over whichever the member has history for. The prototype's "+18%" had no formula. _Added 2026-10-31_
-- [ ] `GYM-12` **Who hears about a goal hit** (product, S): default chosen: the rest of the crew gets "X hit the weekly goal". The finisher already sees it on the finish screen. _Added 2026-10-31_
-- [ ] `GYM-13` **Bounty rules** (game, S): default chosen: the bounty is always on the all-time leader and pays the first member to pass them each week. The prototype only said "while a bounty is active". _Added 2026-10-31_
-- [ ] `GYM-14` **Badges earned by seeded history** (product, S): default chosen: demo members get the badges their seeded history earns, with no extra points, so the prototype's totals stay exact. _Added 2026-10-31_
-- [ ] `GYM-61` **Cardio point balance** (game, S): default chosen: 2 pts per minute plus 8 per run-equivalent km, a swim km counting as 4 and a rowing km as 0.8. An hour pays 255 for a 10 km run or a 2.5 km swim, against 250 for a 12-tonne lifting session. Check it against real workouts after a few weeks. _Added 2026-11-02_
-- [ ] `GYM-62` **Leg day x2 pays only lifters** (game, S): the weekly event doubles leg set points, so runners and swimmers get nothing from it. Default chosen: unchanged until more weekly events exist (GYM-17). _Added 2026-11-02_
-- [ ] `GYM-69` **How past workouts score** (game, S): defaults chosen and written in `docs/PRODUCT.md`: it counts on the day picked with that week's goal, streak and quests; bounty, badges and passed stay this week's; paid bonuses and settled duels aren't redone. The risk is holding a workout back to take a duel or bounty: the feed shows the day it was for (see GYM-4). _Added 2026-11-02_
-- [ ] `GYM-71` **Where uploaded pictures live** (infra, S): default chosen: in Postgres, because this stack has no file storage. They make backups larger; if crews grow, move them to object storage. The URLs already go through the API, so the web app wouldn't change. _Added 2026-11-02_
-- [ ] `GYM-72` **Phone clocks decide when an offline workout happened** (game, S): default chosen: a synced workout keeps the phone's times, within a week of now, so a member could claim dawn or night badges. Same trust as past workouts (see GYM-4, GYM-69). _Added 2026-11-02_
 
 ## Later
 
-- [ ] `GYM-90` **Bring the prototype's header and tabs up to date** (docs+design, S): `docs/prototype/index.html` no longer matches the app, and PRODUCT.md wins: Crew is now Activity / Actividad; on phones the Climb slogan is one line with no subtitle; signed in, EN/ES is in the profile menu; Climb/Steps and Quests sections are underline tabs; this week / all time floats on the map with a 7d icon. _Added 2026-11-22_
-- [ ] `GYM-89` **Update base images, packages and language versions** (infra+api+web, M): check the base Docker images, both apps' packages and the language versions, and bring them reasonably up to date. Node 22 is old, Python 3.13 is fine, and use alpine where possible to save RAM. To be done autonomously, with no input needed. Keep the no-blind-upgrades rule for Dockerfiles. _Added 2026-11-03_
+- [ ] `GYM-98` **A workout started with no signal can't be left open** (web, S): the left-open prompt comes from the server, so a workout started offline and abandoned keeps its timer on the phone forever. Apply the same rule on the phone. _Added 2026-12-07_
+- [ ] `GYM-89` **Update packages and language versions** (infra+api+web, M): base images are done (web on node:26-alpine and nginx:mainline-alpine-slim; api stays on python:3.13-slim). Left: both apps' packages, including React Router 8 and jsdom 30. Keep the no-blind-upgrades rule for Dockerfiles. _Added 2026-11-03_
 - [ ] `GYM-88` **Include steps in Download my data** (api, S): the export has workouts but not step entries, and the privacy policy says you can download all your training. `models/export.py`. _Added 2026-11-03_
-- [ ] `GYM-15` **Scoring balance pass** (game, M): a jackpot day reaches about 1,200 pts against 150 to 250 for a normal day. Simulate a month for 5 profiles and flatten it if one day decides the week. _Added 2026-10-31_
+- [ ] `GYM-15` **Scoring balance pass** (game, M): a jackpot day reaches about 1,200 pts against 150 to 250 for a normal day. Simulate a month for 5 profiles and flatten it if one day decides the week; also check cardio against real workouts (from GYM-61). _Added 2026-10-31_
 - [ ] `GYM-16` **Bodyweight from profile** (game, S): bodyweight exercises assume an 80 kg load. Use each member's bodyweight. _Added 2026-10-31_
-- [ ] `GYM-17` **More weekly events** (game, M): only Leg day x2 exists. Add a rotating set (Pull week, Cardio week, Volume week). _Added 2026-10-31_
 - [ ] `GYM-18` **Live updates via SSE** (api+web, M): replace 20 s polling for standings, feed and "training now". _Added 2026-10-31_
 - [ ] `GYM-19` **Web push notifications** (web, M): "Maxo passed you" when the app is closed. _Added 2026-10-31_
-- [ ] `GYM-20` **Custom routines and exercises** (product, M): v1 ships a fixed catalog and four routines. _Added 2026-10-31_
+- [ ] `GYM-20` **Custom routines** (product, M): custom exercises exist and any finished workout can be repeated; saving your own routine to start from is still missing. _Added 2026-10-31_
 - [ ] `GYM-22` **Health app import** (product, L): Apple Health / Google Fit cardio. _Added 2026-10-31_
 - [ ] `GYM-26` **Leave or switch crew** (product, S): one crew per user. An admin can remove someone from a crew in the backoffice, but members can't leave by themselves. _Added 2026-10-31_
 - [ ] `GYM-31` **Climber sheet** (web, M): tapping a marker or rope row in the prototype opens a profile sheet (head to head, last workout, best lift, gap, Start a duel, Nudge). Unblocked: duels and nudges exist now. _Added 2026-10-31_
 - [ ] `GYM-32` **YOU tag can overlap a marker** (web, S): on the map, the "YOU" label above your marker can touch a neighbour nudged just above it (same as the prototype). Offset the tag away from neighbours. _Added 2026-10-31_
-- [ ] `GYM-33` **Climb standings query cost** (api, S): `/api/climb` runs several aggregates per poll (every 20 s per open tab). Fine for 5 people; cache per crew for a few seconds if crews grow. _Added 2026-10-31_
-- [ ] `GYM-35` **Notification fan-out to the actor's camp-mates** (api, S): "someone close behind" uses a fixed 300 pt window (`social.close_behind_points`). Consider week mode too. _Added 2026-10-31_
 - [ ] `GYM-36` **Delete own comment / undo nudge** (product, S): neither exists. _Added 2026-10-31_
 - [ ] `GYM-38` **Weekly recap notification** (api, S): "Your weekly recap is ready" isn't sent; the recap is a card on ATUS Climb. Send it on the first request after Monday 00:00. _Added 2026-10-31_
 - [ ] `GYM-39` **Duel settlement needs a visit** (api, S): duels settle when someone in the crew opens the Quests tab after the week. A small scheduled job would pay winners on Monday morning even if nobody opens it. _Added 2026-10-31_
-- [ ] `GYM-40` **Event and bounty sheets** (web, S): the prototype opens a sheet from the hero chips; the app shows them as cards on the Quests tab only. _Added 2026-10-31_
-- [ ] `GYM-41` **Crew palette contrast** (design, S): the dataviz validator flags the crew colors on the dark surface (lightness band; pink/violet ΔE 7.0 for deutan vision). Charts that use them always add a legend with names; consider a darker violet step. _Added 2026-10-31_
-- [ ] `GYM-42` **Tonnage chart y-axis** (web, S): only this week's bar is labelled (the rest via tooltip and table). Add light y ticks if people ask for exact values at a glance. _Added 2026-10-31_
 - [ ] `GYM-56` **Split the JS bundle per tab** (web, S): the build is one 426 KB JS chunk (132 KB gzipped). Lazy-load each tab's route so the first paint only parses Climb; check the precache size and e2e after. _Added 2026-10-31_
 - [ ] `GYM-60` **Blue/green deploys with no downtime** (infra, M): a version that passes the smoke test but fails in production causes an outage until the previous one is restored, up to a few minutes. Start the new version beside the old one and switch Caddy only once it is healthy. Needs room on the box for both. _Added 2026-11-01_
 - [ ] `GYM-64` **Cardio is missing from the You tab and most improved** (game+web, M): points are fair across sports, but the stats read lifts and tonnage only, and feed posts show minutes but not distance. Someone who only runs or swims sees empty stats and can't win most improved. _Added 2026-11-02_
@@ -55,17 +34,16 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 ## Tech debt
 
+- [ ] `GYM-96` **Run the API tests at a fixed clock** (api, M): application tests run at the real time and two have broken at crew-week edges (Monday 00:00-02:45, Sunday 23:59, which stopped a deploy before #44). Freeze `utc_now`, overridable per test. _Added 2026-12-07_
+- [ ] `GYM-97` **Run the e2e suite in CI** (infra, M): `make e2e` only runs locally, so GYM-94 went unnoticed for a day. Start the stack in `test.yml` and run Playwright on pull requests. _Added 2026-12-07_
 - [ ] `GYM-95` **Remove stale pylint suppressions and fail on new ones** (api, S): about 70 `# pylint: disable=` comments no longer suppress anything under the pyproject limits, and would hide a real violation if that code grows. Remove them, then turn on `useless-suppression` with `fail-on`. _Added 2026-12-06_
-- [ ] `GYM-92` **MCP whoami tool returns stats instead of whoami** (api, S): `routes/mcp.py` runs `t.stats()` for `whoami`, so agents don't get today or the loggable days over MCP (REST `/api/agent/me` is right). High priority. _Added 2026-12-06_
 - [ ] `GYM-94` **Invite-limits e2e doesn't accept the terms** (web, S): `tests/e2e/smoke.spec.ts` "invite limits…" fails on both viewports since the terms gate: the new visitor lands on `/accept`, not `/join`. _Added 2026-12-06_
 - [ ] `GYM-91` **Navbar indicator e2e is flaky under full-suite load** (web, S): `tests/e2e/smoke.spec.ts` "navbar: the indicator…" failed once in a full `make e2e` run (2.4 px off after a full load of /quests/achievements) and passed 8 of 8 alone. Likely placed before web fonts settle; `useSlidingIndicator` should re-measure on `document.fonts.ready`. _Added 2026-11-22_
 - [ ] `GYM-74` **API access log keeps Google sign-in codes** (api+infra, S): uvicorn logs the query string, so `/api/auth/google/callback` puts Google's one-time code and the state in the prod logs. Low risk (single use, needs the secret and PKCE verifier), but they shouldn't be kept. _Added 2026-11-02_
 - [ ] `GYM-73` **nginx drops security headers on the app shell** (infra, S): `add_header` in a location replaces the server-level ones, so `index.html`, `sw.js` and SPA paths have no `X-Frame-Options` or `Referrer-Policy` (checked on prod). The app can currently be framed. `apps/web/nginx.conf`. _Added 2026-11-02_
-- [ ] `GYM-43` **Prototype is one 2,100-line file** (docs, S): `docs/prototype/index.html` is reference only. Don't extend it; port features into `apps/web`. Delete it once everything is ported. _Added 2026-10-31_
-- [ ] `GYM-44` **Node 22.22+ for latest web deps** (web, S): React Router 8 and jsdom 30 need Node ≥22.22. The local machine runs 22.17, so the web app pins React Router 7.18 and jsdom 29. Upgrade Node, then bump both. _Added 2026-10-31_
-- [ ] `GYM-45` **ESLint toolchain audit warning** (web, S): `npm audit` reports a moderate minimatch advisory inside ESLint/typescript-eslint (dev-only, not shipped). Clear it when upstream releases a fix. _Added 2026-10-31_
-- [ ] `GYM-49` **Pylint inference on table modules** (api, S): `db/tables/workout.py` and `workout_set.py` disable `unsubscriptable-object` because astroid mis-infers `Mapped` in a full run. Remove when astroid fixes it. _Added 2026-10-31_
-- [ ] `GYM-53` **Drop the targeted apk upgrade in the web image** (infra, S): `apps/web/Dockerfile` upgrades `brotli-libs`, `curl` and `libcurl` on top of `nginx:1.30-alpine` (CVE-2026-111497 was CRITICAL and failed the deploy scan). Remove that line once a newer `nginx:1.30-alpine` ships brotli-libs ≥ 1.2.1-r0 and curl ≥ 8.23.0. _Added 2026-10-31_
+- [ ] `GYM-43` **Retire the prototype** (docs, S): `docs/prototype/index.html` no longer matches the app and PRODUCT.md wins. Stop calling it the source of truth in CLAUDE.md, apps/web/CLAUDE.md, DESIGN.md and the skills, then delete it (GYM-90 folded in). _Added 2026-10-31_
+- [ ] `GYM-45` **Clear the dev-tool npm audit findings** (web, S): 14 findings (1 critical cross-spawn) in eslint and vite-plugin-pwa only; `--omit=dev` is clean. `npm audit fix` resolves them without breaking changes; then lint, test and build. _Added 2026-10-31_
+- [ ] `GYM-49` **Pylint inference on table modules** (api, S): every `db/tables` module disables `unsubscriptable-object` because astroid mis-infers `Mapped[...]` in CI's file order (#41 scoped it there). Remove those lines when astroid fixes it. _Added 2026-10-31_
 - [ ] `GYM-59` **Drop users.password_hash** (api, S): nothing reads it since Google sign-in. It stays nullable for one release so the migration can be rolled back; drop it once Google sign-in has worked in production, as it still holds old argon2 hashes. _Added 2026-11-01_
 - [ ] `GYM-68` **Cap how long server logs are kept** (infra, S): Docker logs are capped at 30 MB per service. Still to do: check what Caddy keeps on the host, then state the real retention period in the privacy policy. _Added 2026-11-02_
 
@@ -73,6 +51,31 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 Move items here with the date and the commit or PR that closed them.
 
+- [x] `GYM-1` **Crew name**: obsolete: crews are named when created (`make crew`); Iron Ridge is only the demo crew. Closed 2026-12-07.
+- [x] `GYM-3` **Units**: decided: kg only, the crew lifts in kg. Closed 2026-12-07.
+- [x] `GYM-4` **Anti-cheat**: decided: trust the crew, no proof; edit and delete fix mistakes. Closed 2026-12-07.
+- [x] `GYM-10` **First log of an exercise and PR points**: decided: kept the default (first log sets the baseline, pays nothing). Closed 2026-12-07.
+- [x] `GYM-11` **Most improved formula**: decided: kept the default (mean of strength and volume change). Closed 2026-12-07.
+- [x] `GYM-12` **Who hears about a goal hit**: decided: kept the default (the crew hears about a goal hit). Closed 2026-12-07.
+- [x] `GYM-13` **Bounty rules**: decided: kept the default (all-time leader, first to pass takes it). Closed 2026-12-07.
+- [x] `GYM-14` **Badges earned by seeded history**: decided: kept the default (seeded badges, no extra points). Closed 2026-12-07.
+- [x] `GYM-61` **Cardio point balance**: decided: kept the default; checking it against real workouts moved to GYM-15. Closed 2026-12-07.
+- [x] `GYM-69` **How past workouts score**: decided: kept the defaults in PRODUCT.md (counts on the day picked). Closed 2026-12-07.
+- [x] `GYM-71` **Where uploaded pictures live**: decided: pictures stay in Postgres. Closed 2026-12-07.
+- [x] `GYM-72` **Phone clocks decide when an offline workout happened**: decided: kept the default (same trust as past workouts). Closed 2026-12-07.
+- [x] `GYM-93` **What deleting a workout should take back from the crew**: decided: shared bonuses and rank-up posts stay after a delete (PRODUCT.md, Deleting a workout). Closed 2026-12-07.
+- [x] `GYM-2` **Weekly event name**: one name per event in both languages. Closed 2026-12-07 in #33.
+- [x] `GYM-17` **More weekly events**: Leg, Push, Pull day x2 and Cardio x2 rotate weekly. Closed 2026-12-07 in #33.
+- [x] `GYM-62` **Leg day x2 pays only lifters**: Cardio x2 is in the rotation. Closed 2026-12-07 in #33.
+- [x] `GYM-53` **Drop the targeted apk upgrade in the web image**: the web image moved to nginx:mainline-alpine-slim, no apk line. Closed 2026-12-07 in f98c07e.
+- [x] `GYM-92` **MCP whoami tool returns stats instead of whoami**: cancelled: not a bug (whoami calls `t.whoami()`; I misread two tools run together). 2026-12-07.
+- [x] `GYM-44` **Node 22.22+ for latest web deps**: cancelled: Node is 26 everywhere; the React Router 8 and jsdom 30 bumps moved to GYM-89. 2026-12-07.
+- [x] `GYM-90` **Bring the prototype's header and tabs up to date**: cancelled: folded into GYM-43, retiring the prototype. 2026-12-07.
+- [x] `GYM-40` **Event and bounty sheets**: cancelled: the Quests cards and timed event chip cover it. 2026-12-07.
+- [x] `GYM-42` **Tonnage chart y-axis**: cancelled: speculative; tooltip and table give exact values. 2026-12-07.
+- [x] `GYM-41` **Crew palette contrast**: cancelled: members pick any colour now, and charts name who's who. 2026-12-07.
+- [x] `GYM-33` **Climb standings query cost**: cancelled: five friends, load-tested at ~370 requests/s. 2026-12-07.
+- [x] `GYM-35` **Notification fan-out to the actor's camp-mates**: cancelled: too vague, nobody asked for it. 2026-12-07.
 - [x] `GYM-55` **Prototype storage has no migrations**: irrelevant now that the app has Postgres and Alembic. Closed 2026-10-31 in 8750db0.
 - [x] `GYM-28` **Rest timer length setting**: already built in Phase 5 (rest time in the You tab settings). Closed 2026-10-31 in 2b4477b.
 - [x] `GYM-46` **Poetry hangs on keyring in headless shells**: `make install` runs Poetry with the null keyring backend. Closed 2026-10-31 on chore/backlog-tech-debt.
