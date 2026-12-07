@@ -124,3 +124,10 @@ class AgentStepsLogged(BaseModel):
     end_date: date
     steps: int
     points: int
+
+
+class AgentWorkoutDeleted(BaseModel):
+    """A workout taken back, with the points it paid."""
+
+    workout_id: uuid.UUID
+    deleted: bool = True

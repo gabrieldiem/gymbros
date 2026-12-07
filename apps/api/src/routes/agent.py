@@ -15,6 +15,7 @@ from models.agent import (
     AgentStepsLogged,
     AgentWhoAmI,
     AgentWorkout,
+    AgentWorkoutDeleted,
     ExerciseKind,
 )
 from models.climb import ClimbResponse
@@ -99,6 +100,15 @@ async def log_workout(
 ) -> FinishResponse:
     """Save a workout that's already been done. Needs a key that can write."""
     return await tools.log_workout(body)
+
+
+@router.delete("/workouts/{workout_id}", response_model=AgentWorkoutDeleted, responses=_WRITE)
+async def delete_workout(
+    workout_id: uuid.UUID, tools: AgentTools = Depends(get_agent_tools)
+) -> AgentWorkoutDeleted:
+    """Take back a workout logged by mistake, with its points, for 2 days after it was logged.
+    Needs a key that can write."""
+    return await tools.delete_workout(workout_id)
 
 
 @router.post(

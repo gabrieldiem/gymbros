@@ -130,6 +130,20 @@ class BadgeService:
                 items.append(await self._unlock(member, badge.id, badge.points))
         return items
 
+    async def take_back_unearned(self, member: Member, badge_ids: list[str]) -> None:
+        """After a workout is deleted: each of these badges it unlocked goes, with its points and
+        post, if the member no longer reaches it."""
+        stats = await self.stats(member)
+        by_id = {badge.id: badge for badge in load_badges()}
+        paid = await self._events.for_user(member.user.id, BADGE_KEY)
+        for badge_id in badge_ids:
+            badge = by_id.get(badge_id)
+            if badge is None or is_unlocked(badge, stats):
+                continue
+            await self._badges.remove(member.user.id, badge_id)
+            await self._events.delete_ids([e.id for e in paid if e.vars.get("badge") == badge_id])
+            await self._feed.delete_badge_post(member.user.id, badge_id)
+
     async def _unlock(self, member: Member, badge_id: str, points: int) -> LineItem:
         now = self._now()
         await self._badges.add(member.user.id, badge_id, now)

@@ -55,4 +55,6 @@ Use these names in code (tables, classes, endpoints), API fields and UI copy. Ad
 | Recap | The story-style summary of last week | `recap` |
 | Training now | A member with a workout in progress and something logged in it within `game.idle_workout_hours` | `active_workout` |
 | Left open | A workout in progress with nothing logged for `game.idle_workout_hours`: not training now, and its owner is asked to finish, resume or discard it | `idle` |
+| Discard | Throw away a workout still in progress; it never paid anything | `discard` |
+| Delete (a workout) | Take back a finished workout within the edit window, with what it paid | `WorkoutRemover.delete` |
 | Most improved | Ranking by improvement against yourself over the last 4 weeks | `improvement` |

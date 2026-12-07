@@ -84,6 +84,7 @@ from services.session_tokens import SessionTokens
 from services.steps_service import StepRules, StepsService
 from services.welcome_email import EmailSender, GameNumbers
 from services.workout_editor import WorkoutEditor
+from services.workout_remover import WorkoutRemover
 from services.training_now_service import TrainingNowService
 from services.workout_finisher import WorkoutFinisher
 from services.workout_photo_service import WorkoutPhotoService
@@ -441,6 +442,24 @@ def get_workout_editor(
     )
 
 
+def get_workout_remover(
+    session: AsyncSession = DB_SESSION,
+    editor: WorkoutEditor = Depends(get_workout_editor),
+) -> WorkoutRemover:
+    """FastAPI dependency provider for WorkoutRemover."""
+    return WorkoutRemover(
+        editor,
+        (
+            WorkoutRepository(session),
+            PointEventRepository(session),
+            PersonalRecordRepository(session),
+            FeedRepository(session),
+        ),
+        build_quest_service(session),
+        build_badge_service(session),
+    )
+
+
 def get_steps_service(session: AsyncSession = DB_SESSION) -> StepsService:
     """FastAPI dependency provider for StepsService."""
     return StepsService(
@@ -702,6 +721,7 @@ async def get_agent_tools(
     session: AsyncSession = DB_SESSION,
     workouts: WorkoutService = Depends(get_workout_service),
     finisher: WorkoutFinisher = Depends(get_workout_finisher),
+    remover: WorkoutRemover = Depends(get_workout_remover),
 ) -> AgentTools:
     """What the key can do, for its member. Raises NotInCrew (→ 403) before they join a crew."""
     crew = await CrewRepository(session).get_crew_of(access.user.id)
@@ -710,6 +730,7 @@ async def get_agent_tools(
     services = AgentServices(
         workouts=workouts,
         finisher=finisher,
+        remover=remover,
         stats=get_me_stats_service(session),
         climb=build_climb_service(session),
         steps=get_steps_service(session),

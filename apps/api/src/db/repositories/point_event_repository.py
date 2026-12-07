@@ -39,9 +39,29 @@ class PointEventRepository:
         )
         return list(result.scalars())
 
-    async def delete_for_workout(self, workout_id: uuid.UUID) -> None:
-        """Remove what a workout paid, to replace it."""
-        await self._session.execute(delete(PointEvent).where(PointEvent.workout_id == workout_id))
+    async def delete_for_workout(
+        self, workout_id: uuid.UUID, keep: frozenset[str] = frozenset()
+    ) -> None:
+        """Remove what a workout paid, to replace it, except the lines with a key in `keep`."""
+        await self._session.execute(
+            delete(PointEvent).where(
+                PointEvent.workout_id == workout_id, PointEvent.key.not_in(keep)
+            )
+        )
+
+    async def for_user(
+        self, user_id: uuid.UUID, key: str, week_start: date | None = None
+    ) -> list[PointEvent]:
+        """The user's `key` events, ever or in one week."""
+        query = select(PointEvent).where(PointEvent.user_id == user_id, PointEvent.key == key)
+        if week_start is not None:
+            query = query.where(PointEvent.week_start == week_start)
+        return list((await self._session.execute(query)).scalars())
+
+    async def delete_ids(self, event_ids: list[int]) -> None:
+        """Remove these events: points that are no longer earned."""
+        if event_ids:
+            await self._session.execute(delete(PointEvent).where(PointEvent.id.in_(event_ids)))
 
     async def logged_times(self, workout_ids: list[uuid.UUID]) -> dict[uuid.UUID, datetime]:
         """When each workout's points first arrived, which is when it was logged."""

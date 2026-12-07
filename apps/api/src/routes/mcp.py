@@ -71,6 +71,7 @@ class Tool:
     arguments: type[BaseModel]
     run: Run
     writes: bool = False
+    destructive: bool = False
 
 
 TOOLS = (
@@ -129,10 +130,21 @@ TOOLS = (
         "log_workout",
         "Save a workout the member has already done, for today or one of whoami's "
         "loggable_days. It's scored, posted to the crew's feed and counts for goals and quests "
-        "like one logged in the app. Confirm with the member first: it can't be undone here.",
+        "like one logged in the app. Confirm with the member first: only delete_workout can take "
+        "it back.",
         AgentWorkout,
         lambda t, a: t.log_workout(a),
         writes=True,
+    ),
+    Tool(
+        "delete_workout",
+        "Delete a workout logged by mistake, for up to 2 days after it was logged. Its points, "
+        "feed post and PRs go, and quests or badges it earned go too if they're no longer "
+        "reached. Confirm with the member first: it can't be undone.",
+        _WorkoutId,
+        lambda t, a: t.delete_workout(a.workout_id),
+        writes=True,
+        destructive=True,
     ),
     Tool(
         "log_steps",
@@ -169,7 +181,7 @@ def _describe(tool: Tool) -> dict[str, Any]:
         "inputSchema": _inline(tool.arguments.model_json_schema()),
         "annotations": {
             "readOnlyHint": not tool.writes,
-            "destructiveHint": False,
+            "destructiveHint": tool.destructive,
             "idempotentHint": not tool.writes,
             "openWorldHint": False,
         },
