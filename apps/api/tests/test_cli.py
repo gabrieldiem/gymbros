@@ -3,10 +3,11 @@
 import cli
 
 
-def test_seed_demo_refuses_to_run_in_production(monkeypatch, capsys):
+def test_seeding_refuses_to_run_in_production(monkeypatch, capsys):
     monkeypatch.setattr(cli.settings, "app_env", "production")
-    assert cli.main(["seed-demo"]) == 1
-    assert "Refusing" in capsys.readouterr().err
+    for command in ("seed-demo", "seed-e2e"):
+        assert cli.main([command]) == 1
+        assert "Refusing" in capsys.readouterr().err
 
 
 def test_migrate_runs_the_migrations(monkeypatch):

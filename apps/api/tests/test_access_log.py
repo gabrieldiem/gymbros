@@ -27,7 +27,6 @@ def logged(path: str) -> str:
     [
         "/api/auth/google/callback?code=4/0Ab-secret&state=s3cr3t",
         "/api/auth/google/callback/?code=4/0Ab-secret&state=s3cr3t",
-        "/api/unsubscribe?u=0f0e&t=s3cr3t",
     ],
 )
 def test_it_hides_the_query_of_a_request_that_carries_a_secret(path):

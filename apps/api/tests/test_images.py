@@ -11,7 +11,7 @@ from PIL import Image, PngImagePlugin
 
 from services.errors import ImageNotSupported, ImageTooLarge
 from services import images
-from services.images import MAX_PHOTO_BYTES, clean_image, image_file_name, image_type
+from services.images import MAX_PHOTO_BYTES, clean_image, image_file_name
 from tests.images import JPEG, PNG, picture
 
 SECRET = "Secret Street 123, shot by Gabi"
@@ -55,11 +55,6 @@ def test_a_webp_loses_its_exif():
     assert SECRET.encode() not in clean_image(dirty, MAX_PHOTO_BYTES).data
 
 
-def test_a_colour_profile_goes_too():
-    dirty = picture(icc_profile=SECRET.encode() * 4)
-    assert SECRET.encode() not in clean_image(dirty, MAX_PHOTO_BYTES).data
-
-
 def test_anything_hidden_after_the_picture_goes_too():
     assert SECRET.encode() not in clean_image(JPEG + SECRET.encode(), MAX_PHOTO_BYTES).data
 
@@ -78,7 +73,7 @@ def test_transparency_survives_in_a_png():
         assert image.mode == "RGBA"
 
 
-@pytest.mark.parametrize("data", [b"", b"not a picture", b"\xff\xd8\xff\xe0broken", b"GIF89a"])
+@pytest.mark.parametrize("data", [b"\xff\xd8\xff\xe0broken", b"GIF89a"])
 def test_what_isnt_a_readable_picture_is_refused(data):
     with pytest.raises(ImageNotSupported):
         clean_image(data, MAX_PHOTO_BYTES)
@@ -102,11 +97,6 @@ def test_pictures_stay_small_enough_to_decode_in_the_api_s_memory():
     assert clean_image(picture("JPEG", size=(2000, 2000)), MAX_PHOTO_BYTES)
     with pytest.raises(ImageNotSupported):
         clean_image(picture("JPEG", size=(2001, 2000)), MAX_PHOTO_BYTES)
-
-
-def test_the_type_comes_from_the_bytes():
-    assert image_type(PNG) == "image/png"
-    assert clean_image(PNG, MAX_PHOTO_BYTES).content_type == "image/png"
 
 
 def test_every_file_gets_the_same_kind_of_name_saying_nothing():

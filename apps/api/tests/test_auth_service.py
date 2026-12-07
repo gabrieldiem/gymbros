@@ -100,21 +100,16 @@ async def test_session_expires_after_its_ttl(auth, clock):
         await auth.authenticate(logged_in.token)
 
 
-async def test_signing_in_deletes_expired_sessions(auth, clock, db_session):
+async def test_signing_in_deletes_expired_sessions_and_keeps_live_ones(auth, clock, db_session):
     await auth.sign_in_with_google(GABI, "en")
     await auth.sign_in_with_google(MAXO, "en")
-    clock.now += timedelta(days=30, seconds=1)  # both sessions are now expired
-    assert await _session_rows(db_session) == 2
-    await auth.sign_in_with_google(GABI, "en")
-    assert await _session_rows(db_session) == 1  # only the new one
-
-
-async def test_signing_in_keeps_live_sessions(auth, clock, db_session):
-    first = await auth.sign_in_with_google(GABI, "en")
     clock.now += timedelta(days=29)
-    await auth.sign_in_with_google(GABI, "en")
-    assert await _session_rows(db_session) == 2
-    assert (await auth.authenticate(first.token)).email == "gabi@example.com"
+    live = await auth.sign_in_with_google(GABI, "en")
+    assert await _session_rows(db_session) == 3  # nothing has expired yet
+    clock.now += timedelta(days=1, seconds=1)  # the first two are now expired
+    await auth.sign_in_with_google(MAXO, "en")
+    assert await _session_rows(db_session) == 2  # the live one and the new one
+    assert (await auth.authenticate(live.token)).email == "gabi@example.com"
 
 
 async def test_log_out_ends_the_session(auth):

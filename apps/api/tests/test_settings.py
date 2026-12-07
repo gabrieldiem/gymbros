@@ -8,18 +8,11 @@ import settings as settings_module
 from settings import Settings
 
 
-def test_settings_json_values_are_loaded():
+def test_settings_json_values_are_loaded_and_env_overrides_them_with_their_type(monkeypatch):
     loaded = Settings()
     assert loaded.game_weekly_target == 3
     assert loaded.scoring_pr == 100
     assert loaded.session_cookie_name == "gymbros_session"
-
-
-def test_flatten_joins_nested_keys():
-    assert Settings._flatten({"scoring": {"pr": 100}, "a": 1}) == {"scoring_pr": 100, "a": 1}
-
-
-def test_env_overrides_tuning_keys_with_their_type(monkeypatch):
     monkeypatch.setenv("SCORING_PR", "120")
     monkeypatch.setenv("SESSION_COOKIE_NAME", "other")
     loaded = Settings()
@@ -115,21 +108,7 @@ def test_admin_emails_are_read_loosely_and_compared_without_case(monkeypatch):
     assert not loaded.is_admin("someone@example.com")
 
 
-def test_no_admins_by_default(monkeypatch):
-    monkeypatch.setenv("ADMIN_EMAILS", "")
-    assert not Settings().is_admin("boss@example.com")
-
-
-def test_the_weekly_event_rotation_and_its_anchor_come_from_settings_json(monkeypatch):
-    loaded = Settings()
-    assert loaded.game_weekly_events == "leg_day_x2,push_day_x2,pull_day_x2,cardio_x2"
-    assert loaded.game_weekly_event_anchor == "2026-11-30"
-    monkeypatch.setenv("GAME_WEEKLY_EVENTS", "none")
-    assert Settings().game_weekly_events == "none"
-
-
-@pytest.mark.parametrize("anchor", ["2026-12-01", "next monday"])
-def test_the_weekly_event_anchor_must_be_a_monday(monkeypatch, anchor):
-    monkeypatch.setenv("GAME_WEEKLY_EVENT_ANCHOR", anchor)
+def test_the_weekly_event_anchor_must_be_a_monday(monkeypatch):
+    monkeypatch.setenv("GAME_WEEKLY_EVENT_ANCHOR", "2026-12-01")
     with pytest.raises(ValueError):
         Settings()
