@@ -12,9 +12,6 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 ## Later
 
-- [ ] `GYM-98` **A workout started with no signal can't be left open** (web, S): the left-open prompt comes from the server, so a workout started offline and abandoned keeps its timer on the phone forever. Apply the same rule on the phone. _Added 2026-12-07_
-- [ ] `GYM-89` **Update packages and language versions** (infra+api+web, M): base images are done (web on node:26-alpine and nginx:mainline-alpine-slim; api stays on python:3.13-slim). Left: both apps' packages, including React Router 8 and jsdom 30. Keep the no-blind-upgrades rule for Dockerfiles. _Added 2026-11-03_
-- [ ] `GYM-88` **Include steps in Download my data** (api, S): the export has workouts but not step entries, and the privacy policy says you can download all your training. `models/export.py`. _Added 2026-11-03_
 - [ ] `GYM-15` **Scoring balance pass** (game, M): a jackpot day reaches about 1,200 pts against 150 to 250 for a normal day. Simulate a month for 5 profiles and flatten it if one day decides the week; also check cardio against real workouts (from GYM-61). _Added 2026-10-31_
 - [ ] `GYM-16` **Bodyweight from profile** (game, S): bodyweight exercises assume an 80 kg load. Use each member's bodyweight. _Added 2026-10-31_
 - [ ] `GYM-18` **Live updates via SSE** (api+web, M): replace 20 s polling for standings, feed and "training now". _Added 2026-10-31_
@@ -51,6 +48,9 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 Move items here with the date and the commit or PR that closed them.
 
+- [x] `GYM-98` **A workout started with no signal can't be left open**: the phone applies the server's left-open rule (`features/train/leftOpen.ts`, hours from `/api/workouts/week`) and Finish it ends it at the last thing logged. Closed 2026-12-07 on chore/backlog-88-89-98.
+- [x] `GYM-89` **Update packages and language versions**: React Router 8, jsdom 31, jest-dom 8, emojibase-data 18, @types/node 26 (engines Node 26), every other web and api package to its latest. TypeScript stays on 6.0 because typescript-eslint supports < 6.1; Python stays on 3.13. Closed 2026-12-07 on chore/backlog-88-89-98.
+- [x] `GYM-88` **Include steps in Download my data**: the export lists every step entry with its days, steps, points and when it was logged. Closed 2026-12-07 on chore/backlog-88-89-98.
 - [x] `GYM-1` **Crew name**: obsolete: crews are named when created (`make crew`); Iron Ridge is only the demo crew. Closed 2026-12-07.
 - [x] `GYM-3` **Units**: decided: kg only, the crew lifts in kg. Closed 2026-12-07.
 - [x] `GYM-4` **Anti-cheat**: decided: trust the crew, no proof; edit and delete fix mistakes. Closed 2026-12-07.
