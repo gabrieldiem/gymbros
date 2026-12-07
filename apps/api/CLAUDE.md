@@ -80,7 +80,8 @@ A failed deploy restores the previous image against a database the new image may
 - Unit-test services through their interfaces with fakes. No DB needed for scoring, PRs or goal weeks.
 - `tests/application/` hits the FastAPI app with `httpx.AsyncClient` against a real Postgres (compose service locally, `services: postgres` in CI). Each test runs in a rolled-back transaction, and each request in a savepoint of it that commits or rolls back like `get_session`, so a refused request leaves nothing behind. A rollback expires loaded objects, so read ids from fixtures before a request that will be refused, and commit what a test writes straight to `db_session` before one.
 - Tests never read the wall clock: they use `clock.utc_now()`, like the app, which starts every test mid-week (the Wednesday 15:00 UTC nearest the real time, not a fixed date, because Postgres `now()` fills `created_at` defaults and can't be moved) and keeps ticking. To test an edge, take the autouse `clock` fixture and call `clock.at(moment)`. To replay a failure from a given moment, run the suite with `TEST_CLOCK_START=2026-12-06T23:59:30-03:00`.
-- Every scoring rule in `docs/PRODUCT.md` gets at least one test, named after the rule.
+- Every scoring rule in `docs/PRODUCT.md` gets at least one test, named after the rule. What else is worth keeping is in the root CLAUDE.md (Tests worth keeping).
+- HTTP tests pin the weekly event rotation to Leg day (`tests/application/conftest.py`), because they run in the real week and the rotation would otherwise change what a workout pays.
 
 ## Anti-patterns
 

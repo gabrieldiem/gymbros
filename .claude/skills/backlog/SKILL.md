@@ -39,7 +39,7 @@ The work item's name is the short title. The description is the "why / what done
 1. Don't fix it now unless it blocks the current task.
 2. Create the work item in Plane: name, description, the section, area and size labels, state Backlog. Point to the file or line when it helps (`apps/api/src/services/scoring_service.py:42`).
 3. Add the matching line, with the new `GYM-N`, under the right section of `BACKLOG.md`.
-4. Commit it together with the current work, or alone as `Add backlog item: <title>`.
+4. Commit it together with the current work, or alone as `chore(backlog): add <title>`.
 5. Mention the new item (with its id) in your end-of-step summary so the user sees it.
 
 ## Reading Plane and triaging what the user submitted
@@ -48,7 +48,7 @@ Do this at the start of any backlog work, and whenever the user says they added 
 
 1. List the open items (states Backlog, Todo, In Progress). Check `mcp__plane__get_pql_reference` before writing a PQL filter you aren't sure of.
 2. Items with no section label came from the user. Read them, along with their comments and attachments. Add the section, area and size labels that fit. If an item is unclear, ask the user rather than guessing what they meant. Don't rewrite their text; add a comment if you have something to add.
-3. Sync `BACKLOG.md` with Plane: add new items, mark closed ones as Done and update edited titles. Commit it as `Sync backlog from Plane`.
+3. Sync `BACKLOG.md` with Plane: add new items, mark closed ones as Done and update edited titles. Commit it as `chore(backlog): sync from Plane`.
 
 ## Picking up work ("work on the backlog")
 
