@@ -21,5 +21,7 @@ def to_me_response(profile: Profile) -> MeResponse:
             "email_updates": user.email_updates,
             "crew": crew,
             "is_admin": profile.is_admin,
+            "terms_accepted": profile.terms_accepted,
+            "terms_version": profile.terms_version,
         }
     )

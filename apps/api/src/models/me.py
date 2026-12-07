@@ -37,6 +37,9 @@ class MeResponse(BaseModel):
     email_updates: bool = True
     crew: CrewResponse | None
     is_admin: bool = False
+    # False until the account accepts the current terms (POST /api/me/terms).
+    terms_accepted: bool = False
+    terms_version: str = ""
 
 
 class UpdateMeRequest(BaseModel):
@@ -67,3 +70,9 @@ class InviteResponse(BaseModel):
 
     crew_name: str
     members: int
+
+
+class AcceptTermsRequest(BaseModel):
+    """The version of the terms shown and accepted (`terms_version` from /api/me)."""
+
+    version: str = Field(max_length=20)

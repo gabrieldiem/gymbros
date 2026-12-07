@@ -41,6 +41,16 @@ export function useDeleteMyAccount() {
   });
 }
 
+/** Accept the terms shown (their version from /api/me); the server records when. */
+export function useAcceptTerms() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (version: string) =>
+      apiRequest<Me>('/me/terms', { method: 'POST', body: { version } }),
+    onSuccess: (me) => queryClient.setQueryData(meKey, me),
+  });
+}
+
 /** PATCH /api/me. The cache is updated optimistically (profile fields only, never points). */
 export function useUpdateMe() {
   const queryClient = useQueryClient();

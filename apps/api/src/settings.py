@@ -107,10 +107,15 @@ class Settings:
     session_max_age_days: int = 30
 
     # Every tuning attribute declared above. `locals()` is the class namespace at this point.
+    # --- Legal (settings.json) ---
+    # The terms every account accepts before using the app. Changing it asks everyone again.
+    legal_terms_version: str = "2026-12-06"
+
     _JSON_KEYS = frozenset(
         key
         for key in list(locals())
-        if key.startswith(("game_", "scoring_", "session_", "social_")) and key != "session_secret"
+        if key.startswith(("game_", "scoring_", "session_", "social_", "legal_"))
+        and key != "session_secret"
     )
 
     def __init__(self) -> None:

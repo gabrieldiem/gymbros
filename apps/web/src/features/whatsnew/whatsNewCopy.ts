@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'terms-own-risk': {
+    title: 'wn_terms_title',
+    body: 'wn_terms_body',
+    points: 'wn_terms_points',
+  },
   'higher-camps': {
     title: 'wn_higher_camps_title',
     body: 'wn_higher_camps_body',

@@ -31,6 +31,10 @@ class User(Base):  # pylint: disable=too-few-public-methods
     rest_seconds: Mapped[int] = mapped_column(Integer, default=90, server_default="90")
     # The weekly digest and messages from admins. Invites and the welcome email aren't optional.
     email_updates: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    # The version of the terms (settings legal.terms_version) this account accepted, and when, so
+    # there's a record of each person agreeing to train at their own risk. Null: not yet.
+    terms_accepted_version: Mapped[str | None] = mapped_column(String(20))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The newest what's new entry this account was told about.
     whats_new_seen: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

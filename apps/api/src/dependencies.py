@@ -197,7 +197,13 @@ def get_gym_service(session: AsyncSession = DB_SESSION) -> GymService:
 
 def get_profile_service(session: AsyncSession = DB_SESSION) -> ProfileService:
     """FastAPI dependency provider for ProfileService."""
-    return ProfileService(UserRepository(session), CrewRepository(session), settings.admin_emails)
+    return ProfileService(
+        UserRepository(session),
+        CrewRepository(session),
+        settings.admin_emails,
+        terms_version=settings.legal_terms_version,
+        now=utc_now,
+    )
 
 
 def build_auth_service(session: AsyncSession) -> AuthService:

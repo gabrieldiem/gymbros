@@ -17,6 +17,9 @@ class ExportAccount(BaseModel):
     language: str
     crew: str | None
     created_at: datetime
+    # Which terms you accepted, and when. Null if you haven't yet.
+    terms_accepted_version: str | None = None
+    terms_accepted_at: datetime | None = None
 
 
 class ExportSet(BaseModel):

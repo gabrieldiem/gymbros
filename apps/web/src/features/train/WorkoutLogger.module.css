@@ -126,6 +126,14 @@
   max-width: 740px;
 }
 
+.risk {
+  max-width: 740px;
+  margin-top: 8px;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--smoke);
+}
+
 .status {
   min-height: 1.4em;
   margin-top: 10px;
