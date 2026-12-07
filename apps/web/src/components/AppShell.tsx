@@ -11,6 +11,7 @@ import { UpdateBanner } from './UpdateBanner';
 import { NavRail } from './NavRail';
 import { NotificationToasts } from './NotificationToasts';
 import { PullToRefresh } from './PullToRefresh';
+import { ScrollTopButton } from './ScrollTopButton';
 import { DESKTOP_RAIL } from './tabs';
 import { TopBar } from './TopBar';
 import { useMediaQuery } from './useMediaQuery';
@@ -21,7 +22,8 @@ export function AppShell() {
   return (
     <div className={styles.app}>
       <NavRail />
-      <main className={styles.main}>
+      {/* Focusable only from code: where "back to top" leaves you. */}
+      <main id="main" tabIndex={-1} className={styles.main}>
         <TopBar />
         <OfflineBanner />
         <UpdateBanner />
@@ -35,6 +37,7 @@ export function AppShell() {
           </footer>
         )}
       </main>
+      <ScrollTopButton target="main" />
       <ActiveWorkoutBar />
       <NotificationToasts />
       {!desktop && <PullToRefresh />}

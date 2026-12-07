@@ -18,7 +18,7 @@ export function ActiveWorkoutBar() {
   const [confirming, setConfirming] = useState(false);
   if (!workout || pathname === '/train') return null;
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} data-floats="workout-bar">
       <Link to="/train" className={styles.back}>
         {!workout.performed_on && !workout.idle && (
           <span className={styles.pulse} aria-hidden="true" />

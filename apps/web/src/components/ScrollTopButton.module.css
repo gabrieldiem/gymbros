@@ -1,0 +1,47 @@
+/* A quiet round button at the bottom right, just above the dock. It rises above the bar back to
+   your workout. The logger has Finish and Discard floating there already, and Finish settles at
+   the end of the page, so it stays out of the logger. */
+.button {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--nav-h) + 22px + var(--safe-bottom));
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 1px solid var(--steel);
+  border-radius: 50%;
+  background: var(--plate);
+  color: var(--chalk);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  animation: rise-in var(--dur) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.button:hover {
+  border-color: var(--smoke);
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+:root:has([data-floats='workout-bar']) .button {
+  bottom: calc(var(--nav-h) + 84px + var(--safe-bottom));
+}
+
+:root:has([data-floats='finish-bar']) .button {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .button {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  :root:has([data-floats='workout-bar']) .button {
+    bottom: 24px;
+  }
+}
