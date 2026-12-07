@@ -13,11 +13,9 @@ make up                        # postgres + api (:8080, --reload) + web (:5173, 
 make seed                      # demo crew; dev login at /login with gabi@demo.gymbros.app (no password)
 ```
 
-- API docs: http://localhost:8080/docs. Health: `curl -s localhost:8080/health`
+- API docs: http://localhost:8080/api/docs. Health: `curl -s localhost:8080/health`
 - Web: http://localhost:5173 (Vite proxies `/api` to the api)
 - Production-like check (nginx serving the built app on :8081): `make prod`, then http://localhost:8081
-
-If `make up` isn't wired yet (early scaffolding), run the pieces natively: a postgres container, `cd apps/api/src && uvicorn main:app --reload --port 8080`, and `cd apps/web && npm run dev`.
 
 ## Verify a change
 
@@ -38,7 +36,7 @@ Use Playwright from `apps/web` (dev dependency). Take two viewports:
 - mobile: 390×844, `deviceScaleFactor: 2`, `isMobile: true`, `hasTouch: true`
 - desktop: 1440×900
 
-Save to `apps/web/test-results/screens/` (gitignored). Check for:
+Save to `apps/web/test-results/screens/` (gitignored). For a PR, take the same shots on `main` first, so the PR can show before and after. Upload them to the PR and never commit them. Check for:
 - `document.documentElement.scrollWidth === 390` on mobile (no sideways overflow)
 - no console errors or page errors
 - both languages: switch to ES and screenshot the changed screen again

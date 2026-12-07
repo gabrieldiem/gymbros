@@ -41,6 +41,7 @@ Commit after each numbered block once it's verified. Don't wait until the end.
 
 - [ ] If members can see it, announce it: add an entry at the top of `apps/api/src/resources/whats_new.json` (id, today's date, the screen to try it on) and its `wn_*` copy in `en.ts`, `es.ts` and `features/whatsnew/whatsNewCopy.ts`. Skip fixes and internal changes: every entry is a notification.
 - [ ] `run-stack` skill: tests, lint, build, screenshots at 390×844 and 1440×900 in EN and ES.
-- [ ] Update `docs/PRODUCT.md` if a rule changed, `docs/GLOSSARY.md` for new terms, and the Architecture section of `CLAUDE.md` if the shape changed.
+- [ ] Docs only where the Documentation rules in `CLAUDE.md` call for them: rewrite the rule in `docs/PRODUCT.md` if one changed, add new terms to `docs/GLOSSARY.md`, and touch `docs/internals/` only for a new cross-component decision or trap. Don't add a feature description anywhere.
 - [ ] Out-of-scope findings go to `BACKLOG.md`.
-- [ ] Summary: what was built, what could break, which tests cover it, any new backlog items.
+- [ ] Hit every surface (the list in `CLAUDE.md` → How to work) and say which entries applied.
+- [ ] Summary: what was built, what could break, which tests cover it, any new backlog items. If a PR was asked for, write its body the way `CLAUDE.md` → Commits and pull requests describes.
