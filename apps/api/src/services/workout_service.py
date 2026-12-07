@@ -27,7 +27,9 @@ from services.scoring_context import ScoringContextBuilder
 from services.scoring_types import ScoreResult, ScoringRules
 from services.weekly_events import WeeklyEvent
 from services.training_rules import (
+    DEFAULT_IDLE_AFTER,
     LoggedSet,
+    is_idle,
     local_noon,
     overload,
     past_days,
@@ -64,6 +66,7 @@ class WorkoutService:
         activity: ActivityService | None = None,
         past_workout_days: int = 7,
         gyms: GymRepository | None = None,
+        idle_after: timedelta = DEFAULT_IDLE_AFTER,
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._workouts = workouts
@@ -74,6 +77,7 @@ class WorkoutService:
         self._activity = activity
         self._past_workout_days = past_workout_days
         self._gyms = gyms
+        self._idle_after = idle_after
 
     async def start(
         self,
@@ -108,6 +112,7 @@ class WorkoutService:
             name=(name or self._routine_name(routine_id)).strip(),
             performed_on=performed_on,
             started_at=self._now(),
+            last_active_at=self._now(),
             sets=to_rows(entries),
         )
         await self.set_gym(member, workout, gym)
@@ -216,7 +221,23 @@ class WorkoutService:
         if changes.change_gym:
             await self.set_gym(member, workout, changes.gym)
         workout.sets = to_rows(changes.entries)
+        workout.last_active_at = self._now()
         return await self.view(member, await self._workouts.save(workout))
+
+    async def resume(self, member: Member, workout_id: uuid.UUID) -> WorkoutView:
+        """Carry on with a workout that was left open. Its clock starts again now: the hours it
+        sat open weren't training."""
+        workout = await self.get_in_progress(member, workout_id)
+        if self.is_idle(workout):
+            workout.started_at = self._now()
+            workout.last_active_at = self._now()
+            workout = await self._workouts.save(workout)
+        return await self.view(member, workout)
+
+    def is_idle(self, workout: Workout) -> bool:
+        """Left open: nothing logged in it for a while."""
+        last_active = workout.last_active_at or workout.started_at
+        return is_idle(last_active, self._now(), self._idle_after)
 
     def check_exercise(self, exercise_id: str) -> None:
         """Raises if the catalog doesn't have this exercise."""
@@ -266,7 +287,8 @@ class WorkoutService:
             for entry in entries
         )
         live, event = await self._live(member, workout)
-        return WorkoutView(workout=workout, exercises=exercises, live=live, event=event)
+        idle = workout.finished_at is None and self.is_idle(workout)
+        return WorkoutView(workout=workout, exercises=exercises, live=live, event=event, idle=idle)
 
     async def _live(
         self, member: Member, workout: Workout

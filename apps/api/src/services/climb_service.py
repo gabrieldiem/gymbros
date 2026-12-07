@@ -20,7 +20,7 @@ from services.climb_rules import (
 )
 from services.climb_types import ClimbChange, ClimbView, Improvement, Mode, Standing
 from services.member import Member
-from services.training_rules import estimated_1rm, week_start
+from services.training_rules import DEFAULT_IDLE_AFTER, estimated_1rm, week_start
 
 _HISTORY = timedelta(weeks=53)
 _IMPROVEMENT_WINDOW = timedelta(weeks=4)
@@ -37,8 +37,10 @@ class ClimbService:
         records: PersonalRecordRepository,
         scales: dict[Mode, CampScale],
         weekly_target: int,
+        idle_after: timedelta = DEFAULT_IDLE_AFTER,
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self._idle_after = idle_after
         self._crews = crews
         self._events = events
         self._workouts = workouts
@@ -72,7 +74,8 @@ class ClimbService:
             lifetime if mode == "all" else await self._events.totals_by_user(crew.id, this_week)
         )
         weeks = await self._workouts.counts_by_user_and_week(crew.id, this_week - _HISTORY)
-        training = {w.user_id for w, _ in await self._workouts.active_in_crew(crew.id)}
+        active = await self._workouts.active_in_crew(crew.id, now - self._idle_after)
+        training = {w.user_id for w, _ in active}
         users = rank_order(
             await self._crews.members(crew.id),
             key=lambda u: (points.get(u.id, 0), u.display_name),

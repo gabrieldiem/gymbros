@@ -25,7 +25,13 @@ from services.member import Member
 from services.scoring_context import ScoringContextBuilder
 from services.scoring_service import score_workout
 from services.scoring_types import LineItem, ScoreResult, ScoringRules, WorkoutLog
-from services.training_rules import is_completed, performed_at, week_start
+from services.training_rules import (
+    DEFAULT_IDLE_AFTER,
+    is_completed,
+    is_idle,
+    performed_at,
+    week_start,
+)
 from services.workout_mapping import to_rows, to_workout_log
 from services.workout_service import WorkoutService
 from services.workout_types import FinishedWorkout, LoggedOffline
@@ -59,6 +65,7 @@ class WorkoutFinisher:
         now: Callable[[], datetime],
         activity: ActivityService | None = None,
         bonus: BonusService | None = None,
+        idle_after: timedelta = DEFAULT_IDLE_AFTER,
     ) -> None:
         # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._workouts = workouts
@@ -72,12 +79,25 @@ class WorkoutFinisher:
         self._now = now
         self._activity = activity
         self._bonus = bonus
+        self._idle_after = idle_after
 
     async def finish(self, member: Member, workout_id: uuid.UUID) -> FinishedWorkout:
         """Score and close the workout. Needs at least one completed set."""
         workout = await self._workouts.get_in_progress(member, workout_id)
-        moment = performed_at(workout.performed_on, member.crew.time_zone, self._now())
+        workout.started_at, ended_at = self._span(workout, self._now())
+        moment = performed_at(workout.performed_on, member.crew.time_zone, ended_at)
         return await self._finish(member, workout, moment)
+
+    def _span(self, workout: Workout, at: datetime) -> tuple[datetime, datetime]:
+        """When a workout started and ended, if it ends at `at`. One left open ended with the last
+        thing logged in it, not hours or days later. If that's older than a synced workout may
+        be, it counts as now, and how long it took isn't known."""
+        last_active = workout.last_active_at or workout.started_at
+        if not is_idle(last_active, at, self._idle_after):
+            return workout.started_at, at
+        if at - last_active <= _MAX_AGE:
+            return workout.started_at, last_active
+        return at, at
 
     async def sync(self, member: Member, logged: LoggedOffline) -> FinishedWorkout:
         """A workout logged with no signal, whole, in one go: safe to send again if the answer
@@ -88,12 +108,15 @@ class WorkoutFinisher:
         """
         now = self._now()
         finished_at = logged.finished_at if now - _MAX_AGE <= logged.finished_at <= now else now
-        started_at = min(logged.started_at, finished_at)
+        started_at = logged.started_at
         existing = await self._rows.get(logged.workout_id)
         if existing is not None and existing.user_id != member.user.id:
             raise WorkoutNotFound(str(logged.workout_id))
         if existing is not None and existing.finished_at is not None:
             raise WorkoutAlreadyFinished(str(logged.workout_id))
+        if existing is not None:
+            started_at, finished_at = self._span(existing, finished_at)
+        started_at = min(started_at, finished_at)
         for entry in logged.entries:
             if self._catalog.exercise(entry.exercise_id) is None:
                 raise UnknownExercise(entry.exercise_id)

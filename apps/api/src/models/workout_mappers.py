@@ -55,6 +55,8 @@ def to_workout_response(view: WorkoutView) -> WorkoutResponse:
         ],
         live_points=view.live.total,
         weekly_event=to_weekly_event(view.event),
+        last_active_at=workout.last_active_at or workout.started_at,
+        idle=view.idle,
     )
 
 

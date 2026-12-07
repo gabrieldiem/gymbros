@@ -12,6 +12,9 @@ _MAX_EFFORT_KM_PER_MINUTE = 1 / 3
 # Below this (a 250 m swim) a distance is too short to compare fairly.
 _MIN_PR_EFFORT_KM = 1.0
 _RIEGEL_EXPONENT = 1.06
+# A workout nobody has logged anything in for this long was left open: nobody trains that long
+# without touching the logger. Overridden by game.idle_workout_hours.
+DEFAULT_IDLE_AFTER = timedelta(hours=4)
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +97,12 @@ def overload(exercise: Exercise, last: LoggedSet) -> LoggedSet:
     if exercise.barbell and last.load_kg:
         return LoggedSet(load_kg=last.load_kg + BARBELL_STEP_KG, reps=last.reps, bar_kg=last.bar_kg)
     return replace(last, reps=(last.reps or 0) + 1, done=False, minutes=None, km=None)
+
+
+def is_idle(last_active: datetime, now: datetime, idle_after: timedelta) -> bool:
+    """Left open: nothing logged since `last_active` for longer than `idle_after`. It isn't
+    training now, and the member is asked what to do with it."""
+    return now - last_active > idle_after
 
 
 def week_start(moment: datetime, time_zone: str) -> date:

@@ -110,6 +110,14 @@ Saving works the points out again as things stood when it was logged: the PRs, g
 - A workout can't be emptied. It has to keep at least one completed set.
 - A duel already settled isn't reopened.
 
+## A workout left open
+
+Someone starts a workout and forgets it, or was just trying the app. A workout with nothing logged in it for 4 hours (`game.idle_workout_hours`) was left open:
+
+- **It isn't training now.** It leaves the Training now chips, the red dot on the climb and the dot on the rail, so nobody "has been training" for days.
+- **Nothing is deleted.** It may hold real sets someone forgot to finish, so it waits for its owner.
+- **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open, and logging anything in it also wakes it up.
+
 ## Past workouts
 
 Forgot to log one? From Train you can log a workout for any of the last 7 days (`game.past_workout_days`, in the crew's time zone). Today isn't one of them: that's a normal workout.

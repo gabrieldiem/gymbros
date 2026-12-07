@@ -357,6 +357,11 @@ def build_activity_service(session: AsyncSession) -> ActivityService:
     )
 
 
+def idle_after() -> timedelta:
+    """How long a workout can go with nothing logged before it counts as left open."""
+    return timedelta(hours=settings.game_idle_workout_hours)
+
+
 def get_workout_service(session: AsyncSession = DB_SESSION) -> WorkoutService:
     """FastAPI dependency provider for WorkoutService."""
     return WorkoutService(
@@ -368,6 +373,7 @@ def get_workout_service(session: AsyncSession = DB_SESSION) -> WorkoutService:
         activity=build_activity_service(session),
         past_workout_days=settings.game_past_workout_days,
         gyms=GymRepository(session),
+        idle_after=idle_after(),
     )
 
 
@@ -384,6 +390,7 @@ def build_climb_service(session: AsyncSession) -> ClimbService:
             "week": CampScale.linear(week_step, settings.game_rank_count),
         },
         weekly_target=settings.game_weekly_target,
+        idle_after=idle_after(),
     )
 
 
@@ -409,6 +416,7 @@ def get_workout_finisher(
         now=utc_now,
         activity=build_activity_service(session),
         bonus=build_bonus_service(session),
+        idle_after=idle_after(),
     )
 
 
@@ -462,7 +470,7 @@ def get_training_now_service(
     session: AsyncSession = DB_SESSION,
 ) -> TrainingNowService:
     """FastAPI dependency provider for TrainingNowService."""
-    return TrainingNowService(WorkoutRepository(session))
+    return TrainingNowService(WorkoutRepository(session), utc_now, idle_after())
 
 
 def get_feed_service(session: AsyncSession = DB_SESSION) -> FeedService:
