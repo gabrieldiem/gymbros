@@ -138,15 +138,18 @@ export function WorkoutLogger(props: Props) {
         {status === 'saving' ? t('saving') : status === 'error' ? t('save_failed') : ''}
       </p>
       <FormError error={finishError} />
-      {/* Sticks above the dock while you scroll, and settles here at the end of the workout. */}
+      {/* Both stick above the dock while you scroll, and settle here at the end of the workout. */}
       <div className={styles.finishBar}>
-        <Button icon={Flag} wide onClick={() => onFinish(flush, draft)} disabled={finishing}>
-          {finishing ? t('finishing') : t('finish')}
-        </Button>
-      </div>
-      <div className={styles.actions}>
-        <Button icon={Trash2} variant="quiet" onClick={() => setConfirmDiscard(true)}>
+        <Button
+          icon={Trash2}
+          variant="ghost"
+          className={styles.discard}
+          onClick={() => setConfirmDiscard(true)}
+        >
           {t('discard')}
+        </Button>
+        <Button icon={Flag} onClick={() => onFinish(flush, draft)} disabled={finishing}>
+          {finishing ? t('finishing') : t('finish')}
         </Button>
       </div>
       <p className={styles.risk}>{t('train_own_risk')}</p>

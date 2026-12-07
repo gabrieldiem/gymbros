@@ -96,7 +96,7 @@ Alone, it pays only those points. It isn't a workout: it doesn't count towards t
 
 ## Logging stays about tracking
 
-The logger only records what you did: there's no rest timer (it was removed because it crowded the screen while logging). **Finish workout** is always in reach: it sticks to the bottom of the screen, above the dock, while you scroll through the exercises, and settles after the last one. Discard sits below it.
+The logger only records what you did: there's no rest timer (it was removed because it crowded the screen while logging). **Finish workout** and **Discard** are always in reach: they float together at the bottom of the screen, above the dock, while you scroll through the exercises, and settle after the last one. Finish takes most of the width; Discard is red with a trash icon, so the two can't be mistaken for each other, and it still asks before throwing anything away.
 
 ## Editing a workout
 

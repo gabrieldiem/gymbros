@@ -104,31 +104,42 @@
   max-width: 740px;
 }
 
-/* Finish is always in reach: it sticks just above the dock (clear of its raised Train button). */
+/* Finish and Discard are always in reach: they stick just above the dock (clear of its raised
+   Train button). Finish is the loud one; Discard is red so the two can't be mistaken. */
 .finishBar {
   position: sticky;
   bottom: calc(var(--nav-h) + 30px + var(--safe-bottom));
   z-index: 20;
+  display: flex;
+  gap: 10px;
   margin-top: 22px;
   max-width: 740px;
-}
-
-.finishBar > button {
+  border-radius: var(--r-control);
+  background: var(--iron);
   box-shadow:
     0 0 0 6px var(--iron),
     0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
-.actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 12px;
-  max-width: 740px;
+.finishBar > :last-child {
+  flex: 1;
+}
+
+.discard {
+  flex: none;
+  padding: 0 16px;
+  border-color: var(--red);
+  background: var(--red-tint);
+  color: var(--red-text);
+}
+
+.discard:hover {
+  background: rgba(255, 59, 31, 0.2);
 }
 
 .risk {
   max-width: 740px;
-  margin-top: 8px;
+  margin-top: 14px;
   text-align: center;
   font-size: var(--fs-small);
   color: var(--smoke);
