@@ -34,10 +34,8 @@ async function openPicker(routes: Parameters<typeof mockApi>[0] = {}) {
     'POST /api/me/gyms': (body) => [201, { id: 'g9', is_default: true, ...(body as object) }],
     ...routes,
   });
-  renderApp('/me');
-  await userEvent.click(await screen.findByRole('button', { name: /^Your profile/ }));
-  await userEvent.click(await screen.findByRole('menuitem', { name: 'Profile and settings' }));
-  const settings = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+  renderApp('/me/settings/gyms');
+  const settings = within(await screen.findByRole('region', { name: 'Profile and settings' }));
   await userEvent.click(await settings.findByRole('button', { name: 'Add a gym' }));
   const sheet = within(await screen.findByRole('dialog', { name: 'Add a gym' }));
   await sheet.findByTestId('pin');
@@ -165,16 +163,15 @@ describe('Adding a gym', () => {
     expect(sheet.getByTestId('pin')).toHaveTextContent('no pin');
   });
 
-  it('closes only itself with Esc, and the page stays inert for settings', async () => {
+  it('closes with Esc, back to the settings page, which works again', async () => {
     const root = document.createElement('div');
     root.id = 'root';
     document.body.append(root);
     await openPicker();
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a gym' })).toBeNull());
-    expect(screen.getByRole('dialog', { name: 'Profile and settings' })).toBeVisible();
     expect(root).toHaveAttribute('inert');
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a gym' })).toBeNull());
+    expect(screen.getByRole('region', { name: 'Profile and settings' })).toBeVisible();
     await waitFor(() => expect(root).not.toHaveAttribute('inert'));
     root.remove();
   });
@@ -193,10 +190,8 @@ describe('Changing a gym', () => {
       'GET /api/me/gyms': [200, [gym]],
       'PATCH /api/me/gyms/g1': [200, gym],
     });
-    renderApp('/me');
-    await userEvent.click(await screen.findByRole('button', { name: /^Your profile/ }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Profile and settings' }));
-    const settings = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/gyms');
+    const settings = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     await userEvent.click(await settings.findByRole('button', { name: 'Change Smart Fit' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Change gym' }));
     expect(await sheet.findByTestId('pin')).toHaveTextContent('-34.5,-58.4');

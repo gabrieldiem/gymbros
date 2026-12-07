@@ -4,7 +4,6 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { useMe, useRemoveAvatar, useUpdateMe, useUploadAvatar } from '../../api/me';
 import type { CrewColor } from '../../api/types';
-import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { FormError } from '../../components/FormError';
 import { inkOn, memberColorHex } from '../../components/memberColor';
@@ -236,16 +235,10 @@ function ColorPicker() {
   );
 }
 
-/** Your name, your picture or characters, and your color, with how you'll look as you change it. */
+/** Your name, your picture or characters, and your color. The page shows how you'll look. */
 export function ProfileSection() {
-  const me = useMe().data;
   return (
     <>
-      {me && (
-        <div className={styles.profilePreview}>
-          <Avatar initials={me.initials} color={me.color} image={me.avatar_url} size={88} />
-        </div>
-      )}
       <NameAndCharacters />
       <Picture />
       <ColorPicker />

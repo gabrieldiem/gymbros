@@ -96,10 +96,11 @@ describe('The color picker', () => {
       'GET /api/me': [200, makeMe({ color: color as CrewColor })],
       'PATCH /api/me': (body) => [200, makeMe(body as object)],
     });
-    renderApp('/me');
-    await userEvent.click(await screen.findByRole('button', { name: /^Your profile/ }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Profile and settings' }));
-    return { fetchMock, sheet: within(await screen.findByRole('dialog')) };
+    renderApp('/me/settings/profile');
+    return {
+      fetchMock,
+      sheet: within(await screen.findByRole('region', { name: 'Profile and settings' })),
+    };
   };
 
   it('marks a custom color as custom, and says which', async () => {

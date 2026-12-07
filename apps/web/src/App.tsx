@@ -20,6 +20,7 @@ import { StepsPage } from './features/steps/StepsPage';
 import { TrainPage } from './features/train/TrainPage';
 import { ApplyUpdateOnOpen } from './pwa/ApplyUpdateOnOpen';
 import { WhatsNewPage } from './features/whatsnew/WhatsNewPage';
+import { SettingsPage } from './features/me/settings/SettingsPage';
 import { UnsubscribePage } from './features/legal/UnsubscribePage';
 
 export function App() {
@@ -63,6 +64,8 @@ export function App() {
             <Route path="quests/achievements" element={<QuestsPage />} />
             <Route path="quests/points" element={<QuestsPage />} />
             <Route path="me" element={<MePage />} />
+            <Route path="me/settings/:section?" element={<SettingsPage />} />
+            <Route path="settings" element={<Navigate to="/me/settings/profile" replace />} />
             <Route path="whats-new" element={<WhatsNewPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

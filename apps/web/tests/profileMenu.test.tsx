@@ -33,10 +33,8 @@ describe('Feedback', () => {
 describe('Your data', () => {
   it('can be downloaded from settings', async () => {
     mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/climb');
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    const sheet = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/data');
+    const sheet = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     const link = sheet.getByRole('link', { name: 'Download my data' });
     expect(link).toHaveAttribute('href', '/api/me/export');
     expect(link).toHaveAttribute('download');
@@ -69,9 +67,8 @@ describe('Unsubscribing from an email', () => {
 
 describe('Your gyms in settings', () => {
   const openSettings = async () => {
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    return within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/gyms');
+    return within(await screen.findByRole('region', { name: 'Profile and settings' }));
   };
 
   it('makes another the default and removes one', async () => {
@@ -87,7 +84,6 @@ describe('Your gyms in settings', () => {
       'PATCH /api/me/gyms/g2': [200, { id: 'g2', name: 'Home', is_default: true }],
       'DELETE /api/me/gyms/g1': [204, null],
     });
-    renderApp('/climb');
     const sheet = await openSettings();
     await userEvent.click(await sheet.findByRole('radio', { name: 'Make Home your default' }));
     await userEvent.click(sheet.getByRole('button', { name: 'Remove Smart Fit' }));
@@ -108,7 +104,6 @@ describe('Your gyms in settings', () => {
         [{ id: 'g1', name: 'Smart Fit', is_default: true, location: { lat: -34.5, lon: -58.4 } }],
       ],
     });
-    renderApp('/climb');
     const sheet = await openSettings();
     const link = await sheet.findByRole('link', { name: 'Open Smart Fit in Google Maps' });
     expect(link).toHaveAttribute(
@@ -186,10 +181,8 @@ describe('Profile menu', () => {
 
   it('links the privacy policy and terms from settings', async () => {
     mockApi({ 'GET /api/me': [200, makeMe()] });
-    renderApp('/climb');
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/account');
+    const dialog = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     expect(dialog.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
       'href',
       '/privacy',
@@ -200,15 +193,13 @@ describe('Profile menu', () => {
     );
   });
 
-  it('opens Profile and settings, where you can rename yourself and pick a color', async () => {
+  it('renames you and picks a color on the Profile page', async () => {
     const fetchMock = mockApi({
       'GET /api/me': [200, makeMe()],
       'PATCH /api/me': (body) => [200, makeMe(body as object)],
     });
-    renderApp('/climb');
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/profile');
+    const dialog = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     const name = dialog.getByLabelText(/Your name/);
     expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
     await userEvent.clear(name);
@@ -227,10 +218,8 @@ describe('Profile menu', () => {
       'GET /api/me': [200, makeMe()],
       'PATCH /api/me': (body) => [200, makeMe(body as object)],
     });
-    renderApp('/climb');
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/profile');
+    const dialog = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     const field = dialog.getByLabelText(/Your two characters/);
     fireEvent.change(field, { target: { value: '👨‍👩‍👧‍👦🔥💪' } });
     expect(field).toHaveValue('👨‍👩‍👧‍👦🔥');
@@ -246,10 +235,8 @@ describe('Profile menu', () => {
       'GET /api/me': [200, makeMe()],
       'PATCH /api/me': (body) => [200, makeMe(body as object)],
     });
-    renderApp('/climb');
-    const menu = within(await openMenu());
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/profile');
+    const dialog = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     await userEvent.click(dialog.getByRole('button', { name: 'Pick any color' }));
     fireEvent.change(dialog.getByLabelText('Color code'), { target: { value: '#123456' } });
     await userEvent.click(dialog.getByRole('button', { name: 'Use this color' }));
@@ -257,6 +244,37 @@ describe('Profile menu', () => {
       const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
       expect(JSON.parse(String(call?.[1]?.body))).toEqual({ color: '#123456' });
     });
+  });
+
+  it('opens Profile and settings as a page, on Profile, with every section', async () => {
+    mockApi({ 'GET /api/me': [200, makeMe()] });
+    renderApp('/climb');
+    const menu = within(await openMenu());
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Profile and settings' }));
+    const page = within(await screen.findByRole('region', { name: 'Profile and settings' }));
+    expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeVisible();
+    expect(page.getByText('How your crew sees you')).toBeVisible();
+    const sections = within(page.getByRole('navigation', { name: 'Settings sections' }));
+    expect(sections.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Profile',
+      'Gyms',
+      'App',
+      'Your data',
+      'Account',
+    ]);
+    expect(sections.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(sections.getByRole('link', { name: 'Account' }));
+    // A new page, so the region is found again.
+    const account = within(await screen.findByRole('region', { name: 'Profile and settings' }));
+    expect(await account.findByRole('heading', { level: 2, name: 'Account' })).toBeVisible();
+    expect(account.getByText('Signed in as gabi@example.com')).toBeVisible();
+  });
+
+  it('sends an unknown section to Profile', async () => {
+    mockApi({ 'GET /api/me': [200, makeMe()] });
+    renderApp('/me/settings/nope');
+    const page = within(await screen.findByRole('region', { name: 'Profile and settings' }));
+    expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeVisible();
   });
 
   it('shows an uploaded picture instead of your characters', async () => {

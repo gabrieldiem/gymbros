@@ -241,10 +241,8 @@ describe('Deleting your own account', () => {
       'GET /api/me': [200, makeMe()],
       'POST /api/me/delete': [204, null],
     });
-    renderApp('/climb');
-    await userEvent.click(await screen.findByRole('button', { name: /^Your profile/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Profile and settings' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Profile and settings' }));
+    renderApp('/me/settings/account');
+    const dialog = within(await screen.findByRole('region', { name: 'Profile and settings' }));
     await userEvent.click(dialog.getByText('Delete account', { selector: 'summary' }));
     const remove = dialog.getByRole('button', { name: 'Delete account' });
     expect(remove).toBeDisabled();

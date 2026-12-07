@@ -210,7 +210,8 @@ test('put a gym on a real map and friends get a link to it', async ({ page }, te
   await logIn(page, 'santi', testInfo, 'offline');
   await setLanguage(page, 'EN');
   await page.goto('/me');
-  await page.getByRole('button', { name: 'Profile and settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
+  await page.getByRole('link', { name: 'Gyms' }).click();
   await page.getByRole('button', { name: 'Add a gym' }).click();
   const sheet = page.getByRole('dialog', { name: 'Add a gym' });
   await expect(sheet.locator('.leaflet-container')).toBeVisible();
@@ -231,7 +232,8 @@ test('put a gym on a real map and friends get a link to it', async ({ page }, te
   );
   await sheet.getByRole('button', { name: 'Save gym' }).click();
   await expect(page.getByRole('link', { name: 'Open Tolón in Google Maps' })).toBeVisible();
-  await expect(page.locator('#root')).toHaveAttribute('inert', '');
+  // Back on the Gyms page, which works again: no sheet is left open over it.
+  await expect(page.locator('#root')).not.toHaveAttribute('inert');
   await page.screenshot({ path: `${SCREENS}/gym-saved-${testInfo.project.name}.png` });
 });
 
