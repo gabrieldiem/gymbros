@@ -39,11 +39,21 @@ def test_past_weeks_layout_has_the_streak_then_a_break():
         past_weeks_layout(2, 3, 3)
 
 
-@pytest.mark.parametrize("key", list(PROTOTYPE))
+# One member per number of workouts this week (3, 2 and 1): Monday just after midnight is the edge,
+# with five minutes of this week to fit them in; Thursday is the ordinary case.
+MONDAY_JUST_AFTER_MIDNIGHT = datetime(2026, 11, 2, 3, 5, tzinfo=UTC)
+THURSDAY = datetime(2026, 11, 5, 21, 0, tzinfo=UTC)
+
+
 @pytest.mark.parametrize(
-    "now",
-    [datetime(2026, 11, 5, 21, 0, tzinfo=UTC), datetime(2026, 11, 2, 3, 5, tzinfo=UTC)],
-    ids=["thursday", "monday-just-after-midnight"],
+    ("key", "now"),
+    [
+        ("maxo", MONDAY_JUST_AFTER_MIDNIGHT),
+        ("gabi", MONDAY_JUST_AFTER_MIDNIGHT),
+        ("matex", MONDAY_JUST_AFTER_MIDNIGHT),
+        ("maxo", THURSDAY),
+    ],
+    ids=["maxo-monday", "gabi-monday", "matex-monday", "maxo-thursday"],
 )
 def test_plan_matches_the_prototype_numbers(key, now):
     stats = PROTOTYPE[key]

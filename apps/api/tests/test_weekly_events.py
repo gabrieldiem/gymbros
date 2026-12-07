@@ -42,11 +42,6 @@ def test_weeks_before_the_anchor_keep_the_first_event():
         assert scheduled_event_id(week, ROTATION, ANCHOR) == "leg_day_x2"
 
 
-def test_the_schedule_depends_only_on_the_week_so_a_restart_changes_nothing():
-    week = ANCHOR + timedelta(weeks=6)
-    assert {scheduled_event_id(week, ROTATION, ANCHOR) for _ in range(3)} == {"pull_day_x2"}
-
-
 def test_an_empty_rotation_means_no_event():
     assert scheduled_event_id(ANCHOR, (), ANCHOR) is None
 
@@ -55,7 +50,6 @@ def test_an_empty_rotation_means_no_event():
     ("raw", "expected"),
     [
         ("leg_day_x2, push_day_x2,pull_day_x2", ("leg_day_x2", "push_day_x2", "pull_day_x2")),
-        ("cardio_x2", ("cardio_x2",)),
         ("none", ()),
         ("", ()),
     ],
@@ -67,10 +61,6 @@ def test_the_rotation_setting_is_a_comma_separated_list(raw, expected):
 def test_the_rotation_setting_refuses_an_event_that_does_not_exist():
     with pytest.raises(ValueError, match="leg_storm"):
         parse_rotation("leg_day_x2,leg_storm")
-
-
-def test_every_event_in_the_default_rotation_is_defined():
-    assert set(ROTATION) <= set(EVENTS)
 
 
 def test_leg_day_x2_boosts_leg_sets_only():

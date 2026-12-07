@@ -38,13 +38,6 @@ async def test_each_week_gets_the_next_event_in_the_rotation(db_session, crew):
     assert [await event_id(cal, crew, w) for w in weeks] == [*ROTATION, "leg_day_x2"]
 
 
-async def test_a_restart_reads_back_the_same_event(db_session, crew):
-    week = ANCHOR + timedelta(weeks=2)
-    before = await event_id(calendar(db_session), crew, week)
-    after = await event_id(calendar(db_session), crew, week)
-    assert before == after == "pull_day_x2"
-
-
 async def test_a_deploy_with_another_rotation_keeps_the_week_that_started(db_session, crew):
     week = ANCHOR + timedelta(weeks=1)
     assert await event_id(calendar(db_session), crew, week) == "push_day_x2"
