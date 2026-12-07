@@ -5,6 +5,10 @@
   padding: calc(10px + var(--safe-top)) 18px calc(var(--nav-h) + 64px + var(--safe-bottom));
 }
 
+.main:focus {
+  outline: none;
+}
+
 .footer {
   margin-top: 40px;
 }

@@ -833,6 +833,7 @@ export const es = {
   vs_same: 'Mismo volumen que la última vez. La próxima, una rep más.',
   see_climb: 'Ver ATUS Climb',
   back_workout: 'Volver al entreno',
+  back_to_top: 'Volver arriba',
   training_now: 'Entrenando ahora',
   group_Chest: 'Pecho',
   group_Legs: 'Piernas',

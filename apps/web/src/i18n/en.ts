@@ -819,6 +819,7 @@ export const en = {
   vs_same: 'Same volume as last time. One more rep next time.',
   see_climb: 'See ATUS Climb',
   back_workout: 'Back to your workout',
+  back_to_top: 'Back to top',
   training_now: 'Training now',
   group_Chest: 'Chest',
   group_Legs: 'Legs',

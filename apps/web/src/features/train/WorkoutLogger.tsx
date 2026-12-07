@@ -155,7 +155,7 @@ export function WorkoutLogger(props: Props) {
       </p>
       <FormError error={finishError} />
       {/* Both stick above the dock while you scroll, and settle here at the end of the workout. */}
-      <div className={styles.finishBar}>
+      <div className={styles.finishBar} data-floats="finish-bar">
         <Button
           icon={Trash2}
           variant="ghost"

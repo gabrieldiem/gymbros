@@ -18,6 +18,8 @@ Five friends (Gabi, Santi, Maxo, Jose, Matex) train at the gym and want friendly
 
 Desktop (≥960 px) shows a side rail with Train as the primary button and the Quests sections nested under Quests. Mobile shows a floating dock with Train as the raised centre button, and a sticky section bar inside Quests. Achievements is also in the profile menu. The code and API call achievements `badge`; the UI says Achievements / Logros.
 
+On a long page, a small round **Back to top** button appears at the bottom right, only when it helps: more than a screen and a half down, and either on the way back up or at the bottom. Scrolling down hides it, so it never sits over what you're reading. It rises above the bar back to your workout and stays out of the logger, where Finish and Discard already float.
+
 ## Weekly goal
 
 - **Target: 3 workouts per week.** Exceeding it is allowed and rewarded.
