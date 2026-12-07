@@ -13,6 +13,10 @@ from services.errors import InvalidAvatarText
         ("👨‍👩‍👧‍👦", 1),  # family: four people joined
         ("🇦🇷🇪🇸", 2),  # flags: two regional indicators each
         ("1️⃣", 1),  # keycap: a variation selector and a combining mark
+        (
+            "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
+            1,
+        ),  # England: tag sequence
     ],
 )
 def test_counting_characters_as_a_person_does(text, expected):

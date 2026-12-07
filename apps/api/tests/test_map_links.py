@@ -1,5 +1,7 @@
 """Reading where a place is from the link someone copied out of a maps app."""
 
+from urllib.parse import urlencode
+
 import httpx
 import pytest
 
@@ -57,6 +59,7 @@ def test_anything_else_says_nothing(url):
     ("url", "ok"),
     [
         ("https://maps.app.goo.gl/abc", True),
+        ("https://g.co/kgs/abc", True),
         ("https://www.google.com.ar/maps", True),
         ("http://maps.app.goo.gl/abc", False),
         ("https://169.254.169.254/latest", False),
@@ -89,6 +92,19 @@ async def test_a_short_link_is_followed_to_where_it_goes():
 
 async def test_a_redirect_somewhere_else_isnt_followed():
     client, seen = _redirects("https://169.254.169.254/latest/meta-data")
+    assert await client.resolve("https://maps.app.goo.gl/abc") is None
+    assert seen == ["https://maps.app.goo.gl/abc"]
+
+
+async def test_googles_cookie_consent_page_is_skipped_for_the_link_inside_it():
+    target = "https://www.google.com/maps/place/Gym/@-34.5,-58.4,17z"
+    consent = "https://consent.google.com/m?" + urlencode({"continue": target})
+    client, seen = _redirects(consent)
+    assert await client.resolve("https://maps.app.goo.gl/abc") == target
+    assert not any("consent.google.com" in url for url in seen)
+    # The link inside has to be a maps link too.
+    sneaky = "https://consent.google.com/m?" + urlencode({"continue": "https://169.254.169.254/"})
+    client, seen = _redirects(sneaky)
     assert await client.resolve("https://maps.app.goo.gl/abc") is None
     assert seen == ["https://maps.app.goo.gl/abc"]
 
