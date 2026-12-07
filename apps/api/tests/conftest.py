@@ -15,7 +15,11 @@ load_dotenv()  # searches upward from this file: finds the repo-root .env, if an
 os.environ.setdefault("POSTGRES_PASSWORD", "gymbros")
 os.environ.setdefault("SESSION_SECRET", "test-session-secret-at-least-32-characters")
 os.environ["APP_ENV"] = "test"
-os.environ["POSTGRES_DB"] = os.getenv("TEST_POSTGRES_DB", "gymbros_test")
+# Under pytest-xdist each worker has its own database (gymbros_test_gw0, …), created and migrated
+# on first use, so workers never share rows, advisory locks or a migration.
+_WORKER = os.getenv("PYTEST_XDIST_WORKER")
+_TEST_DB = os.getenv("TEST_POSTGRES_DB", "gymbros_test")
+os.environ["POSTGRES_DB"] = f"{_TEST_DB}_{_WORKER}" if _WORKER else _TEST_DB
 os.environ["RUN_MIGRATIONS_ON_STARTUP"] = "false"
 # Forced so a developer's .env can never make the suite talk to Google or send real email.
 os.environ["DEV_LOGIN_ENABLED"] = "true"
@@ -57,7 +61,7 @@ def pytest_asyncio_loop_factories(config: pytest.Config, item: pytest.Item):
 
 
 async def _ensure_test_database() -> None:
-    """CREATE DATABASE gymbros_test on first run, through the server's maintenance database."""
+    """CREATE DATABASE for this run (or worker) the first time, through the maintenance database."""
     connection = await asyncpg.connect(
         host=settings.postgres_host,
         port=settings.postgres_port,

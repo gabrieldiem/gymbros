@@ -17,7 +17,8 @@ from db.migrate import run_migrations
 from dependencies import settings
 
 _INI = Path(__file__).resolve().parents[1] / "alembic.ini"
-_DB = "gymbros_migrate_test"
+# Named after this run's database, so parallel workers each get their own.
+_DB = f"{settings.postgres_db}_migrate"
 
 
 def _connect(database: str):
