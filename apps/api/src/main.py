@@ -9,6 +9,8 @@ from controller import general
 from dependencies import engine, logger, settings, run_digest_loop
 from routes import (
     admin,
+    agent,
+    api_keys,
     auth,
     avatars,
     catalog,
@@ -21,6 +23,7 @@ from routes import (
     feedback,
     gyms,
     steps,
+    mcp,
     me,
     notifications,
     places,
@@ -84,7 +87,10 @@ app.include_router(avatars.router, prefix="/api")
 app.include_router(whats_new.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(gyms.router, prefix="/api")
+app.include_router(api_keys.router, prefix="/api")
 app.include_router(me.router, prefix="/api")
+app.include_router(agent.router, prefix="/api")
+app.include_router(mcp.router, prefix="/api")
 app.include_router(crews.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
 app.include_router(workouts.router, prefix="/api")

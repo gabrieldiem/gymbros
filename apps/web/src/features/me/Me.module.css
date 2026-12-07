@@ -681,3 +681,88 @@
 .gymAdd {
   margin-top: 10px;
 }
+
+.agentKey {
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+.agentKeyText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.agentKeyText span {
+  overflow-wrap: anywhere;
+}
+
+.agentConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-bottom: 10px;
+}
+
+.agentConfirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.agentConfirm .destroy {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+}
+
+.agentForm,
+.agentReveal {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.agentReveal {
+  padding: 16px;
+  border: 1px solid var(--volt);
+  border-radius: var(--r-card);
+  background: var(--plate);
+}
+
+.agentReveal h4 {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.agentReveal p {
+  margin: 0;
+}
+
+.agentToken,
+.agentSnippet {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--steel);
+  border-radius: var(--r-control-sm);
+  background: var(--iron);
+  color: var(--chalk);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.agentToken {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.agentSnippet {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

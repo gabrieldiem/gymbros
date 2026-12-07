@@ -331,6 +331,16 @@ The avatar opens a menu with your profile, achievements, what's new, Profile and
 - **Settings, in the same sheet:** your gyms and language, downloading your data, and deleting your account and everything in it by typing your email.
 - **Your data:** Download my data gives you a JSON file with every finished session (its sets as logged, gym, day and what it paid), your PRs and your gyms. Photos appear as links, which need you signed in.
 - **Send feedback:** in the menu, an idea, a bug or anything else, up to 10 a day. Admins read it in the backoffice and it goes when the account goes.
+- **AI agents:** in settings, make a personal API key for an AI agent (Claude Code, Codex, Gemini CLI or anything that speaks MCP or HTTP) so it can read your training and log workouts and steps you describe in words. See below.
+
+## AI agents
+
+A member connects an agent with a personal API key, made in settings under AI agents.
+
+- **A key** has a name, can be read only or also log workouts and steps, and stops working after 30 days, 90 days, a year, or never (90 by default). Up to 10 per account, only after accepting the terms. It's shown once, with what to paste into Claude Code, Codex, Gemini CLI or any other client, and then only its last 4 characters. Revoking it cuts access on the next request; so does it expiring, or the terms changing until they're accepted again. Keys go with the account.
+- **What an agent can do:** see who it acts as, today and the days a workout can be logged for (the same as Change day); search the catalog in English or Spanish; read routines, stats, PRs, the climb and recent workouts; preview what a workout would pay; and, with a key that can write, log a workout that's already done or steps. A logged workout goes through the same path as one sent from a phone with no signal: scored by the server, posted to the feed, counted for the goal, quests and badges. An agent never sends points.
+- **Two ways in:** MCP at `/api/mcp` (what agents use) and plain HTTP under `/api/agent` (for scripts), both with the key as a Bearer token and described at `/api/docs`. Each key gets 120 requests a minute. A key opens nothing else in the API, and a signed-in session doesn't open these.
+- **Not yet:** agents can't edit or remove a workout, or save routines of your own (there are none in the app yet); they use the built-in routines and log what you did.
 
 ## Backoffice
 

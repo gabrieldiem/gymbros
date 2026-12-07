@@ -1,6 +1,7 @@
 """Every table module, imported here so Base.metadata is complete for Alembic."""
 
 from db.tables.admin_action import AdminAction
+from db.tables.api_key import ApiKey
 from db.tables.auth_session import AuthSession
 from db.tables.avatar import Avatar
 from db.tables.comment import Comment
@@ -28,6 +29,7 @@ from db.tables.workout_set import WorkoutSet
 
 __all__ = [
     "AdminAction",
+    "ApiKey",
     "AuthSession",
     "Avatar",
     "Comment",

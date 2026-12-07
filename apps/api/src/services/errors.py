@@ -231,3 +231,23 @@ class StepsEditExpired(DomainError):
 
 class TermsOutdated(DomainError):
     """The terms being accepted aren't the current ones (the app is out of date)."""
+
+
+class TermsNotAccepted(DomainError):
+    """The account hasn't accepted the current terms yet."""
+
+
+class TooManyApiKeys(DomainError):
+    """The account already has as many API keys as it can."""
+
+
+class ApiKeyNotFound(DomainError):
+    """No such API key on this account (revoked already, or someone else's)."""
+
+
+class ApiKeyReadOnly(DomainError):
+    """The key can read but not write."""
+
+
+class RateLimited(DomainError):
+    """Too many requests with one key in a short time."""
