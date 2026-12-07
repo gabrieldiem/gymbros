@@ -19,7 +19,8 @@ npm run e2e          # playwright test (needs the dev stack running)
 
 - Routing: React Router. The five tabs are `/climb`, `/crew`, `/train`, `/quests`, `/me`.
 - Server state: TanStack Query. Every API call goes through `src/api/` (a typed client plus one hook per endpoint). Components never call `fetch` directly.
-- Live feel: `refetchInterval` on standings, feed and notifications (20 s while the tab is visible).
+- Live feel: polling, through `liveInterval`, on standings, feed and notifications (20 s while the tab is visible).
+- Charts are hand-built SVG that follow the `dataviz` skill (one series, hover and focus tooltips, a table for screen readers). No chart library.
 - Styling: plain CSS with the custom properties from `src/styles/tokens.css` and CSS Modules per component. No UI kit, no Tailwind.
 - Fonts: Barlow Condensed (display numbers, headings) and Barlow (everything else).
 - PWA: manifest plus a service worker that caches the app shell (`vite-plugin-pwa`).
@@ -41,4 +42,5 @@ npm run e2e          # playwright test (needs the dev stack running)
 - Components stay small and presentational. Data fetching lives in the hooks in `src/api/`.
 - Every data screen uses `QueryState` (or `LoadingBlock` / `ErrorBlock`) so loading, empty and error states are consistent.
 - Don't recompute game rules in the client. Show what the API returns. Optimistic UI is fine for reactions and comments, never for points.
-- After any UI change, take a Playwright screenshot at 390×844 and look at it before committing.
+- After any UI change, take a Playwright screenshot at 390×844 and look at it before committing. A PR with a UI change carries before and after screenshots (see the root CLAUDE.md).
+- A bar that floats over the page marks itself with `data-floats`, so the Back to top button can move above it or keep away from it (`components/scrollTop.ts`).
