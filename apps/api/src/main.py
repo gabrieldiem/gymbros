@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from access_log import hide_secret_queries
 from controller import general
 from dependencies import engine, logger, settings, run_digest_loop
 from routes import (
@@ -52,6 +53,8 @@ async def lifespan(_app: FastAPI):
     logger.info("Shutting down gymbros-api...")
     await engine.dispose()
 
+
+hide_secret_queries()
 
 # Docs under /api, so the nginx and Vite proxies reach them like any other route.
 _DOCS = settings.api_docs_enabled

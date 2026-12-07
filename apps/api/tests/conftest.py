@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -25,7 +26,7 @@ os.environ["PUBLIC_URL"] = "https://app.example.com"
 os.environ["ADMIN_EMAILS"] = "boss@example.com, Second@Example.com"
 
 # pylint: disable=wrong-import-position,redefined-outer-name
-from typing import AsyncIterator  # noqa: E402
+from typing import AsyncIterator, Iterator  # noqa: E402
 
 import asyncpg  # noqa: E402
 import pytest  # noqa: E402
@@ -35,6 +36,7 @@ from alembic.config import Config as AlembicConfig  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession  # noqa: E402
 
+from clock import reset_clock, start_clock_at  # noqa: E402
 from dependencies import engine, get_session, settings  # noqa: E402
 from main import app  # noqa: E402
 
@@ -77,6 +79,47 @@ def _migrate_test_database() -> None:
     config = AlembicConfig(str(_ALEMBIC_INI))
     config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
     command.upgrade(config, "head")
+
+
+# A Wednesday at 15:00 UTC, noon in Buenos Aires.
+_WEDNESDAY = datetime(2026, 1, 7, 15, tzinfo=UTC)
+
+
+def mid_week_near(moment: datetime) -> datetime:
+    """The Wednesday 15:00 UTC nearest `moment`: at least two days from where any crew week
+    starts or ends, whatever the crew's time zone, and never more than 3.5 days from the
+    database's own now(), which column defaults read and the suite can't move."""
+    return _WEDNESDAY + timedelta(weeks=round((moment - _WEDNESDAY) / timedelta(weeks=1)))
+
+
+@pytest.fixture(scope="session")
+def clock_start() -> datetime:
+    """Where every test's clock starts. TEST_CLOCK_START (ISO 8601 with an offset) pins it, to
+    run the suite as if it were another moment, such as the one a failure happened at."""
+    pinned = os.getenv("TEST_CLOCK_START")
+    if not pinned:
+        return mid_week_near(datetime.now(UTC))
+    moment = datetime.fromisoformat(pinned)
+    if moment.tzinfo is None:
+        raise ValueError("TEST_CLOCK_START needs an offset, like 2026-12-09T12:00:00-03:00")
+    return moment
+
+
+class Clock:
+    """The app's clock in a test: it starts at clock_start and ticks like the real one."""
+
+    def at(self, moment: datetime) -> None:
+        """Move it, so the test runs as if it were `moment` (keeps ticking from there)."""
+        start_clock_at(moment)
+
+
+@pytest.fixture(autouse=True)
+def clock(clock_start: datetime) -> Iterator[Clock]:
+    """Every test runs mid-week, not at the real time, so none depends on when the suite runs
+    (two broke at the edges of a crew week and stopped deploys). Move it with clock.at()."""
+    start_clock_at(clock_start)
+    yield Clock()
+    reset_clock()
 
 
 @pytest.fixture(scope="session")

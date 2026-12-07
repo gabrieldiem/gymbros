@@ -189,6 +189,8 @@ test('invite limits: an admin sets a custom code with one use, then the link joi
   browser,
   page,
 }, testInfo) => {
+  // Three sign-ins, two of them new accounts that accept the terms first: ~17 s on its own.
+  test.slow();
   const stamp = Date.now().toString(36).toUpperCase().slice(-6);
   const code = `T${stamp}${testInfo.project.name === 'mobile' ? 'M' : 'D'}`;
   await page.goto('/login');
@@ -216,6 +218,10 @@ test('invite limits: an admin sets a custom code with one use, then the link joi
     await visitor.goto('/login');
     await visitor.getByLabel('Email').fill(`${name}-${code.toLowerCase()}@example.com`);
     await visitor.getByRole('button', { name: /Log in|Entrar/ }).click();
+    // A new account accepts the terms before anything else, then has no crew yet.
+    await expect(visitor).toHaveURL(/\/accept$/);
+    await visitor.getByRole('checkbox').check();
+    await visitor.getByRole('button', { name: 'Accept and continue' }).click();
     await expect(visitor).toHaveURL(/\/join$/);
     await visitor.goto(`/invite/${code.toLowerCase()}`);
     return { context, visitor };
