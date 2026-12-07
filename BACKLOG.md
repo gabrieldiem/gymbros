@@ -33,7 +33,6 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 - [ ] `GYM-97` **Run the e2e suite in CI** (infra, M): `make e2e` only runs locally, so GYM-94 went unnoticed for a day. Start the stack in `test.yml` and run Playwright on pull requests. _Added 2026-12-07_
 - [ ] `GYM-95` **Remove stale pylint suppressions and fail on new ones** (api, S): about 70 `# pylint: disable=` comments no longer suppress anything under the pyproject limits, and would hide a real violation if that code grows. Remove them, then turn on `useless-suppression` with `fail-on`. _Added 2026-12-06_
-- [ ] `GYM-94` **Invite-limits e2e doesn't accept the terms** (web, S): `tests/e2e/smoke.spec.ts` "invite limits…" fails on both viewports since the terms gate: the new visitor lands on `/accept`, not `/join`. _Added 2026-12-06_
 - [ ] `GYM-91` **Navbar indicator e2e is flaky under full-suite load** (web, S): `tests/e2e/smoke.spec.ts` "navbar: the indicator…" failed once in a full `make e2e` run (2.4 px off after a full load of /quests/achievements) and passed 8 of 8 alone. Likely placed before web fonts settle; `useSlidingIndicator` should re-measure on `document.fonts.ready`. _Added 2026-11-22_
 - [ ] `GYM-43` **Retire the prototype** (docs, S): `docs/prototype/index.html` no longer matches the app and PRODUCT.md wins. Stop calling it the source of truth in CLAUDE.md, apps/web/CLAUDE.md, DESIGN.md and the skills, then delete it (GYM-90 folded in). _Added 2026-10-31_
 - [ ] `GYM-45` **Clear the dev-tool npm audit findings** (web, S): 14 findings (1 critical cross-spawn) in eslint and vite-plugin-pwa only; `--omit=dev` is clean. `npm audit fix` resolves them without breaking changes; then lint, test and build. _Added 2026-10-31_
@@ -45,6 +44,7 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 Move items here with the date and the commit or PR that closed them.
 
+- [x] `GYM-94` **Invite-limits e2e doesn't accept the terms**: both new visitors accept the terms on `/accept` before `/join`, and the test gets the slow budget for its three sign-ins. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-96` **Run the API tests at a fixed clock**: every test starts on the Wednesday 15:00 UTC nearest the real time (mid-week in any time zone, close to Postgres `now()`), the `clock` fixture moves it per test and `TEST_CLOCK_START` replays a moment; the week-edge workarounds are gone. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-74` **API access log keeps Google sign-in codes**: uvicorn's and nginx's access logs hide the query string of the Google callback and unsubscribe links (and the referer that carries one); the deploy smoke test checks no code reaches either log. Closed 2026-12-07 on chore/backlog-73-74-94-96.
 - [x] `GYM-73` **nginx drops security headers on the app shell**: every location merges the server's headers (`add_header_inherit merge`), and the deploy smoke test checks the app shell can't be framed. Closed 2026-12-07 on chore/backlog-73-74-94-96.
