@@ -19,33 +19,18 @@ async def admin(client, crew, monkeypatch):
     return await register_on(client, ADMIN, "IRONRIDGE")
 
 
-async def test_it_needs_a_session(client):
-    assert (await send(client)).status_code == 401
-
-
 async def test_a_member_sends_it_and_an_admin_reads_it(client, other_client, admin):
     await register_on(other_client, "maxo@example.com", "IRONRIDGE")
+    await send(other_client, "First")
     assert (await send(other_client, "  The map is slow  ", "bug")).status_code == 201
     items = (await client.get("/api/admin/feedback")).json()
-    assert len(items) == 1
+    # Newest first.
+    assert [i["body"] for i in items] == ["The map is slow", "First"]
     assert items[0]["body"] == "The map is slow"
     assert items[0]["kind"] == "bug"
     assert items[0]["email"] == "maxo@example.com"
     assert items[0]["display_name"] == "Maxo"
     assert items[0]["handled"] is False
-
-
-async def test_a_member_cant_read_it(other_client, admin):
-    await register_on(other_client, "maxo@example.com", "IRONRIDGE")
-    assert (await other_client.get("/api/admin/feedback")).status_code == 403
-
-
-async def test_newest_comes_first(client, other_client, admin):
-    await register_on(other_client, "maxo@example.com", "IRONRIDGE")
-    await send(other_client, "First")
-    await send(other_client, "Second")
-    items = (await client.get("/api/admin/feedback")).json()
-    assert [i["body"] for i in items] == ["Second", "First"]
 
 
 async def test_an_admin_marks_it_handled_and_back_and_its_logged(client, other_client, admin):

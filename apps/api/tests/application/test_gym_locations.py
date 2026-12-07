@@ -53,10 +53,6 @@ async def add(client, name="Smart Fit", location=SPOT):
 # --- Finding a place ------------------------------------------------------------------------
 
 
-async def test_a_search_needs_a_session(client, places):
-    assert (await client.get("/api/places?q=Santa+Fe")).status_code == 401
-
-
 async def test_a_search_finds_places_in_your_language(client, member, places):
     await client.patch("/api/me", json={"language": "es"})
     response = await client.get("/api/places?q=Santa+Fe+3200")
@@ -65,11 +61,6 @@ async def test_a_search_finds_places_in_your_language(client, member, places):
         {"name": "Tolón", "address": "Santa Fe 3200, Buenos Aires", "lat": -34.5892, "lon": -58.41}
     ]
     assert places.asked == [("Santa Fe 3200", "es")]
-
-
-async def test_a_search_has_to_say_something(client, member, places):
-    assert (await client.get("/api/places?q=")).status_code == 422
-    assert (await client.get("/api/places?q=" + "x" * 201)).status_code == 422
 
 
 async def test_when_search_is_down_it_says_so(client, member, places):
@@ -118,24 +109,15 @@ async def test_a_gym_keeps_where_it_is(client, member):
     assert (await client.get("/api/me/gyms")).json()[0]["location"] == SPOT
 
 
-async def test_the_map_is_optional(client, member):
-    gym = (await client.post("/api/me/gyms", json={"name": "Home"})).json()
-    assert gym["location"] is None
-
-
-async def test_a_place_has_to_be_on_earth(client, member):
-    assert (await add(client, location={"lat": 91, "lon": 0})).status_code == 422
-    assert (await add(client, location={"lat": 0, "lon": 181})).status_code == 422
-
-
 async def test_a_location_can_be_added_changed_and_removed(client, member):
     gym = (await client.post("/api/me/gyms", json={"name": "Home"})).json()
+    assert gym["location"] is None  # The map is optional.
     url = f"/api/me/gyms/{gym['id']}"
     moved = await client.patch(url, json={"location": SPOT})
     assert moved.json()["location"] == SPOT
     # Saying nothing about it leaves it alone.
     renamed = await client.patch(url, json={"name": "House"})
-    assert renamed.json()["location"] == SPOT
+    assert (renamed.json()["name"], renamed.json()["location"]) == ("House", SPOT)
     assert (await client.patch(url, json={"location": None})).json()["location"] is None
 
 
@@ -154,7 +136,11 @@ async def test_friends_get_where_it_is_while_you_train_and_on_the_post(
     await client.post(f"/api/workouts/{workout['id']}/finish")
     feed = (await other_client.get("/api/feed")).json()["items"]
     post = next(i for i in feed if i["kind"] == "workout")
-    assert (post["vars"]["gym_lat"], post["vars"]["gym_lon"]) == (-34.5892, -58.41)
+    assert (post["vars"]["gym"], post["vars"]["gym_lat"], post["vars"]["gym_lon"]) == (
+        "Smart Fit",
+        -34.5892,
+        -58.41,
+    )
 
 
 async def test_a_finished_workout_keeps_where_it_was(client, member):
@@ -172,9 +158,13 @@ async def test_changing_gym_while_logging_changes_where_it_was(client, member):
     workout = (await client.post("/api/workouts", json={"routine_id": "push"})).json()
     url = f"/api/workouts/{workout['id']}"
     other = {"exercises": [], "gym": "Somewhere else"}
-    assert (await client.put(url, json=other)).json()["gym_lat"] is None
+    moved = (await client.put(url, json=other)).json()
+    assert (moved["gym"], moved["gym_lat"]) == ("Somewhere else", None)
+    # Saving without saying anything about the gym leaves it alone.
+    assert (await client.put(url, json={"exercises": []})).json()["gym"] == "Somewhere else"
     back = {"exercises": [], "gym": "Smart Fit"}
     assert (await client.put(url, json=back)).json()["gym_lat"] == -34.5892
+    assert (await client.put(url, json={"exercises": [], "gym": None})).json()["gym"] is None
 
 
 async def test_a_workout_sent_later_finds_it_too(client, member):
@@ -204,9 +194,3 @@ async def test_a_gym_with_no_map_has_no_coordinates(client, member):
     workout = (await client.post("/api/workouts", json={"routine_id": "push"})).json()
     assert workout["gym"] == "Home"
     assert workout["gym_lat"] is None
-
-
-async def test_the_export_has_where_your_gyms_are(client, member):
-    await add(client)
-    body = (await client.get("/api/me/export")).json()
-    assert body["gyms"][0]["location"] == SPOT

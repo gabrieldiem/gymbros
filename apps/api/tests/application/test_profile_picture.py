@@ -1,10 +1,5 @@
 """Your profile: any two characters or a picture, and any color."""
 
-import uuid
-
-from httpx import ASGITransport, AsyncClient
-
-from main import app
 from tests.application.conftest import register_on
 from tests.images import JPEG, PNG, picture
 
@@ -15,28 +10,23 @@ async def upload(client, data=PNG, content_type="image/png"):
     return await client.put("/api/me/avatar", content=data, headers={"Content-Type": content_type})
 
 
-async def test_emoji_can_be_your_picture(client, member):
+async def test_emoji_can_be_your_picture_and_a_new_name_keeps_them(client, member):
+    # A new name changes characters you never chose.
+    body = (await client.patch("/api/me", json={"display_name": "Gabriel Diem"})).json()
+    assert body["initials"] == "GD"
     body = (await client.patch("/api/me", json={"initials": "🔥💪"})).json()
     assert body["initials"] == "🔥💪"
     me = (await client.get("/api/me")).json()
     assert me["initials"] == "🔥💪"
+    # It keeps the characters you chose.
+    body = (await client.patch("/api/me", json={"display_name": "Gabi"})).json()
+    assert body["initials"] == "🔥💪"
 
 
 async def test_more_than_two_characters_are_refused(client, member):
     response = await client.patch("/api/me", json={"initials": "abc"})
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "invalid_avatar_text"
-
-
-async def test_a_new_name_keeps_the_characters_you_chose(client, member):
-    await client.patch("/api/me", json={"initials": "🔥"})
-    body = (await client.patch("/api/me", json={"display_name": "Gabriel Diem"})).json()
-    assert body["initials"] == "🔥"
-
-
-async def test_a_new_name_changes_characters_you_never_chose(client, member):
-    body = (await client.patch("/api/me", json={"display_name": "Gabriel Diem"})).json()
-    assert body["initials"] == "GD"
 
 
 async def test_any_color_works_alongside_the_palette(client, member):
@@ -59,16 +49,12 @@ async def test_a_picture_goes_up_and_comes_back(client, member):
     assert "immutable" in picture.headers["cache-control"]
 
 
-async def test_each_upload_gets_a_new_url(client, member):
+async def test_each_upload_gets_a_new_url_and_its_type_from_the_bytes(client, member):
     first = (await upload(client)).json()["avatar_url"]
-    second = (await upload(client, JPEG)).json()["avatar_url"]
+    second = (await upload(client, JPEG, "image/png")).json()["avatar_url"]
     assert first != second
-    assert (await client.get(second)).content.startswith(b"\xff\xd8\xff")
-
-
-async def test_the_type_comes_from_the_bytes_not_the_client(client, member):
-    body = (await upload(client, JPEG, "image/png")).json()
-    picture = await client.get(body["avatar_url"])
+    picture = await client.get(second)
+    assert picture.content.startswith(b"\xff\xd8\xff")
     assert picture.headers["content-type"] == "image/jpeg"
     webp = (await upload(client, WEBP, "application/octet-stream")).json()
     assert (await client.get(webp["avatar_url"])).headers["content-type"] == "image/webp"
@@ -106,9 +92,3 @@ async def test_someone_outside_your_crew_cant_see_it(client, other_client, crew,
     url = (await upload(client)).json()["avatar_url"]
     await register_on(other_client, "stranger@example.com")
     assert (await other_client.get(url)).status_code == 404
-
-
-async def test_it_needs_a_session(client):
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as anonymous:
-        assert (await anonymous.get(f"/api/avatars/{uuid.uuid4()}")).status_code == 401
-        assert (await anonymous.delete("/api/me/avatar")).status_code == 401

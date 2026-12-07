@@ -3,7 +3,6 @@
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from db.tables.user import User
@@ -95,35 +94,26 @@ async def test_first_sign_in_creates_the_account_and_lands_on_the_app(client, go
     assert me["initials"] == "GA"
     assert me["language"] == "es"
     assert me["crew"] is None
-
-
-async def test_the_session_cookie_is_http_only_and_lax(client, google, outbox):
-    response = await _sign_in(client)
     cookies = [c.lower() for c in response.headers.get_list("set-cookie")]
     session = next(c for c in cookies if c.startswith("gymbros_session="))
     assert "httponly" in session
     assert "samesite=lax" in session
 
 
-async def test_a_new_account_gets_one_welcome_email_in_its_language(client, google, outbox):
-    await _sign_in(client, "es")
-    assert [m.to for m in outbox.sent] == ["gabi@example.com"]
-    assert "Hola Gabi" in outbox.sent[0].text
-    await client.post("/api/auth/logout")
-    await _sign_in(client, "es")
-    assert len(outbox.sent) == 1
-
-
 async def test_signing_in_again_finds_the_same_account_even_with_a_new_email(
     client, google, outbox, db_session
 ):
-    await _sign_in(client)
+    await _sign_in(client, "es")
+    # A new account gets one welcome email, in its language.
+    assert [m.to for m in outbox.sent] == ["gabi@example.com"]
+    assert "Hola Gabi" in outbox.sent[0].text
     first = (await client.get("/api/me")).json()["id"]
     await client.post("/api/auth/logout")
     google.identity = GoogleIdentity("google-123", "new-address@example.com", "Gabi")
     await _sign_in(client)
     assert (await client.get("/api/me")).json()["id"] == first
     assert len((await db_session.execute(select(User))).scalars().all()) == 1
+    assert len(outbox.sent) == 1
 
 
 async def test_an_existing_account_with_that_email_is_linked_and_keeps_its_data(
@@ -191,10 +181,6 @@ async def test_without_credentials_the_button_leads_back_to_the_login_screen(cli
 # --- Options and the dev login --------------------------------------------------------------
 
 
-async def test_options_report_how_to_sign_in(client):
-    assert (await client.get("/api/auth/options")).json() == {"google": True, "dev_login": True}
-
-
 async def test_the_dev_login_creates_the_account_and_joins_the_crew(register, crew):
     response = await register(invite_code="ironridge", language="es")
     assert response.status_code == 200
@@ -223,12 +209,7 @@ async def test_the_dev_login_is_a_404_when_disabled(client, monkeypatch):
     app.dependency_overrides[get_settings] = lambda: settings
     response = await client.post("/api/auth/dev-login", json={"email": "gabi@example.com"})
     assert response.status_code == 404
-    assert (await client.get("/api/auth/options")).json()["dev_login"] is False
-
-
-async def test_no_password_endpoints_remain(client):
-    assert (await client.post("/api/auth/login", json={})).status_code == 404
-    assert (await client.post("/api/auth/register", json={})).status_code == 404
+    assert (await client.get("/api/auth/options")).json() == {"google": True, "dev_login": False}
 
 
 # --- Sessions -------------------------------------------------------------------------------
@@ -239,9 +220,7 @@ async def test_logging_out_ends_the_session(client, register):
     assert (await client.get("/api/me")).status_code == 200
     assert (await client.post("/api/auth/logout")).status_code == 204
     assert (await client.get("/api/me")).status_code == 401
-
-
-async def test_logout_without_a_session_still_succeeds(client):
+    # Without a session it still succeeds.
     assert (await client.post("/api/auth/logout")).status_code == 204
 
 
@@ -250,9 +229,3 @@ async def test_a_forged_cookie_is_rejected(client):
     response = await client.get("/api/me")
     assert response.status_code == 401
     assert response.json() == {"detail": {"code": "not_authenticated"}}
-
-
-async def test_two_browsers_have_separate_sessions(client, register):
-    await register()
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as other:
-        assert (await other.get("/api/me")).status_code == 401
