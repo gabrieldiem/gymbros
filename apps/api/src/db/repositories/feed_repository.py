@@ -33,6 +33,22 @@ class FeedRepository:
             .limit(1)
         )
 
+    async def delete_workout_post(self, workout_id: uuid.UUID) -> None:
+        """Take down a deleted workout's post, and whatever was said under it."""
+        await self._session.execute(
+            delete(FeedItem).where(FeedItem.workout_id == workout_id, FeedItem.kind == "workout")
+        )
+
+    async def delete_badge_post(self, actor_id: uuid.UUID, badge_id: str) -> None:
+        """Take down the post of a badge the member no longer has."""
+        await self._session.execute(
+            delete(FeedItem).where(
+                FeedItem.actor_id == actor_id,
+                FeedItem.kind == "badge",
+                FeedItem.vars["badge"].astext == badge_id,
+            )
+        )
+
     async def get(self, item_id: uuid.UUID) -> FeedItem | None:
         """The feed item, if any."""
         return await self._session.get(FeedItem, item_id)

@@ -84,6 +84,7 @@ from services.session_tokens import SessionTokens
 from services.steps_service import StepRules, StepsService
 from services.welcome_email import EmailSender, GameNumbers
 from services.workout_editor import WorkoutEditor
+from services.workout_remover import WorkoutRemover
 from services.training_now_service import TrainingNowService
 from services.workout_finisher import WorkoutFinisher
 from services.workout_photo_service import WorkoutPhotoService
@@ -357,6 +358,11 @@ def build_activity_service(session: AsyncSession) -> ActivityService:
     )
 
 
+def idle_after() -> timedelta:
+    """How long a workout can go with nothing logged before it counts as left open."""
+    return timedelta(hours=settings.game_idle_workout_hours)
+
+
 def get_workout_service(session: AsyncSession = DB_SESSION) -> WorkoutService:
     """FastAPI dependency provider for WorkoutService."""
     return WorkoutService(
@@ -368,6 +374,7 @@ def get_workout_service(session: AsyncSession = DB_SESSION) -> WorkoutService:
         activity=build_activity_service(session),
         past_workout_days=settings.game_past_workout_days,
         gyms=GymRepository(session),
+        idle_after=idle_after(),
     )
 
 
@@ -384,6 +391,7 @@ def build_climb_service(session: AsyncSession) -> ClimbService:
             "week": CampScale.linear(week_step, settings.game_rank_count),
         },
         weekly_target=settings.game_weekly_target,
+        idle_after=idle_after(),
     )
 
 
@@ -409,6 +417,7 @@ def get_workout_finisher(
         now=utc_now,
         activity=build_activity_service(session),
         bonus=build_bonus_service(session),
+        idle_after=idle_after(),
     )
 
 
@@ -430,6 +439,24 @@ def get_workout_editor(
         bonus=build_bonus_service(session),
         window=timedelta(days=settings.game_edit_workout_days),
         now=utc_now,
+    )
+
+
+def get_workout_remover(
+    session: AsyncSession = DB_SESSION,
+    editor: WorkoutEditor = Depends(get_workout_editor),
+) -> WorkoutRemover:
+    """FastAPI dependency provider for WorkoutRemover."""
+    return WorkoutRemover(
+        editor,
+        (
+            WorkoutRepository(session),
+            PointEventRepository(session),
+            PersonalRecordRepository(session),
+            FeedRepository(session),
+        ),
+        build_quest_service(session),
+        build_badge_service(session),
     )
 
 
@@ -462,7 +489,7 @@ def get_training_now_service(
     session: AsyncSession = DB_SESSION,
 ) -> TrainingNowService:
     """FastAPI dependency provider for TrainingNowService."""
-    return TrainingNowService(WorkoutRepository(session))
+    return TrainingNowService(WorkoutRepository(session), utc_now, idle_after())
 
 
 def get_feed_service(session: AsyncSession = DB_SESSION) -> FeedService:
@@ -694,6 +721,7 @@ async def get_agent_tools(
     session: AsyncSession = DB_SESSION,
     workouts: WorkoutService = Depends(get_workout_service),
     finisher: WorkoutFinisher = Depends(get_workout_finisher),
+    remover: WorkoutRemover = Depends(get_workout_remover),
 ) -> AgentTools:
     """What the key can do, for its member. Raises NotInCrew (→ 403) before they join a crew."""
     crew = await CrewRepository(session).get_crew_of(access.user.id)
@@ -702,6 +730,7 @@ async def get_agent_tools(
     services = AgentServices(
         workouts=workouts,
         finisher=finisher,
+        remover=remover,
         stats=get_me_stats_service(session),
         climb=build_climb_service(session),
         steps=get_steps_service(session),

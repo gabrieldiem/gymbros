@@ -78,9 +78,9 @@ class WorkoutEditor:
     async def edit(self, member: Member, workout_id: uuid.UUID, changes: WorkoutChanges) -> None:
         """Apply the changes and rescore. Two edits at once can't both replace the points."""
         await self._events.lock(f"edit:{workout_id}")
-        workout = await self._own_finished(member, workout_id)
+        workout = await self.own_finished(member, workout_id)
         paid = await self._events.for_workout(workout.id)
-        logged_at = self._check_window(workout, paid)
+        logged_at = self.check_window(workout, paid)
         kept = [self._copy(event) for event in paid if event.key in _KEPT_KEYS]
         before = await self._climb.totals(member)
         exercises = {row.exercise_id for row in workout.sets}
@@ -95,13 +95,34 @@ class WorkoutEditor:
         await self._rows.save(workout)
         await self._update_post(member, workout, score, count, before, bonus)
 
-    async def _own_finished(self, member: Member, workout_id: uuid.UUID) -> Workout:
+    async def rescore(self, member: Member, workout: Workout) -> None:
+        """Work a workout's own lines out again, because one logged before it went away. Its
+        bonuses stay, and so does its post, which only shows the new points. The caller settles
+        PRs: the sets haven't changed, so neither has who holds them."""
+        await self._events.lock(f"edit:{workout.id}")
+        paid = await self._events.for_workout(workout.id)
+        logged_at = min((event.created_at for event in paid), default=None)
+        if logged_at is None:
+            return
+        kept = [self._copy(event) for event in paid if event.key in _KEPT_KEYS]
+        earlier = await self._earlier(await self._others(member, workout), logged_at)
+        await self._events.delete_for_workout(workout.id)
+        score, _ = await self._score(member, workout, earlier, strict=False)
+        await self._store(member, workout, score, kept, logged_at)
+        workout.points = sum(e.points for e in await self._events.for_workout(workout.id))
+        await self._rows.save(workout)
+        post = await self._feed.workout_post(workout.id)
+        if post is not None:
+            post.vars = {**post.vars, "points": workout.points}
+
+    async def own_finished(self, member: Member, workout_id: uuid.UUID) -> Workout:
+        """The member's own workout, finished."""
         workout = await self._rows.get(workout_id)
         if workout is None or workout.user_id != member.user.id or workout.finished_at is None:
             raise WorkoutNotFound(str(workout_id))
         return workout
 
-    def _check_window(self, workout: Workout, paid: Sequence[PointEvent]) -> datetime:
+    def check_window(self, workout: Workout, paid: Sequence[PointEvent]) -> datetime:
         """When it was logged, which a past day's own date doesn't say: when its points arrived."""
         logged_at = min((event.created_at for event in paid), default=None)
         if logged_at is None or self._now() > logged_at + self._window:
@@ -141,7 +162,7 @@ class WorkoutEditor:
         return [w for w in others if w.id in logged and logged[w.id] < logged_at]
 
     async def _score(
-        self, member: Member, workout: Workout, earlier: list[Workout]
+        self, member: Member, workout: Workout, earlier: list[Workout], strict: bool = True
     ) -> tuple[ScoreResult, int]:
         moment = workout.finished_at
         assert moment is not None
@@ -149,17 +170,17 @@ class WorkoutEditor:
         count = sum(1 for other in earlier if other.week_start == this_week)
         week = replace(await self._context.week(member, moment), workouts_before=count)
         history = await self._context.history(member, workout, moment, before=moment)
-        bests = self._best_records(earlier)
+        bests = self.best_records(earlier)
         history = replace(
             history, personal_records={key: held[0].e1rm for key, held in bests.items()}
         )
         log = to_workout_log(workout, self._catalog)
         score = score_workout(log, history, week, self._rules)
-        if not score.line_items:
+        if strict and not score.line_items:
             raise nothing_to_pay(log, workout.id)
         return score, count + (1 if score.completed_sets else 0)
 
-    def _best_records(self, workouts: list[Workout]) -> dict[str, tuple[RecordSet, Workout]]:
+    def best_records(self, workouts: list[Workout]) -> dict[str, tuple[RecordSet, Workout]]:
         """The best set per exercise across these workouts, and the workout that holds it."""
         best: dict[str, tuple[RecordSet, Workout]] = {}
         for workout in workouts:
@@ -207,7 +228,7 @@ class WorkoutEditor:
         """Each PR this could touch goes to whichever workout now holds the best set. One set by
         another workout stays unless this one beats it."""
         stored = {r.exercise_id: r for r in await self._records.for_user(member.user.id)}
-        winners = self._best_records([*others, workout])
+        winners = self.best_records([*others, workout])
         now_here = {row.exercise_id for row in workout.sets}
         held_here = {key for key, row in stored.items() if row.workout_id == workout.id}
         for exercise_id in exercises | now_here | held_here:

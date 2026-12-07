@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/context';
 import { formatDay } from '../../i18n/formatDay';
 import { formatElapsed } from './format';
 import { GymSelect } from './GymSelect';
+import { LeftOpenSheet } from './LeftOpenSheet';
 import { PastDaySheet } from './PastDaySheet';
 import { useWorkoutDraft, type Draft } from './useWorkoutDraft';
 import { WorkoutExercises } from './WorkoutExercises';
@@ -25,6 +26,8 @@ type Props = {
   discarding: boolean;
   onFinish: (flush: () => Promise<void>, draft: Draft) => void;
   onDiscard: () => void;
+  /** Carry on with a workout left open: its clock starts again. */
+  onResume: () => void;
 };
 
 function useElapsed(startedAt: string): string {
@@ -56,7 +59,17 @@ function nthText(t: ReturnType<typeof useI18n>['t'], week: Week | undefined): st
 }
 
 export function WorkoutLogger(props: Props) {
-  const { workout, catalog, week, finishing, finishError, discarding, onFinish, onDiscard } = props;
+  const {
+    workout,
+    catalog,
+    week,
+    finishing,
+    finishError,
+    discarding,
+    onFinish,
+    onDiscard,
+    onResume,
+  } = props;
   const { t, n, lang } = useI18n();
   const { draft, update, livePoints, status, flush } = useWorkoutDraft(workout);
   const past = draft.performed_on;
@@ -64,6 +77,8 @@ export function WorkoutLogger(props: Props) {
   const elapsed = useElapsed(workout.started_at);
   const gain = usePointsGain(livePoints);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Asked once, when you come back to a workout left open, not while you're logging in it.
+  const [leftOpen, setLeftOpen] = useState(() => Boolean(workout.idle) && !workout.local);
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
   // A workout started with no signal has no week of its own from the server: this week's, then.
   const event = workout.weekly_event ?? week?.event ?? null;
@@ -91,7 +106,8 @@ export function WorkoutLogger(props: Props) {
                 t('past_for', { day: formatDay(lang, past) })
               ) : (
                 <>
-                  <span role="timer">{elapsed}</span>
+                  {/* Its clock means nothing until it's picked up again. */}
+                  {workout.idle ? t('left_open_bar') : <span role="timer">{elapsed}</span>}
                   {stretchOnly ? `, ${t('stretch_only')}` : nthText(t, week)}
                 </>
               )}
@@ -138,15 +154,18 @@ export function WorkoutLogger(props: Props) {
         {status === 'saving' ? t('saving') : status === 'error' ? t('save_failed') : ''}
       </p>
       <FormError error={finishError} />
-      {/* Sticks above the dock while you scroll, and settles here at the end of the workout. */}
+      {/* Both stick above the dock while you scroll, and settle here at the end of the workout. */}
       <div className={styles.finishBar}>
-        <Button icon={Flag} wide onClick={() => onFinish(flush, draft)} disabled={finishing}>
-          {finishing ? t('finishing') : t('finish')}
-        </Button>
-      </div>
-      <div className={styles.actions}>
-        <Button icon={Trash2} variant="quiet" onClick={() => setConfirmDiscard(true)}>
+        <Button
+          icon={Trash2}
+          variant="ghost"
+          className={styles.discard}
+          onClick={() => setConfirmDiscard(true)}
+        >
           {t('discard')}
+        </Button>
+        <Button icon={Flag} onClick={() => onFinish(flush, draft)} disabled={finishing}>
+          {finishing ? t('finishing') : t('finish')}
         </Button>
       </div>
       <p className={styles.risk}>{t('train_own_risk')}</p>
@@ -161,6 +180,21 @@ export function WorkoutLogger(props: Props) {
             setChangingDay(false);
           }}
           onClose={() => setChangingDay(false)}
+        />
+      )}
+      {leftOpen && (
+        <LeftOpenSheet
+          workout={workout}
+          finishing={finishing}
+          discarding={discarding}
+          error={finishError}
+          onFinish={() => onFinish(flush, draft)}
+          onKeep={() => {
+            onResume();
+            setLeftOpen(false);
+          }}
+          onDiscard={onDiscard}
+          onClose={() => setLeftOpen(false)}
         />
       )}
       {confirmDiscard && (

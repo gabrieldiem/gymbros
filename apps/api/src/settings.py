@@ -64,6 +64,8 @@ class Settings:
     # How many days back a forgotten workout can be logged.
     game_past_workout_days: int = 7
     game_edit_workout_days: int = 2
+    # A workout with nothing logged for this long was left open (see training_rules.is_idle).
+    game_idle_workout_hours: int = 4
     game_steps_week_summit: int = 70_000
     game_steps_all_summit: int = 1_500_000
     scoring_steps_per_point: int = 250
@@ -228,8 +230,10 @@ class Settings:
             raise ValueError("scoring.steps_per_point and steps_daily_cap must be positive")
         if self.game_steps_week_summit < 6 or self.game_steps_all_summit < 6:
             raise ValueError("game.steps_week_summit and steps_all_summit must have room for camps")
-        if self.game_edit_workout_days < 0:
-            raise ValueError("game.edit_workout_days can't be negative")
+        if self.game_edit_workout_days < 0 or self.game_idle_workout_hours < 1:
+            raise ValueError(
+                "game.edit_workout_days can't be negative; game.idle_workout_hours must be positive"
+            )
         if self.scoring_volume_kg_per_point < 1:
             raise ValueError("scoring.volume_kg_per_point must be positive")
         if self.social_notification_days < 1:

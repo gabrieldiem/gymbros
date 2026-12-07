@@ -54,6 +54,9 @@ async def test_tools_are_listed_with_self_contained_schemas(client, member):
     assert log["annotations"]["readOnlyHint"] is False
     assert "$ref" not in str(log["inputSchema"]) and "$defs" not in log["inputSchema"]
     assert "exercises" in log["inputSchema"]["required"]
+    delete = next(t for t in tools if t["name"] == "delete_workout")
+    assert delete["annotations"]["destructiveHint"] is True
+    assert log["annotations"]["destructiveHint"] is False
 
 
 async def test_a_workout_is_previewed_then_logged(client, member):

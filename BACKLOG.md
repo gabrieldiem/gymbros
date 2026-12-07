@@ -8,6 +8,7 @@ Format: ``- [ ] `GYM-N` **Short title** (area, size S/M/L): why it matters / wha
 
 Product or technical decisions that are still open. If one blocks work, pick the safest default, note it here, and continue.
 
+- [ ] `GYM-93` **What deleting a workout should take back from the crew** (game, S): deleting keeps the crew quest, bounty, duel winnings and an existing rank-up post (safest default), and later workouts' posts only get new points. Should a bounty won only thanks to the deleted workout reopen, or the rank-up post go? _Added 2026-12-06_
 - [ ] `GYM-1` **Crew name** (product, S): it's still the placeholder "Iron Ridge". Is ATUS the crew name? _Added 2026-10-31_
 - [ ] `GYM-2` **Weekly event name** (product, S): English says "Leg storm", Spanish says "Leg day x2". Pick one shared name. Default chosen: "Leg day x2" in both languages (`leg_event_name`). _Added 2026-10-31_
 - [ ] `GYM-3` **Units** (product, M): kg only in v1. Add a per-user kg/lb toggle? _Added 2026-10-31_
@@ -54,6 +55,8 @@ Product or technical decisions that are still open. If one blocks work, pick the
 
 ## Tech debt
 
+- [ ] `GYM-92` **MCP whoami tool returns stats instead of whoami** (api, S): `routes/mcp.py` runs `t.stats()` for `whoami`, so agents don't get today or the loggable days over MCP (REST `/api/agent/me` is right). High priority. _Added 2026-12-06_
+- [ ] `GYM-94` **Invite-limits e2e doesn't accept the terms** (web, S): `tests/e2e/smoke.spec.ts` "invite limits…" fails on both viewports since the terms gate: the new visitor lands on `/accept`, not `/join`. _Added 2026-12-06_
 - [ ] `GYM-91` **Navbar indicator e2e is flaky under full-suite load** (web, S): `tests/e2e/smoke.spec.ts` "navbar: the indicator…" failed once in a full `make e2e` run (2.4 px off after a full load of /quests/achievements) and passed 8 of 8 alone. Likely placed before web fonts settle; `useSlidingIndicator` should re-measure on `document.fonts.ready`. _Added 2026-11-22_
 - [ ] `GYM-74` **API access log keeps Google sign-in codes** (api+infra, S): uvicorn logs the query string, so `/api/auth/google/callback` puts Google's one-time code and the state in the prod logs. Low risk (single use, needs the secret and PKCE verifier), but they shouldn't be kept. _Added 2026-11-02_
 - [ ] `GYM-73` **nginx drops security headers on the app shell** (infra, S): `add_header` in a location replaces the server-level ones, so `index.html`, `sw.js` and SPA paths have no `X-Frame-Options` or `Referrer-Policy` (checked on prod). The app can currently be framed. `apps/web/nginx.conf`. _Added 2026-11-02_

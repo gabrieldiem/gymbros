@@ -16,6 +16,7 @@ from models.agent import (
     AgentStepsLogged,
     AgentWhoAmI,
     AgentWorkout,
+    AgentWorkoutDeleted,
     ExerciseKind,
 )
 from models.climb import ClimbResponse
@@ -32,6 +33,7 @@ from services.member import Member
 from services.steps_service import StepsService
 from services.training_rules import LoggedSet
 from services.workout_finisher import WorkoutFinisher
+from services.workout_remover import WorkoutRemover
 from services.workout_service import WorkoutService
 from services.workout_types import ExerciseEntry, LoggedOffline
 
@@ -62,6 +64,7 @@ class AgentServices:
 
     workouts: WorkoutService
     finisher: WorkoutFinisher
+    remover: WorkoutRemover
     stats: MeStatsService
     climb: ClimbService
     steps: StepsService
@@ -165,6 +168,12 @@ class AgentTools:
         )
         finished = await self.services.finisher.sync(self.member, logged)
         return to_finish_response(finished, self.services.weekly_target)
+
+    async def delete_workout(self, workout_id: uuid.UUID) -> AgentWorkoutDeleted:
+        """Take back a workout logged by mistake, with its points, while it can still be edited."""
+        ApiKeyService.require_write(self.access)
+        await self.services.remover.delete(self.member, workout_id)
+        return AgentWorkoutDeleted(workout_id=workout_id)
 
     async def log_steps(self, steps: AgentSteps) -> AgentStepsLogged:
         """Save steps for a day or a few days, scored like any other."""

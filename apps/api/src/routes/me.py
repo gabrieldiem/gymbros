@@ -11,6 +11,7 @@ from dependencies import (
     get_current_member,
     get_current_user,
     get_me_stats_service,
+    get_workout_remover,
     get_profile_service,
     get_settings,
 )
@@ -30,6 +31,7 @@ from services.images import MAX_AVATAR_BYTES
 from services.me_stats_service import MeStatsService
 from services.member import Member
 from services.profile_service import ProfileChanges, ProfileService
+from services.workout_remover import WorkoutRemover
 from settings import Settings
 
 router = APIRouter(prefix="/me", tags=["Me"])
@@ -136,6 +138,21 @@ async def get_workout_detail(
 ) -> WorkoutDetailResponse:
     """One of your finished workouts: what you did and what it paid."""
     return to_workout_detail(await stats.workout_detail(member, workout_id))
+
+
+@router.delete(
+    "/workouts/{workout_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=error_responses(401, 403, 404, 409),
+)
+async def delete_workout(
+    workout_id: uuid.UUID,
+    member: Member = Depends(get_current_member),
+    remover: WorkoutRemover = Depends(get_workout_remover),
+) -> None:
+    """Delete one of your finished workouts while you can still edit it. Its points, post and
+    PRs go; quests and badges it paid stay only if they're still earned."""
+    await remover.delete(member, workout_id)
 
 
 @router.get(

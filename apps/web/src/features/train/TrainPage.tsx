@@ -6,6 +6,7 @@ import {
   useCatalog,
   useDiscardWorkout,
   useFinishWorkout,
+  useResumeWorkout,
   useStartWorkout,
   useWeek,
   useRecentWorkouts,
@@ -32,6 +33,7 @@ export function TrainPage() {
   const start = useStartWorkout();
   const finish = useFinishWorkout();
   const discard = useDiscardWorkout();
+  const resume = useResumeWorkout();
   const showToast = useToast();
   useWorkoutTemplates(); // Kept on the phone, so a routine can start with no signal.
   const recent = useRecentWorkouts().data ?? [];
@@ -100,6 +102,7 @@ export function TrainPage() {
           discarding={discard.isPending}
           onFinish={handleFinish}
           onDiscard={() => discard.mutate(workout.id)}
+          onResume={() => resume.mutate(workout.id)}
         />
       ) : (
         <RoutinePicker

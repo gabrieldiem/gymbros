@@ -11,7 +11,7 @@ import {
   type StoredDraft,
 } from '../features/train/offlineStore';
 import { ApiError, apiRequest, isConnectionError } from './client';
-import type { WorkoutDetail } from './compete';
+import { badgesKey, questsKey, type WorkoutDetail } from './compete';
 import type { ClimbChange } from './climb';
 import { gymsKey } from './gyms';
 import { liveInterval } from './liveInterval';
@@ -116,6 +116,10 @@ export type Workout = {
   live_points: number;
   /** The event of the workout's own week, which for a past day can be last week's. */
   weekly_event?: WeeklyEvent | null;
+  /** When something was last logged in it. */
+  last_active_at?: string;
+  /** Left open: nothing logged in it for hours. The logger asks what to do with it. */
+  idle?: boolean;
 };
 
 export type LineItem = { key: string; vars: Record<string, string | number>; points: number };
@@ -306,6 +310,18 @@ export function useDiscardWorkout() {
   });
 }
 
+/** Carry on with a workout left open: the server starts its clock again. */
+export function useResumeWorkout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest<Workout>(`/workouts/${id}/resume`, { method: 'POST' }),
+    onSuccess: (workout) => {
+      queryClient.setQueryData(activeWorkoutKey, workout);
+      void queryClient.invalidateQueries({ queryKey: trainingNowKey });
+    },
+  });
+}
+
 type PhotoResult = { photo_url: string | null };
 
 /** Add, replace or remove a workout's photo, and show the new one wherever it appears. */
@@ -348,6 +364,20 @@ export function useEditWorkout(workoutId: string) {
     onSuccess: (workout) => {
       queryClient.setQueryData(['me', 'workouts', workoutId], workout);
       refreshAfterWorkout(queryClient);
+    },
+  });
+}
+
+/** Delete a finished workout logged by mistake. The server takes back what it paid. */
+export function useDeleteWorkout(workoutId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest<null>(`/me/workouts/${workoutId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['me', 'workouts', workoutId] });
+      refreshAfterWorkout(queryClient);
+      void queryClient.invalidateQueries({ queryKey: questsKey });
+      void queryClient.invalidateQueries({ queryKey: badgesKey });
     },
   });
 }

@@ -55,6 +55,9 @@ class Workout(Base):  # pylint: disable=too-few-public-methods
     # Changes with each photo, so a browser never shows an old one. Null: no photo.
     photo_version: Mapped[int | None] = mapped_column(Integer)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # When something was last logged in it, while in progress. Null on rows from before it was
+    # kept: started_at stands in.
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     week_start: Mapped[date | None] = mapped_column(Date)
     volume_kg: Mapped[float | None] = mapped_column(Float)

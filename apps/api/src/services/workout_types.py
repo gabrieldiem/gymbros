@@ -62,6 +62,8 @@ class WorkoutView:
     live: ScoreResult
     # The event of the workout's week.
     event: WeeklyEvent | None = None
+    # Left open: nothing logged in it for a while (training_rules.is_idle).
+    idle: bool = False
 
 
 @dataclass(frozen=True, slots=True)

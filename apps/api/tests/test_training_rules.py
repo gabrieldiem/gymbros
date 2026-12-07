@@ -1,6 +1,6 @@
 """e1RM, bodyweight load, progressive overload, crew-local weeks and goal streaks."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -11,6 +11,7 @@ from services.training_rules import (
     estimated_1rm,
     goal_streak_before,
     is_completed,
+    is_idle,
     overload,
     week_start,
 )
@@ -91,3 +92,10 @@ def test_goal_streak_counts_consecutive_goal_weeks_before_this_one():
     assert goal_streak_before(this_week, counts, 3) == 2
     assert goal_streak_before(this_week, {}, 3) == 0
     assert goal_streak_before(this_week, {this_week: 5}, 3) == 0
+
+
+def test_a_workout_with_nothing_logged_for_longer_than_the_window_is_idle():
+    last = datetime(2026, 12, 7, 9, 0, tzinfo=UTC)
+    window = timedelta(hours=4)
+    assert not is_idle(last, last + window, window)
+    assert is_idle(last, last + window + timedelta(seconds=1), window)

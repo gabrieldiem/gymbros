@@ -96,7 +96,7 @@ Alone, it pays only those points. It isn't a workout: it doesn't count towards t
 
 ## Logging stays about tracking
 
-The logger only records what you did: there's no rest timer (it was removed because it crowded the screen while logging). **Finish workout** is always in reach: it sticks to the bottom of the screen, above the dock, while you scroll through the exercises, and settles after the last one. Discard sits below it.
+The logger only records what you did: there's no rest timer (it was removed because it crowded the screen while logging). **Finish workout** and **Discard** are always in reach: they float together at the bottom of the screen, above the dock, while you scroll through the exercises, and settle after the last one. Finish takes most of the width; Discard is red with a trash icon, so the two can't be mistaken for each other, and it still asks before throwing anything away.
 
 ## Editing a workout
 
@@ -109,6 +109,25 @@ Saving works the points out again as things stood when it was logged: the PRs, g
 - The crew sees the same post with the corrected numbers, marked Edited. Nobody gets a notification.
 - A workout can't be emptied. It has to keep at least one completed set.
 - A duel already settled isn't reopened.
+
+## Deleting a workout
+
+Logged one by mistake? For the same 2 days you can edit it, you can delete it from its details on your profile, after confirming. It's as if it had never been logged:
+
+- Its points come off the climb, and its post comes off the feed with its reactions, comments and photo. A PR it held goes back to your next best set, or goes if there's none.
+- Workouts you logged after it are worked out again without it: the weekly goal, the over-target bonus and the streak move to whichever workout now reaches them, a later set that's now your best pays its PR, and "better than last time" compares with the session before. Their posts show the new points, without Edited.
+- A weekly quest its week no longer completes is taken back, whichever workout paid it. A badge it unlocked is taken back, with its post, if you no longer reach it.
+- The crew quest, the bounty and duel winnings stay: they were paid to or with other members.
+- A rank-up already on the feed stays there.
+- A workout still in progress isn't deleted, it's discarded.
+
+## A workout left open
+
+Someone starts a workout and forgets it, or was just trying the app. A workout with nothing logged in it for 4 hours (`game.idle_workout_hours`) was left open:
+
+- **It isn't training now.** It leaves the Training now chips, the red dot on the climb and the dot on the rail, so nobody "has been training" for days.
+- **Nothing is deleted.** It may hold real sets someone forgot to finish, so it waits for its owner.
+- **The app asks.** The next time they open Train it says the workout was left open and offers three ways out: **Finish it**, dated at the last thing logged in it (so it counts on that day and its length is real; if that was more than 7 days ago it counts as now, with no length, like a workout synced late); **Keep logging**, which starts its clock again from now; or **Discard it**. The bar on other tabs says it was left open. Logging anything in it picks it up again too, like Keep logging.
 
 ## Past workouts
 
@@ -340,7 +359,8 @@ A member connects an agent with a personal API key, made in settings under AI ag
 - **A key** has a name, can be read only or also log workouts and steps, and stops working after 30 days, 90 days, a year, or never (90 by default). Up to 10 per account, only after accepting the terms. It's shown once, with what to paste into Claude Code, Codex, Gemini CLI or any other client, and then only its last 4 characters. Revoking it cuts access on the next request; so does it expiring, or the terms changing until they're accepted again. Keys go with the account.
 - **What an agent can do:** see who it acts as, today and the days a workout can be logged for (the same as Change day); search the catalog in English or Spanish; read routines, stats, PRs, the climb and recent workouts; preview what a workout would pay; and, with a key that can write, log a workout that's already done or steps. A logged workout goes through the same path as one sent from a phone with no signal: scored by the server, posted to the feed, counted for the goal, quests and badges. An agent never sends points.
 - **Two ways in:** MCP at `/api/mcp` (what agents use) and plain HTTP under `/api/agent` (for scripts), both with the key as a Bearer token and described at `/api/docs`. Each key gets 120 requests a minute. A key opens nothing else in the API, and a signed-in session doesn't open these.
-- **Not yet:** agents can't edit or remove a workout, or save routines of your own (there are none in the app yet); they use the built-in routines and log what you did.
+- **Taking one back:** with a key that can write, an agent can delete a workout logged by mistake, for the same 2 days and with the same effects as deleting it in the app.
+- **Not yet:** agents can't edit a workout, or save routines of your own (there are none in the app yet); they use the built-in routines and log what you did.
 
 ## Backoffice
 

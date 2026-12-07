@@ -412,12 +412,27 @@ export const es = {
   discard: 'Descartar',
   discard_q: '¿Descartar este entreno? Tus sets no se guardarán.',
   discard_yes: 'Descartar entreno',
+  left_open_title: 'Dejaste un entreno abierto',
+  left_open_body: 'No registraste nada en {name} desde {when}. ¿Quieres hacer algo con él?',
+  left_open_finish: 'Terminarlo',
+  left_open_finish_hint:
+    'Se guarda tal como está, con la fecha de lo último que registraste si fue en la última semana.',
+  left_open_keep: 'Seguir registrando',
+  left_open_keep_hint: 'El reloj vuelve a empezar desde ahora.',
+  left_open_discard: 'Descartarlo',
+  left_open_bar: 'Quedó abierto',
   cancel: 'Cancelar',
   col_set: 'Set',
   col_last: 'Última vez',
   col_repeat: 'Repetir',
   edit_workout: 'Editar entreno',
-  edit_until: 'Puedes editarlo hasta {when}.',
+  edit_until: 'Puedes editarlo o borrarlo hasta {when}.',
+  delete_workout: 'Borrar',
+  delete_workout_q: '¿Borrar este entreno?',
+  delete_workout_body:
+    'Sus {points} puntos salen de la subida, su post sale de Actividad y un PR que tenga vuelve a tu siguiente mejor marca. Los entrenos que registraste después se vuelven a calcular, y los retos o logros que ganó se van si ya no los alcanzas. No se puede deshacer.',
+  delete_workout_yes: 'Borrar entreno',
+  workout_deleted: 'Entreno borrado',
   edit_hint:
     'Los puntos se vuelven a calcular al guardar. Las bonificaciones que ya ganaste se quedan.',
   edit_save: 'Guardar cambios',
@@ -479,6 +494,15 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_left_open_title: '¿Te olvidaste de terminar un entreno?',
+  wn_left_open_body: 'Un entreno sin nada registrado en 4 horas ya no te muestra entrenando.',
+  wn_left_open_points:
+    'Cuando vuelves, la app te pregunta: terminarlo, seguir registrando o descartarlo\nSi lo terminas, cuenta cuando registraste algo por última vez, no días después\nDescartar ahora flota junto a Terminar, en rojo',
+  wn_delete_workout_title: 'Borra un entreno registrado por error',
+  wn_delete_workout_body:
+    'Durante 2 días después de registrar un entreno, puedes borrarlo desde su detalle en la pestaña Tú.',
+  wn_delete_workout_points:
+    'Se van sus puntos, su post y sus PRs, y los entrenos que vinieron después se vuelven a calcular\nLos retos y logros que ganó también se van si ya no los alcanzas\nUn agente de IA con una clave que puede escribir puede hacerlo por ti',
   wn_agents_title: 'Registra entrenos hablando con una IA',
   wn_agents_body: 'Conecta Claude, Codex, Gemini u otro agente de IA y cuéntale qué entrenaste.',
   wn_agents_points:

@@ -151,6 +151,20 @@ async def save_workout(
     return to_workout_response(await workouts.save(member, workout_id, changes))
 
 
+@router.post(
+    "/{workout_id}/resume",
+    response_model=WorkoutResponse,
+    responses=error_responses(401, 403, 404, 409),
+)
+async def resume_workout(
+    workout_id: uuid.UUID,
+    member: Member = Depends(get_current_member),
+    workouts: WorkoutService = Depends(get_workout_service),
+) -> WorkoutResponse:
+    """Carry on with a workout left open: its clock starts again now."""
+    return to_workout_response(await workouts.resume(member, workout_id))
+
+
 @router.delete(
     "/{workout_id}",
     status_code=status.HTTP_204_NO_CONTENT,

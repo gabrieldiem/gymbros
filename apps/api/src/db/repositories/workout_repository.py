@@ -174,8 +174,11 @@ class WorkoutRepository:
         )
         return [moment for moment in result.scalars() if moment is not None]
 
-    async def active_in_crew(self, crew_id: uuid.UUID) -> list[tuple[Workout, User]]:
-        """Crew members training right now, oldest first. Logging a past day isn't training."""
+    async def active_in_crew(
+        self, crew_id: uuid.UUID, active_since: datetime
+    ) -> list[tuple[Workout, User]]:
+        """Crew members training right now, oldest first: something logged since `active_since`.
+        Logging a past day isn't training, and neither is a workout left open."""
         result = await self._session.execute(
             select(Workout, User)
             .join(User, User.id == Workout.user_id)
@@ -183,7 +186,11 @@ class WorkoutRepository:
                 Membership,
                 and_(Membership.user_id == User.id, Membership.crew_id == crew_id),
             )
-            .where(Workout.finished_at.is_(None), Workout.performed_on.is_(None))
+            .where(
+                Workout.finished_at.is_(None),
+                Workout.performed_on.is_(None),
+                func.coalesce(Workout.last_active_at, Workout.started_at) >= active_since,
+            )
             .order_by(Workout.started_at)
         )
         return [(row[0], row[1]) for row in result.all()]

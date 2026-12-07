@@ -103,6 +103,10 @@ class WorkoutResponse(BaseModel):
     live_points: int
     # The event of the workout's week, which for a past day can be last week's.
     weekly_event: WeeklyEventModel | None = None
+    # When something was last logged in it.
+    last_active_at: datetime | None = None
+    # Left open: nothing logged for a while. The app asks what to do with it.
+    idle: bool = False
 
 
 class RecentWorkoutModel(BaseModel):

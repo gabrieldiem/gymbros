@@ -81,6 +81,13 @@ class QuestService:
                 items.append(LineItem(QUEST_KEY, {"quest": quest.id}, quest.bonus))
         return items
 
+    async def take_back_unearned(self, member: Member, week: date) -> None:
+        """After a workout is deleted: a quest its week no longer completes isn't paid any more."""
+        activity = await self._activity(member, week)
+        done = {q.id for q in load_quests() if quest_progress(q, activity) >= q.goal}
+        paid = await self._events.for_user(member.user.id, QUEST_KEY, week)
+        await self._events.delete_ids([e.id for e in paid if e.vars.get("quest") not in done])
+
     async def claim_crew_quest(self, member: Member, gained: int, week: date) -> list[LineItem]:
         """When the crew's week reaches the goal, everyone gets the bonus (once per week)."""
         view = await self._crew_quest(member, week)

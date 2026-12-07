@@ -674,6 +674,63 @@ describe('Train: logging', () => {
   });
 });
 
+describe('Train: a workout left open', () => {
+  const leftOpen = makeWorkout({ idle: true, last_active_at: '2026-11-02T21:00:00Z' });
+
+  it('asks what to do with it, and carrying on restarts it', async () => {
+    const fetchMock = trainApi({
+      'GET /api/workouts/active': [200, leftOpen],
+      'POST /api/workouts/w1/resume': [200, makeWorkout()],
+    });
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    expect(within(dialog).getByText(/Nothing has been logged in Push day since/)).toBeVisible();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep logging' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/workouts/w1/resume',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('finishes it from the prompt', async () => {
+    const fetchMock = trainApi({
+      'GET /api/workouts/active': [200, leftOpen],
+      'POST /api/workouts/w1/finish': [200, FINISHED],
+    });
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Finish it' }));
+    expect(await screen.findByText('Push day done in 52 min')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/workouts/w1/finish',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('discards it from the prompt', async () => {
+    const fetchMock = trainApi({
+      'GET /api/workouts/active': [200, leftOpen],
+      'DELETE /api/workouts/w1': [204, null],
+    });
+    renderApp('/train');
+    const dialog = await screen.findByRole('dialog', { name: 'You left a workout open' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Discard it' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Start a workout' })).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/workouts/w1',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
+
+  it("doesn't ask about one still being logged", async () => {
+    trainApi({ 'GET /api/workouts/active': [200, makeWorkout()] });
+    renderApp('/train');
+    await screen.findByRole('article', { name: 'Bench press' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
 describe('Train: finishing', () => {
   it('shows every line item from the API and the total', async () => {
     trainApi({
