@@ -1,5 +1,5 @@
 {
-  "_comment": "The five-person demo crew from docs/prototype/index.html. `stats` are the prototype's numbers (all-time pts, this week's pts, goal streak, workouts logged, workouts this week, improvement %); the seed rebuilds them as real workouts and point events (`history` sets the routine rotation and a strength multiplier).",
+  "_comment": "The five-person demo crew from the original prototype. `stats` are its numbers (all-time pts, this week's pts, goal streak, workouts logged, workouts this week, improvement %); the seed rebuilds them as real workouts and point events (`history` sets the routine rotation and a strength multiplier).",
   "crew": {
     "name": "Iron Ridge",
     "time_zone": "America/Argentina/Buenos_Aires",

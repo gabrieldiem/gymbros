@@ -18,7 +18,6 @@ Read the matching doc before changing code in that area.
 | Offline logging, the service worker, app updates | [docs/internals/offline-and-updates.md](docs/internals/offline-and-updates.md) |
 | Memory and workers, uploads, anything that adds a process or a cache | [docs/internals/runtime-budget.md](docs/internals/runtime-budget.md) |
 | Deploys, rollback, env vars, logs | [docs/operations/production.md](docs/operations/production.md) |
-| UX and copy of the original screens | `docs/prototype/index.html` (being retired, GYM-43; PRODUCT.md wins) |
 
 ## How to work
 

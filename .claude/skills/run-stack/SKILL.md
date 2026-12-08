@@ -42,8 +42,6 @@ Save to `apps/web/test-results/screens/` (gitignored). For a PR, take the same s
 - both languages: switch to ES and screenshot the changed screen again
 - the calm visual rules in `docs/DESIGN.md` (one loud thing per screen)
 
-The reference look is `docs/prototype/index.html`. Open it with `file://` in the same Playwright session to compare.
-
 ## Performance evidence
 
 When a change claims to be faster, smaller or lighter, measure it on `main` and on the branch, the same way and on the same machine, over several runs (5 or more). Write down the command and the raw numbers, draw a before and after graph with the `dataviz` skill (render it to PNG), and put both in the PR. Examples:
