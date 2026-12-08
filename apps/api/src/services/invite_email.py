@@ -48,7 +48,7 @@ def invite_link(public_url: str, invite_code: str) -> str:
     return f"{public_url}/invite/{quote(invite_code)}"
 
 
-def invite_email(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+def invite_email(
     to: str, admin_name: str, crew_name: str, language: str, link: str, app_url: str
 ) -> EmailMessage:
     """The invitation in the given language."""

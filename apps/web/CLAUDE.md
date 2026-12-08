@@ -2,7 +2,7 @@
 
 React 19 + TypeScript (strict) + Vite single-page app, mobile-first and installable as a PWA. In production it is built to static files and served by nginx, which also proxies `/api` to the api container.
 
-The prototype at `docs/prototype/index.html` is the UX and copy reference. Port screens from it, but use the **calm** visual system in `docs/DESIGN.md`. Bring over the behaviour, not the inline-template code.
+Screens follow `docs/PRODUCT.md` for behaviour and copy, and the **calm** visual system in `docs/DESIGN.md`.
 
 ## Commands
 

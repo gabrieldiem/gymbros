@@ -39,7 +39,6 @@ class DuelView:
 
 
 class DuelService:
-    # pylint: disable=too-many-instance-attributes
     """Creates, answers, lists and settles duels."""
 
     def __init__(

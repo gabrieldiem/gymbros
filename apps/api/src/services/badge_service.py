@@ -48,7 +48,6 @@ class BadgeService:
         now: Callable[[], datetime],
         steps: StepRepository | None = None,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._workouts, self._stats, self._events, self._feed, self._badges = repos
         self._catalog = catalog
         self._weekly_target = weekly_target

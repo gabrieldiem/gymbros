@@ -26,7 +26,6 @@ class InboxService:
         keep_days: int,
         whats_new: Sequence[WhatsNewEntry] = (),
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._whats_new = whats_new
         self._notifications = notifications
         self._users = users

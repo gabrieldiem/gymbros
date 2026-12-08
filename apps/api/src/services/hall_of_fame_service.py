@@ -34,7 +34,6 @@ class HallOfFameService:
         weekly_target: int,
         now: Callable[[], datetime],
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._climb = climb
         self._crews = crews
         self._records = records

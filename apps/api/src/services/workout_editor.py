@@ -199,7 +199,6 @@ class WorkoutEditor:
         kept: list[PointEvent],
         logged_at: datetime,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         """The new lines take the place of the old ones, dated when the points first arrived."""
         moment = workout.finished_at
         assert moment is not None
@@ -253,7 +252,6 @@ class WorkoutEditor:
         before: dict[uuid.UUID, int],
         bonus: list[LineItem],
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         """The crew sees the corrected numbers on the same post, marked as edited."""
         post = await self._feed.workout_post(workout.id)
         if post is None:

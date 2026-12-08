@@ -183,7 +183,7 @@ def _moves(copy: dict) -> list[tuple[str, str]]:
     return [(copy[f"move_{i}"], copy[f"move_{i}_text"]) for i in (1, 2, 3)]
 
 
-def welcome_email(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+def welcome_email(
     to: str,
     name: str,
     language: str,

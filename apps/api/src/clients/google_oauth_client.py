@@ -26,7 +26,6 @@ class GoogleOAuthClient:
         now: Callable[[], datetime],
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._client_id = client_id
         self._client_secret = client_secret
         self._redirect_uri = redirect_uri

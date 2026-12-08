@@ -24,7 +24,6 @@ class Notifier:
         variables: dict[str, Any],
         link: str,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         """One notification per recipient (never to the actor themself)."""
         now = self._now()
         await self._notifications.add_all(

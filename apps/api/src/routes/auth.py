@@ -73,7 +73,7 @@ async def _identify(
 
 
 @router.get("/google/callback", include_in_schema=False)
-async def google_callback(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+async def google_callback(  # pylint: disable=too-many-positional-arguments
     background: BackgroundTasks,
     code: str | None = None,
     state: str | None = None,

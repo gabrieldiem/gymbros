@@ -36,7 +36,6 @@ class QuestService:
         now: Callable[[], datetime],
         weekly_events: WeeklyEventCalendar,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._workouts, self._events, self._crews, self._users = repos
         self._catalog = catalog
         self._bodyweight = float(settings["bodyweight_kg"])
@@ -150,7 +149,6 @@ class QuestService:
         )
 
     def _event(self, member: Member, user_id, key, variables, points, week) -> PointEvent:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         return PointEvent(
             user_id=user_id,
             crew_id=member.crew.id,

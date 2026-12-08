@@ -55,7 +55,6 @@ class StepDayModel(BaseModel):
 
 
 class StepsResponse(BaseModel):
-    # pylint: disable=too-few-public-methods
     """The steps page."""
 
     mode: str

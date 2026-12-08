@@ -61,7 +61,6 @@ class RecapService:
         weekly: tuple[int, WeeklyEventCalendar],
         now: Callable[[], datetime],
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._events, self._workouts, self._crews = repos
         self._hall = hall
         self._quests = quests

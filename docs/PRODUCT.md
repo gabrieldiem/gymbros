@@ -1,6 +1,6 @@
 # GYMBROS: product spec
 
-This is the source of truth for game rules and product behaviour. The prototype (`docs/prototype/index.html`) shows how it should feel. Where the two disagree, this file wins and the prototype gets a `BACKLOG.md` note.
+This is the source of truth for game rules and product behaviour.
 
 ## Who and why
 

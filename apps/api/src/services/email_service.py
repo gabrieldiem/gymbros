@@ -64,10 +64,9 @@ class Audience:
 
 
 class EmailService:
-    # pylint: disable=too-many-instance-attributes
     """Everything about email except sending it, which is the EmailSender's."""
 
-    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def __init__(
         self,
         repos: tuple[
             EmailRepository, CrewRepository, UserRepository, PointEventRepository, AdminRepository
@@ -131,7 +130,7 @@ class EmailService:
             return len(await self._crew_members(audience))
         return len(await self._audience(audience))
 
-    async def send_message(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def send_message(
         self, admin: User, audience: Audience, subject: str, html: str, full_document: bool
     ) -> tuple[int, int]:
         """Send to everyone in the audience. Returns (recipients, how many went out)."""

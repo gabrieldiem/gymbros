@@ -78,4 +78,25 @@ describe('A request with no answer', () => {
     caller.abort(new DOMException('left the page', 'AbortError'));
     expect(await request).toMatchObject({ name: 'AbortError' });
   });
+
+  // Safari before 17.4 has no AbortSignal.any, and every query passes TanStack's signal.
+  it('still times out, and still stops with the caller, without AbortSignal.any', async () => {
+    const any = Object.getOwnPropertyDescriptor(AbortSignal, 'any');
+    Reflect.deleteProperty(AbortSignal, 'any');
+    try {
+      hangingFetch();
+      const timers = controlTimeouts();
+      const query = new AbortController();
+      const timedOut = apiRequest('/me', { signal: query.signal }).catch((e: unknown) => e);
+      timers[0]?.controller.abort(new DOMException('timed out', 'TimeoutError'));
+      expect(await timedOut).toMatchObject({ name: 'TimeoutError' });
+
+      const left = new AbortController();
+      const stopped = apiRequest('/me', { signal: left.signal }).catch((e: unknown) => e);
+      left.abort(new DOMException('left the page', 'AbortError'));
+      expect(await stopped).toMatchObject({ name: 'AbortError' });
+    } finally {
+      if (any) Object.defineProperty(AbortSignal, 'any', any);
+    }
+  });
 });

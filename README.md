@@ -2,7 +2,6 @@
 
 A gym tracker for a crew of friends. You log workouts, and every set, PR and goal week moves you up **ATUS Climb**, a trail-map leaderboard. The theme is getting better than you were yesterday. English and Spanish, mobile first.
 
-- Try the prototype: open `docs/prototype/index.html` in a browser.
 - Product rules: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Design system: [docs/DESIGN.md](docs/DESIGN.md)
 - Backlog and tech debt: the GYMBROS project in Plane (`GYM-N` items), mirrored in [BACKLOG.md](BACKLOG.md)

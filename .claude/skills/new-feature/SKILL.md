@@ -5,7 +5,7 @@ description: Checklist for adding a GYMBROS feature end to end (DB table, migrat
 
 # New feature, end to end
 
-Read the relevant part of `docs/PRODUCT.md` first, and check the prototype screen in `docs/prototype/index.html` for the UX and copy. Use the names from `docs/GLOSSARY.md`.
+Read the relevant part of `docs/PRODUCT.md` first: it holds the behaviour and the copy. Use the names from `docs/GLOSSARY.md`.
 
 Commit after each numbered block once it's verified. Don't wait until the end.
 

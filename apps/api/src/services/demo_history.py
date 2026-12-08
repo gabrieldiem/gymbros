@@ -111,7 +111,7 @@ def plan_history(
     time_zone: str,
     weekly_target: int,
 ) -> list[PlannedWorkout]:
-    # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    # pylint: disable=too-many-locals
     """Oldest first. Totals, this week's points and count, sessions and streak match `stats`."""
     tz = ZoneInfo(time_zone)
     this_week = week_start(now, time_zone)

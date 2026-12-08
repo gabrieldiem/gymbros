@@ -19,8 +19,29 @@ const FILE_TIMEOUT_MS = 60_000;
 function withTimeout(signal: AbortSignal | null | undefined, ms: number): AbortSignal | null {
   if (typeof AbortSignal.timeout !== 'function') return signal ?? null;
   const timeout = AbortSignal.timeout(ms);
-  if (!signal) return timeout;
-  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
+  return signal ? either(signal, timeout) : timeout;
+}
+
+/**
+ * Aborts when either one does. Safari before 17.4, still on older iPhones, has no
+ * AbortSignal.any, and every query passes a signal of its own: without this the timeout is lost.
+ */
+function either(a: AbortSignal, b: AbortSignal): AbortSignal {
+  if (typeof AbortSignal.any === 'function') return AbortSignal.any([a, b]);
+  const controller = new AbortController();
+  const first = a.aborted ? a : b.aborted ? b : null;
+  if (first) {
+    controller.abort(first.reason);
+    return controller.signal;
+  }
+  const stop = (event: Event) => {
+    a.removeEventListener('abort', stop);
+    b.removeEventListener('abort', stop);
+    controller.abort((event.target as AbortSignal).reason);
+  };
+  a.addEventListener('abort', stop);
+  b.addEventListener('abort', stop);
+  return controller.signal;
 }
 
 /** True when the request never got an answer from the server, so it's worth trying again. */
