@@ -24,11 +24,22 @@ export function useSlidingIndicator<T extends HTMLElement>(
       root.style.setProperty('--ind-h', `${active.offsetHeight}px`);
     };
     place();
-    if (typeof ResizeObserver === 'undefined') return;
-    // The layout changes between dock and rail, and web fonts change label widths.
-    const observer = new ResizeObserver(place);
-    observer.observe(root);
-    return () => observer.disconnect();
+    // Web fonts change label widths, which moves the active item without resizing the nav, so
+    // measure again once they're in. On a cold load they can land after the first placement.
+    let live = true;
+    const fonts = typeof document.fonts === 'undefined' ? null : document.fonts;
+    void fonts?.ready.then(() => {
+      if (live) place();
+    });
+    fonts?.addEventListener('loadingdone', place);
+    // The layout changes between dock and rail.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    observer?.observe(root);
+    return () => {
+      live = false;
+      fonts?.removeEventListener('loadingdone', place);
+      observer?.disconnect();
+    };
   }, [selector, key]);
 
   return container;
