@@ -87,7 +87,7 @@ export function WorkoutLogger(props: Props) {
     draft.exercises.every((e) => exerciseById(e.exercise_id)?.type === 's');
 
   return (
-    <section aria-labelledby="logger-title">
+    <section aria-labelledby="logger-title" className={styles.logger}>
       <h1 id="logger-title" className="sr-only">
         {draft.name || t('wk_default')}
       </h1>
@@ -168,7 +168,6 @@ export function WorkoutLogger(props: Props) {
           {finishing ? t('finishing') : t('finish')}
         </Button>
       </div>
-      <p className={styles.risk}>{t('train_own_risk')}</p>
 
       {changingDay && week && (
         <PastDaySheet

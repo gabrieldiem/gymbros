@@ -216,7 +216,6 @@ export const en = {
   accept_cta: 'Accept and continue',
   accepting: 'Saving…',
   accept_decline: 'I don’t accept, log out',
-  train_own_risk: 'You train at your own risk. Stop if something hurts.',
   privacy_intro:
     'GYMBROS is a gym tracker for small crews of friends. Its code is open, so whoever runs a copy of it is responsible for the data on that copy, and “we” below means them. This policy explains what data it accesses, how it uses, stores, shares and protects that data, and how you can delete it.',
   privacy_google_h: 'Google user data we access',

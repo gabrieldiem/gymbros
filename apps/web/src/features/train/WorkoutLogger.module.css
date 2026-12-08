@@ -104,6 +104,13 @@
   max-width: 740px;
 }
 
+/* At the end of the page the Finish bar settles above where it sticks. The space under it keeps
+   it clear of Back to top, which sits just above the sticking spot (ScrollTopButton.module.css).
+   Padding, not margin, so it doesn't collapse into the footer's. */
+.logger {
+  padding-bottom: 36px;
+}
+
 /* Finish and Discard are always in reach: they stick just above the dock (clear of its raised
    Train button). Finish is the loud one; Discard is red so the two can't be mistaken. */
 .finishBar {
@@ -135,14 +142,6 @@
 
 .discard:hover {
   background: rgba(255, 59, 31, 0.2);
-}
-
-.risk {
-  max-width: 740px;
-  margin-top: 14px;
-  text-align: center;
-  font-size: var(--fs-small);
-  color: var(--smoke);
 }
 
 .status {
@@ -177,6 +176,10 @@
 @media (min-width: 960px) {
   .finishBar {
     bottom: 24px;
+  }
+
+  .logger {
+    padding-bottom: 0;
   }
 
   .head {
