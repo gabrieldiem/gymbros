@@ -223,7 +223,6 @@ export const es = {
   accept_cta: 'Aceptar y continuar',
   accepting: 'Guardando…',
   accept_decline: 'No acepto, cerrar sesión',
-  train_own_risk: 'Entrenas bajo tu propio riesgo. Para si algo te duele.',
   legal_back: 'Volver a GYMBROS',
   privacy_intro:
     'GYMBROS es un registro de entrenos para pequeños equipos de amigos. Su código es abierto, así que quien gestiona una copia es responsable de los datos de esa copia, y “nosotros” significa esa persona. Esta política explica a qué datos accede, cómo los usa, guarda, comparte y protege, y cómo puedes borrarlos.',
