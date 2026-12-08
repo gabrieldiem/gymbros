@@ -9,7 +9,6 @@ from db.tables.user import User
 
 @dataclass(frozen=True, slots=True)
 class Overview:
-    # pylint: disable=too-many-instance-attributes
     """Totals, and activity over the recent window."""
 
     users: int

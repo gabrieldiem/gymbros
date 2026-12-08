@@ -68,7 +68,7 @@ class WorkoutService:
         gyms: GymRepository | None = None,
         idle_after: timedelta = DEFAULT_IDLE_AFTER,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
+        # pylint: disable=too-many-positional-arguments
         self._workouts = workouts
         self._context = context
         self._catalog = catalog
@@ -88,7 +88,6 @@ class WorkoutService:
         gym: str | None = None,
         repeat_from: uuid.UUID | None = None,
     ) -> WorkoutView:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         """Start a workout from a routine (pre-filled to beat last time), from one of your finished
         workouts (`repeat_from`, its sets as they were, already logged), or empty.
 

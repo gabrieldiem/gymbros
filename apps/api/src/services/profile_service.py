@@ -47,7 +47,6 @@ class ProfileService:
         terms_version: str = "",
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._users = users
         self._crews = crews
         self._admin_emails = admin_emails

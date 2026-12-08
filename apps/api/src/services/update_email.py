@@ -72,7 +72,6 @@ _COPY = {
 
 @dataclass(frozen=True, slots=True)
 class DigestNumbers:
-    # pylint: disable=too-many-instance-attributes
     """Last week, for one member. Names come as they are and are escaped here."""
 
     name: str
@@ -144,7 +143,7 @@ def _crew_facts(
     return facts, tiles
 
 
-def digest_email(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+def digest_email(
     to: str,
     language: str,
     numbers: DigestNumbers,
@@ -332,7 +331,7 @@ class Recipient:
     one_click_url: str
 
 
-def admin_email(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+def admin_email(
     recipient: Recipient, subject: str, html: str, app_url: str, full_document: bool = False
 ) -> EmailMessage:
     """A message written in the backoffice, which is HTML on purpose: only admins can send one.

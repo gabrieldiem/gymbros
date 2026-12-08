@@ -74,7 +74,6 @@ class ActivityService:
         close_behind_points: int,
         now: Callable[[], datetime],
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._feed = feed
         self._crews = crews
         self._events = events

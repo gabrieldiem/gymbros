@@ -42,7 +42,6 @@ class HistoryEntry:
 
 @dataclass(frozen=True, slots=True)
 class MeStats:
-    # pylint: disable=too-many-instance-attributes
     """Everything on the You tab."""
 
     climb: ClimbView
@@ -83,7 +82,6 @@ class MeStatsService:
         edit_window: timedelta,
         weekly_events: WeeklyEventCalendar,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._events = events
         self._weekly_events = weekly_events
         self._edit_window = edit_window

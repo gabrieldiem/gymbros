@@ -44,7 +44,7 @@ class FeedService:
         photos: CommentPhotoRepository,
         badges: BadgeService | None = None,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
+        # pylint: disable=too-many-positional-arguments
         self._feed = feed
         self._users = users
         self._crews = crews

@@ -42,7 +42,6 @@ _RECENT = timedelta(days=7)
 
 
 class AdminService:
-    # pylint: disable=too-many-instance-attributes
     """Reads across every crew and makes audited changes."""
 
     def __init__(
@@ -53,7 +52,6 @@ class AdminService:
         public_url: str,
         notifier: Notifier,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._admin, self._users, self._crews, self._events = repos
         self._email = email
         self._public_url = public_url

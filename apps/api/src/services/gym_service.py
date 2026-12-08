@@ -61,7 +61,6 @@ class GymService:
         change_location: bool = False,
         location: GymLocation | None = None,
     ) -> Gym:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         """Rename a gym, make it the default, move it on the map, or any of these."""
         gym = await self._own(user_id, gym_id)
         if name is not None:

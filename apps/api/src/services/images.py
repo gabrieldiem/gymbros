@@ -50,7 +50,7 @@ def image_type(data: bytes) -> str | None:
 
 def _pixels_only(image: "Image.Image") -> "Image.Image":
     """A new image from the pixels alone, upright, so no metadata can come along with it."""
-    from PIL import Image, ImageOps  # pylint: disable=import-outside-toplevel,redefined-outer-name
+    from PIL import Image, ImageOps  # pylint: disable=import-outside-toplevel
 
     upright = ImageOps.exif_transpose(image)
     has_alpha = upright.mode in ("RGBA", "LA", "PA") or "transparency" in upright.info
@@ -73,7 +73,7 @@ def clean_image(data: bytes, max_bytes: int) -> CleanImage:
 
     Pillow is imported on the first upload rather than at start: it's ~5 MB that most requests
     never need."""
-    # pylint: disable-next=import-outside-toplevel,redefined-outer-name
+    # pylint: disable-next=import-outside-toplevel
     from PIL import Image, UnidentifiedImageError
 
     if len(data) > max_bytes:

@@ -84,7 +84,6 @@ class DemoSeedService:
         badges: tuple[BadgeService, BadgeRepository] | None = None,
         terms_version: str | None = None,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._repos = repos
         self._now = now
         # Demo and e2e accounts start with the terms accepted, so they open straight to the app.

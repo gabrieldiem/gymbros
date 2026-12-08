@@ -89,7 +89,7 @@ class StepsDashboard:
 class StepsService:
     """Logs steps, pays them as point events and builds the steps climb."""
 
-    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def __init__(
         self,
         steps: StepRepository,
         events: PointEventRepository,
@@ -229,7 +229,7 @@ class StepsService:
             MyEntry(e, removable=now <= e.created_at + self._rules.remove_window) for e in newest
         )
 
-    def _standings(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def _standings(
         self,
         member: Member,
         users: list[User],

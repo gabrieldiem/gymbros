@@ -39,7 +39,6 @@ class ClimbService:
         weekly_target: int,
         idle_after: timedelta = DEFAULT_IDLE_AFTER,
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._idle_after = idle_after
         self._crews = crews
         self._events = events

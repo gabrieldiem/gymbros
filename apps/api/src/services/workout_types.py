@@ -42,7 +42,6 @@ class RecentWorkout:
 
 @dataclass(frozen=True, slots=True)
 class WorkoutStateChanges:
-    # pylint: disable=too-many-instance-attributes
     """The logger's state for an in-progress workout. The gym and day change only when asked."""
 
     name: str | None
@@ -68,7 +67,6 @@ class WorkoutView:
 
 @dataclass(frozen=True, slots=True)
 class LoggedOffline:
-    # pylint: disable=too-many-instance-attributes
     """A whole workout logged with no signal, as it stood when it was finished."""
 
     workout_id: uuid.UUID

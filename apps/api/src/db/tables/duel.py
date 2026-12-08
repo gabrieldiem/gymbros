@@ -1,8 +1,8 @@
 """duels: a 1v1 until Sunday night, by points or bench volume, with a stake."""
 
-# astroid mis-infers `Mapped` as unsubscriptable for these modules in a full-package run
-# (not when linted alone). Typing is checked by mypy.
-# pylint: disable=unsubscriptable-object
+# astroid mis-infers `Mapped` as unsubscriptable for these modules in a full-package run, in
+# some file orders only (GYM-49), so the suppression can look useless. Typing is checked by mypy.
+# pylint: disable=unsubscriptable-object,useless-suppression
 
 import uuid
 from datetime import date, datetime

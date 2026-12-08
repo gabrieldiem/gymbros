@@ -28,7 +28,6 @@ class AuthService:
         session_ttl: timedelta,
         now: Callable[[], datetime],
     ) -> None:
-        # pylint: disable=too-many-arguments,too-many-positional-arguments
         self._users = users
         self._sessions = sessions
         self._crews = crews

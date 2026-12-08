@@ -61,6 +61,9 @@ init-hook = "import sys; sys.path.insert(0, 'src')"
 # One process per core: about twice as fast on CI's four.
 jobs = 0
 py-version = "3.13"
+# A suppression that no longer suppresses anything would hide a real problem later.
+enable = ["useless-suppression"]
+fail-on = ["useless-suppression"]
 
 [tool.pylint.format]
 max-line-length = 100

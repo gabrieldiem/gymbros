@@ -57,7 +57,7 @@ class KeyRequest:
 class ApiKeyService:
     """Creates, lists, revokes and checks API keys."""
 
-    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def __init__(
         self,
         keys: ApiKeyRepository,
         users: UserRepository,
