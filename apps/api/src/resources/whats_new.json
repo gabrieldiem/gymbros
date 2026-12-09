@@ -1,5 +1,6 @@
 {
   "entries": [
+    { "id": "festive", "date": "2026-12-09", "link": "/climb" },
     { "id": "settings-page", "date": "2026-12-06", "link": "/me/settings/profile" },
     { "id": "left-open", "date": "2026-12-06", "link": "/train" },
     { "id": "delete-workout", "date": "2026-12-06", "link": "/me" },

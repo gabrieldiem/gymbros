@@ -4,6 +4,7 @@ import { useActiveWorkout } from '../api/train';
 import { useI18n } from '../i18n/context';
 import { Brand } from './Brand';
 import { cx } from './cx';
+import { FestiveGarland } from './FestiveGarland';
 import { HealthStatus } from './HealthStatus';
 import { Icon } from './Icon';
 import styles from './NavRail.module.css';
@@ -33,6 +34,7 @@ export function NavRail() {
   return (
     <nav ref={nav} className={styles.rail} aria-label={t('nav_main')}>
       <span className={styles.indicator} aria-hidden="true" />
+      {desktop && <FestiveGarland className={styles.garland} />}
       <div className={styles.head}>
         <Brand size={34} />
         <p className={styles.tagline}>{t('tagline')}</p>

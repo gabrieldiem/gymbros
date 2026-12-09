@@ -1,0 +1,16 @@
+/* Where it sits is up to the caller; it only fills its box. */
+.garland {
+  height: 36px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garland svg {
+  display: block;
+}
+
+.corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

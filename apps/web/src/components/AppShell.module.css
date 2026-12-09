@@ -9,6 +9,12 @@
   outline: none;
 }
 
+/* Bleeds to the edges of main, above the top bar, and below the safe area. */
+.garland {
+  position: relative;
+  margin: -10px -18px -8px;
+}
+
 .footer {
   margin-top: 40px;
 }
@@ -21,5 +27,9 @@
 
   .main {
     padding: 26px 52px 64px;
+  }
+
+  .garland {
+    margin: -26px -52px -10px;
   }
 }

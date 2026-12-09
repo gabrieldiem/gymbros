@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  festive: {
+    title: 'wn_festive_title',
+    body: 'wn_festive_body',
+    points: 'wn_festive_points',
+  },
   'settings-page': {
     title: 'wn_settings_page_title',
     body: 'wn_settings_page_body',
