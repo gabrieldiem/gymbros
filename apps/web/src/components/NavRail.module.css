@@ -274,3 +274,9 @@
   align-items: center;
   gap: 8px;
 }
+
+/* The rail's own stretch of the festive garland, along its top edge. */
+.garland {
+  position: absolute;
+  inset: 0 0 auto;
+}

@@ -5,6 +5,7 @@ import { useProfileLanguage } from '../i18n/useLanguage';
 import { ActiveWorkoutBar } from './ActiveWorkoutBar';
 import { AnimatedPage } from './AnimatedPage';
 import styles from './AppShell.module.css';
+import { FestiveGarland } from './FestiveGarland';
 import { HealthStatus } from './HealthStatus';
 import { InstallBanner } from './InstallBanner';
 import { UpdateBanner } from './UpdateBanner';
@@ -24,6 +25,7 @@ export function AppShell() {
       <NavRail />
       {/* Focusable only from code: where "back to top" leaves you. */}
       <main id="main" tabIndex={-1} className={styles.main}>
+        <FestiveGarland className={styles.garland} corner />
         <TopBar />
         <OfflineBanner />
         <UpdateBanner />

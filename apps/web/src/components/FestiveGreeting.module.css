@@ -1,0 +1,54 @@
+.greeting {
+  --fest-text: #ff8470;
+  --fest-tint: rgba(255, 59, 31, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 6px 12px;
+  color: var(--fest-text);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  background: var(--fest-tint);
+  border-radius: var(--r-pill);
+}
+
+.greeting svg {
+  flex: none;
+}
+
+.greeting[data-festivity='new_year'] {
+  --fest-text: #ffd983;
+  --fest-tint: rgba(255, 201, 77, 0.12);
+}
+
+.greeting[data-festivity='carnival'] {
+  --fest-text: #ff9bea;
+  --fest-tint: rgba(255, 79, 216, 0.12);
+}
+
+.greeting[data-festivity='easter'] {
+  --fest-text: #c9b6ff;
+  --fest-tint: rgba(180, 140, 255, 0.12);
+}
+
+.greeting[data-festivity='patrias'] {
+  --fest-text: #a9cdee;
+  --fest-tint: rgba(117, 170, 219, 0.14);
+}
+
+.greeting[data-festivity='friends_day'] {
+  --fest-text: #6fe3ff;
+  --fest-tint: rgba(0, 209, 255, 0.12);
+}
+
+.greeting[data-festivity='spring'] {
+  --fest-text: #8fe3a8;
+  --fest-tint: rgba(61, 220, 132, 0.12);
+}
+
+.greeting[data-festivity='halloween'] {
+  --fest-text: #ffb066;
+  --fest-tint: rgba(255, 138, 31, 0.12);
+}

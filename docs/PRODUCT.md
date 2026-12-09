@@ -185,6 +185,17 @@ Seven camps at 1,500-point steps up to Unstoppable at 9,000 (`game.rank_step`, `
 - The side panel shows your rank, points, goal pips, the gap to the person above, your lead over the person below, the next camp, "You vs 4 weeks ago" (strength %, volume %, workouts), and a weekly recap entry.
 - Rope order: the ranked list with each person's pips and status.
 
+## Festivities
+
+The app dresses up a little for each festivity: a thin garland along the top edge, an accessory on the logo, and a greeting for the crew on ATUS Climb. Nothing moves, and nothing changes points. Days are the crew's calendar days, in its time zone.
+
+- **Christmas:** December 1 to 30.
+- **New Year:** December 31 to January 15.
+- **Carnival:** the Saturday to Tuesday before Ash Wednesday.
+- **Easter:** Holy Week, Palm Sunday to Easter Sunday.
+- **Halloween:** October 25 to 31.
+- **For crews in Argentina only:** the national days (May 25, June 20 and July 9, each with the day before), Friends' Day (July 18 to 20) and spring (September 21 to 27).
+
 ## Self-improvement
 
 - **You vs 4 weeks ago:** strength (mean e1RM change across squat, bench and deadlift), volume (last 3 weeks vs the 3 before), workouts (last 4 weeks vs the 4 before).

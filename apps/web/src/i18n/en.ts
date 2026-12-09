@@ -482,6 +482,11 @@ export const en = {
   err_steps_out_of_range: 'Steps can only go on today and the last few days.',
   err_steps_too_many: 'That’s more steps than a day can hold. Check the number.',
   err_steps_edit_expired: 'It’s too late to remove these steps.',
+  wn_festive_title: 'The app dresses up for the holidays',
+  wn_festive_body:
+    'Christmas lights are up. All year, the app wears something small for each festivity.',
+  wn_festive_points:
+    'Christmas until December 30, then New Year until January 15\nCarnival, Easter and Halloween, plus Argentine dates for crews in Argentina\nA greeting for the crew on ATUS Climb',
   wn_settings_page_title: 'Profile and settings got a page of its own',
   wn_settings_page_body: 'Everything about you, one section at a time, instead of one long sheet.',
   wn_settings_page_points:
@@ -858,6 +863,16 @@ export const en = {
   hero1: 'Better than',
   hero2: 'yesterday.',
   hero_sub: 'Every rep moves you up the mountain. No finish line, only the next PR.',
+  fest_christmas: 'Merry Christmas, crew',
+  fest_new_year: 'Happy {year}. New year, new PRs',
+  fest_carnival: 'Carnival weekend. Dancing counts as cardio',
+  fest_easter: 'Happy Easter. Chocolate counts as bulking',
+  fest_patrias_may: 'Happy May 25th',
+  fest_patrias_jun: 'Happy Flag Day',
+  fest_patrias_jul: 'Happy Independence Day',
+  fest_friends_day: "Happy Friends' Day, crew. Nobody climbs alone",
+  fest_spring: 'Spring is here. Tank top season',
+  fest_halloween: 'Happy Halloween. Leg day is scarier',
   mode_label: 'Standings period',
   mode_all: 'All time',
   mode_week: 'This week',

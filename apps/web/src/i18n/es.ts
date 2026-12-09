@@ -493,6 +493,11 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_festive_title: 'La app se pone de fiesta',
+  wn_festive_body:
+    'Ya están las luces de Navidad. Todo el año, la app se viste un poco para cada fecha.',
+  wn_festive_points:
+    'Navidad hasta el 30 de diciembre, y Año Nuevo hasta el 15 de enero\nCarnaval, Pascuas y Halloween, más las fechas argentinas para crews en Argentina\nUn saludo para la crew en ATUS Climb',
   wn_settings_page_title: 'Perfil y ajustes ahora tiene su propia página',
   wn_settings_page_body: 'Todo sobre ti, una sección a la vez, en lugar de una hoja larga.',
   wn_settings_page_points:
@@ -872,6 +877,16 @@ export const es = {
   hero1: 'Mejor',
   hero2: 'que ayer.',
   hero_sub: 'Cada rep te sube la montaña. No hay meta final, solo el próximo PR.',
+  fest_christmas: 'Feliz Navidad, crew',
+  fest_new_year: 'Feliz {year}. Año nuevo, PRs nuevos',
+  fest_carnival: 'Finde de carnaval. Bailar también es cardio',
+  fest_easter: 'Felices Pascuas. El chocolate es volumen',
+  fest_patrias_may: 'Feliz 25 de Mayo',
+  fest_patrias_jun: 'Feliz Día de la Bandera',
+  fest_patrias_jul: 'Feliz 9 de Julio',
+  fest_friends_day: 'Feliz día del amigo. Nadie sube solo',
+  fest_spring: 'Llegó la primavera. Temporada de musculosa',
+  fest_halloween: 'Feliz Halloween. Lo que asusta es piernas',
   mode_label: 'Periodo de la clasificación',
   mode_all: 'Histórico',
   mode_week: 'Esta semana',
