@@ -1,4 +1,6 @@
 import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
+
 import type { Exercise, SetData } from '../../api/train';
 import { cx } from '../../components/cx';
 import { useI18n } from '../../i18n/context';
@@ -11,10 +13,14 @@ type Props = {
   set: SetData;
   onChange: (set: SetData) => void;
   onRemove: () => void;
+  /** The grip to drag it by, when there's more than one exercise. */
+  handle?: ReactNode;
+  /** Folded to its name while an exercise is being dragged. */
+  compact?: boolean;
 };
 
 /** Stretching pays fixed points, so there's only how long, and whether you did it. */
-export function StretchCard({ exercise, set, onChange, onRemove }: Props) {
+export function StretchCard({ exercise, set, onChange, onRemove, handle, compact }: Props) {
   const { t } = useI18n();
   const choose = (minutes: number) => {
     navigator.vibrate?.(10);
@@ -26,8 +32,9 @@ export function StretchCard({ exercise, set, onChange, onRemove }: Props) {
     );
   };
   return (
-    <article className={styles.card} aria-label={exercise.name}>
+    <article className={cx(styles.card, compact && styles.compact)} aria-label={exercise.name}>
       <header className={styles.head}>
+        {handle}
         <span className={styles.title}>
           <h3>{exercise.name}</h3>
           <small className={styles.record}>{t('stretch_pays')}</small>

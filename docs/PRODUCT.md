@@ -93,6 +93,7 @@ Alone, it pays only those points. It isn't a workout: it doesn't count towards t
 
 - **No box to tick:** a set counts as soon as it has reps (minutes for cardio). The numbers a routine loads are grey suggestions worth nothing until you log them, so a set you skip never scores.
 - **Repeat:** one tap on the second column logs that row: its own suggestion, else the set above it, else that set from last time. Typing one number in a suggested row logs it with the other suggested number.
+- **Order:** drag an exercise by the grip beside its name to move it, in the logger and when editing a workout. While you drag, every card folds to its name so the whole workout fits on screen. Its sets move with it.
 - **Remove a row:** the trash button at the end of the row. An exercise always keeps one row; to drop it, remove the exercise.
 - **Disks and bar:** on a barbell lift you enter the total weight of the disks, the number shown everywhere you read a barbell lift ("40 kg + bar × 5"). The bar sits beside it and can be 20, 15 or 10 kg, and the row you're on shows the full weight and the kg per side. Points, PRs and badges read the whole weight, bar included, so changing how it's shown changed no scores. Reps with no disks count as the empty bar. Other lifts show plain kg.
 

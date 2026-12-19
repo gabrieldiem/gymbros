@@ -1,14 +1,16 @@
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { GripVertical, Plus } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 
 import type { Catalog, SetData, WeeklyEvent } from '../../api/train';
 import { Button } from '../../components/Button';
+import { cx } from '../../components/cx';
 import { eventBoosts } from '../../components/weeklyEvent';
 import { useI18n } from '../../i18n/context';
 import { ExerciseCard } from './ExerciseCard';
 import { ExercisePicker } from './ExercisePicker';
 import { PlateCalculator } from './PlateCalculator';
 import { StretchCard } from './StretchCard';
+import { move, useReorder } from './useReorder';
 import type { DraftExercise } from './useWorkoutDraft';
 import styles from './WorkoutLogger.module.css';
 
@@ -27,7 +29,33 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
   const { t } = useI18n();
   const [picking, setPicking] = useState(false);
   const [plates, setPlates] = useState<{ disks: number; bar: number } | null>(null);
+  const [moved, setMoved] = useState('');
+  const hint = useId();
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
+  const nameOf = (entry: DraftExercise) =>
+    entry.custom_name ?? exerciseById(entry.exercise_id)?.name ?? '';
+
+  const moveExercise = (from: number, to: number) => {
+    const entry = exercises[from];
+    onChange((list) => move(list, from, to));
+    if (entry) {
+      setMoved(t('moved_ex', { name: nameOf(entry), n: to + 1, total: exercises.length }));
+    }
+  };
+  const { list, drag, handleProps, itemStyle } = useReorder(exercises.length, moveExercise);
+  const handle = (index: number, entry: DraftExercise): ReactNode =>
+    exercises.length > 1 && (
+      <button
+        type="button"
+        className={styles.grip}
+        aria-label={t('reorder_ex', { name: nameOf(entry) })}
+        aria-describedby={hint}
+        {...handleProps(index)}
+      >
+        <GripVertical size={18} aria-hidden="true" />
+      </button>
+    );
+  const folded = drag !== null;
 
   const setSets = (index: number, sets: SetData[]) =>
     onChange((list) => list.map((e, i) => (i === index ? { ...e, sets } : e)));
@@ -57,34 +85,56 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
 
   return (
     <>
-      {exercises.map((entry, i) => {
-        const exercise = exerciseById(entry.exercise_id);
-        if (!exercise) return null;
-        const firstSet = entry.sets[0];
-        if (exercise.type === 's' && firstSet) {
+      {/* While one is dragged, every card folds to its name, so the whole list fits on screen. */}
+      <div ref={list} className={styles.exercises} data-dragging={folded ? '' : undefined}>
+        {exercises.map((entry, i) => {
+          const exercise = exerciseById(entry.exercise_id);
+          const firstSet = entry.sets[0];
+          let card: ReactNode = null;
+          if (exercise?.type === 's' && firstSet) {
+            card = (
+              <StretchCard
+                exercise={exercise}
+                set={firstSet}
+                onChange={(set) => setSets(i, [set])}
+                onRemove={() => removeExercise(i)}
+                handle={handle(i, entry)}
+                compact={folded}
+              />
+            );
+          } else if (exercise) {
+            card = (
+              <ExerciseCard
+                exercise={exercise}
+                entry={entry}
+                onChange={(sets) => setSets(i, sets)}
+                onRemove={() => removeExercise(i)}
+                past={past}
+                bonus={eventBoosts(event, exercise.id)}
+                onPlates={(disks, bar) => setPlates({ disks, bar })}
+                handle={handle(i, entry)}
+                compact={folded}
+              />
+            );
+          }
           return (
-            <StretchCard
+            <div
               key={`${entry.exercise_id}-${i}`}
-              exercise={exercise}
-              set={firstSet}
-              onChange={(set) => setSets(i, [set])}
-              onRemove={() => removeExercise(i)}
-            />
+              data-sort-item=""
+              className={cx(styles.sortItem, drag?.from === i && styles.lifted)}
+              style={itemStyle(i)}
+            >
+              {card}
+            </div>
           );
-        }
-        return (
-          <ExerciseCard
-            key={`${entry.exercise_id}-${i}`}
-            exercise={exercise}
-            entry={entry}
-            onChange={(sets) => setSets(i, sets)}
-            onRemove={() => removeExercise(i)}
-            past={past}
-            bonus={eventBoosts(event, exercise.id)}
-            onPlates={(disks, bar) => setPlates({ disks, bar })}
-          />
-        );
-      })}
+        })}
+      </div>
+      <p id={hint} hidden>
+        {t('reorder_hint')}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {moved}
+      </p>
       {exercises.length === 0 && <p className={styles.empty}>{t('no_ex')}</p>}
       <Button
         icon={Plus}

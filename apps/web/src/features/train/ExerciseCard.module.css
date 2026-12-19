@@ -20,6 +20,17 @@
   font-size: 1.25rem;
 }
 
+/* While an exercise is dragged, every card is only its name. */
+.compact .head {
+  margin-bottom: 0;
+}
+
+.compact > :not(.head),
+.compact .tools,
+.compact .title small {
+  display: none;
+}
+
 .tools {
   display: flex;
   gap: 2px;

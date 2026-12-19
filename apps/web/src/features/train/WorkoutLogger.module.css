@@ -104,6 +104,49 @@
   max-width: 740px;
 }
 
+.sortItem {
+  position: relative;
+}
+
+/* The others slide out of the way of the dragged card; it follows the finger with no delay. */
+[data-dragging] > .sortItem {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+[data-dragging] > .lifted {
+  z-index: 2;
+  transition: none;
+}
+
+.lifted > article {
+  border-color: var(--smoke);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* A 44px target that sits in the card's padding, so the name doesn't move over. */
+.grip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 44px;
+  min-height: var(--touch);
+  margin: -10px -6px -10px -14px;
+  color: var(--smoke);
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip:hover,
+[data-dragging] .grip {
+  color: var(--chalk);
+}
+
+[data-dragging] .grip {
+  cursor: grabbing;
+}
+
 /* At the end of the page the Finish bar settles above where it sticks. The space under it keeps
    it clear of Back to top, which sits just above the sticking spot (ScrollTopButton.module.css).
    Padding, not margin, so it doesn't collapse into the footer's. */

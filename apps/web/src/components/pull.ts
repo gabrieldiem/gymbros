@@ -12,6 +12,7 @@ export function pullOffset(dy: number): number {
 /** A pull only starts at the very top of the page, outside sheets, maps and inert content. */
 export function canStartPull(target: EventTarget | null, scrollY: number): boolean {
   if (scrollY > 0 || !(target instanceof Element)) return false;
-  if (target.closest('[inert], [role="dialog"], .leaflet-container')) return false;
+  if (target.closest('[inert], [role="dialog"], .leaflet-container, [data-drag-handle]'))
+    return false;
   return Boolean(target.closest('#root'));
 }

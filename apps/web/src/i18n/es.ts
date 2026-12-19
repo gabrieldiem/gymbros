@@ -493,6 +493,11 @@ export const es = {
   err_steps_out_of_range: 'Los pasos solo pueden ir en hoy y los últimos días.',
   err_steps_too_many: 'Son más pasos de los que caben en un día. Revisa el número.',
   err_steps_edit_expired: 'Ya es tarde para quitar estos pasos.',
+  wn_reorder_title: 'Ordena tus ejercicios como quieras',
+  wn_reorder_body:
+    'Arrastra un ejercicio por su agarre para moverlo, al registrar o editar un entreno.',
+  wn_reorder_points:
+    'Las tarjetas se pliegan a su nombre mientras arrastras, así todo el entreno entra en pantalla\nTus sets van con el ejercicio\nCon teclado, las flechas arriba y abajo también lo mueven',
   wn_festive_title: 'La app se pone de fiesta',
   wn_festive_body:
     'Ya están las luces de Navidad. Todo el año, la app se viste un poco para cada fecha.',
@@ -803,6 +808,9 @@ export const es = {
   plates: 'Discos',
   remove: 'Quitar',
   remove_ex: 'Quitar {name}',
+  reorder_ex: 'Mover {name}',
+  reorder_hint: 'Arrastra para cambiar el orden, o usa las flechas arriba y abajo.',
+  moved_ex: '{name} pasó al lugar {n} de {total}.',
   beat: 'Cargado para superar la última vez',
   past_open: '¿Se te olvidó registrar uno? Registra un entreno pasado',
   past_title: '¿Qué día fue?',
