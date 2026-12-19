@@ -123,7 +123,7 @@
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
 }
 
-/* A 44px target that sits in the card's padding, so the name doesn't move over. */
+/* A 44px target that reaches into the card's padding, so the name only moves over a little. */
 .grip {
   display: inline-flex;
   flex: none;
