@@ -51,18 +51,23 @@ export function StretchCard({ exercise, set, onChange, onRemove, handle, compact
           </button>
         </span>
       </header>
-      <div className={cx(styles.stretch, set.done && styles.done)}>
-        <div className={styles.choices} role="group" aria-label={t('stretch_minutes')}>
-          {CHOICES.map((minutes) => (
-            <button
-              key={minutes}
-              type="button"
-              aria-pressed={set.done && set.minutes === minutes}
-              onClick={() => choose(minutes)}
-            >
-              {t('stretch_for', { n: minutes })}
-            </button>
-          ))}
+      {/* Folds away while an exercise is dragged. */}
+      <div className={styles.fold}>
+        <div className={styles.foldInner}>
+          <div className={cx(styles.stretch, set.done && styles.done)}>
+            <div className={styles.choices} role="group" aria-label={t('stretch_minutes')}>
+              {CHOICES.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  aria-pressed={set.done && set.minutes === minutes}
+                  onClick={() => choose(minutes)}
+                >
+                  {t('stretch_for', { n: minutes })}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </article>

@@ -8,6 +8,7 @@
 }
 
 .head {
+  transition: margin-bottom var(--dur) var(--ease-out);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -20,15 +21,51 @@
   font-size: 1.25rem;
 }
 
-/* While an exercise is dragged, every card is only its name. */
+/*
+ * While an exercise is dragged, every card folds to its name. Rows go from 1fr to 0fr so the
+ * height animates to and from whatever the content needs. The side padding keeps focus rings
+ * inside the clip.
+ */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur) var(--ease-out);
+}
+
+.foldInner {
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow: hidden;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.compact .fold {
+  grid-template-rows: 0fr;
+}
+
+.compact .foldInner {
+  opacity: 0;
+}
+
 .compact .head {
   margin-bottom: 0;
 }
 
-.compact > :not(.head),
+/* The name's second line and the tools fold with the rest. */
 .compact .tools,
 .compact .title small {
-  display: none;
+  max-height: 0;
+  opacity: 0;
+}
+
+.tools,
+.title small {
+  max-height: 60px;
+  overflow: hidden;
+  transition:
+    max-height var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
 }
 
 .tools {

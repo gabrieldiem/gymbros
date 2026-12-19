@@ -14,6 +14,9 @@ import { move, useReorder } from './useReorder';
 import type { DraftExercise } from './useWorkoutDraft';
 import styles from './WorkoutLogger.module.css';
 
+let lastKey = 0;
+const newKey = () => `exercise-${++lastKey}`;
+
 type Props = {
   exercises: DraftExercise[];
   onChange: (change: (exercises: DraftExercise[]) => DraftExercise[]) => void;
@@ -30,6 +33,13 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
   const [picking, setPicking] = useState(false);
   const [plates, setPlates] = useState<{ disks: number; bar: number } | null>(null);
   const [moved, setMoved] = useState('');
+  // A key per exercise that moves with it, so a card isn't rebuilt when the order changes and
+  // can unfold where it lands. Kept in step with every change made here; anything else that
+  // changes the count (a draft loading) gets fresh keys for the new ones.
+  const [keys, setKeys] = useState(() => exercises.map(newKey));
+  if (keys.length !== exercises.length) {
+    setKeys(exercises.map((_, i) => keys[i] ?? newKey()));
+  }
   const hint = useId();
   const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id);
   const nameOf = (entry: DraftExercise) =>
@@ -38,6 +48,7 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
   const moveExercise = (from: number, to: number) => {
     const entry = exercises[from];
     onChange((list) => move(list, from, to));
+    setKeys((current) => move(current, from, to));
     if (entry) {
       setMoved(t('moved_ex', { name: nameOf(entry), n: to + 1, total: exercises.length }));
     }
@@ -59,7 +70,10 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
 
   const setSets = (index: number, sets: SetData[]) =>
     onChange((list) => list.map((e, i) => (i === index ? { ...e, sets } : e)));
-  const removeExercise = (index: number) => onChange((list) => list.filter((_, i) => i !== index));
+  const removeExercise = (index: number) => {
+    onChange((list) => list.filter((_, i) => i !== index));
+    setKeys((current) => current.filter((_, i) => i !== index));
+  };
   const addExercise = (id: string, customName?: string) => {
     const exercise = exerciseById(id);
     const single = exercise?.type === 'c' || exercise?.type === 's';
@@ -71,6 +85,7 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
       done: false,
     };
     const sets = Array.from({ length: single ? 1 : 3 }, () => ({ ...empty }));
+    setKeys((current) => [...current, newKey()]);
     onChange((list) => [
       ...list,
       {
@@ -119,7 +134,7 @@ export function WorkoutExercises({ exercises, onChange, catalog, past, event }: 
           }
           return (
             <div
-              key={`${entry.exercise_id}-${i}`}
+              key={keys[i] ?? `${entry.exercise_id}-${i}`}
               data-sort-item=""
               className={cx(styles.sortItem, drag?.from === i && styles.lifted)}
               style={itemStyle(i)}
