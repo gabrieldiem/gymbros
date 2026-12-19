@@ -28,6 +28,8 @@ type Drag = { from: number; over: number; dy: number; step: number };
 type Session = {
   pointerId: number;
   clientY: number;
+  /** How far below the card's top the finger took hold of it. */
+  grab: number;
   /** Measured once the cards have folded: page coordinates. */
   tops: number[];
   heights: number[];
@@ -39,6 +41,49 @@ type Session = {
 const EDGE_TOP = 90;
 const EDGE_BOTTOM = 170;
 const MAX_SPEED = 14;
+
+/** The fold's duration, from `--dur`: 0 with reduced motion. */
+function foldMs(element: Element): number {
+  const value = getComputedStyle(element).getPropertyValue('--dur').trim();
+  const n = parseFloat(value);
+  if (Number.isNaN(n)) return 0;
+  return value.endsWith('ms') ? n : n * 1000;
+}
+
+/**
+ * While the cards fold or unfold, scroll so the item at `index` stays at `top()` on screen, every
+ * frame, until the fold has run its course and the list stops changing height. Then `done`.
+ * Returns a way to stop early. Height alone isn't enough: on a transition's first frames it
+ * hasn't changed yet.
+ */
+function pinWhileResizing(
+  list: HTMLElement,
+  index: number,
+  top: () => number,
+  done?: () => void,
+): () => void {
+  let frame = 0;
+  let lastHeight = -1;
+  let still = 0;
+  const until = performance.now() + foldMs(list);
+  const step = () => {
+    const item = list.querySelectorAll<HTMLElement>(':scope > [data-sort-item]')[index];
+    if (item) {
+      const off = item.getBoundingClientRect().top - top();
+      if (Math.abs(off) >= 0.5) window.scrollBy({ top: off, behavior: 'instant' });
+    }
+    const height = list.getBoundingClientRect().height;
+    still = height === lastHeight ? still + 1 : 0;
+    lastHeight = height;
+    if (still >= 2 && performance.now() >= until) {
+      done?.();
+      return;
+    }
+    frame = requestAnimationFrame(step);
+  };
+  step();
+  return () => cancelAnimationFrame(frame);
+}
 
 /**
  * Drag a handle to reorder a list, or press the up and down arrows on it. While dragging, the
@@ -52,6 +97,7 @@ export function useReorder(count: number, onMove: (from: number, to: number) => 
   // Where the moved item should end up on screen, and which handle gets focus back.
   const landing = useRef<{ index: number; top: number } | null>(null);
   const focusHandle = useRef<number | null>(null);
+  const stopLanding = useRef<(() => void) | null>(null);
 
   const items = () => [
     ...(list.current?.querySelectorAll<HTMLElement>(':scope > [data-sort-item]') ?? []),
@@ -74,32 +120,42 @@ export function useReorder(count: number, onMove: (from: number, to: number) => 
       session.current = null;
       latest.current = null;
       setDrag(null);
-      if (!d || !commit || d.over === d.from) return;
+      if (!d) return;
+      // Where the card was let go: it stays there while the others unfold around it.
       const row = items()[d.from]?.getBoundingClientRect();
-      landing.current = { index: d.over, top: row ? row.top : 0 };
+      const moved = commit && d.over !== d.from;
+      landing.current = { index: moved ? d.over : d.from, top: row ? row.top : 0 };
+      if (!moved) return;
       navigator.vibrate?.(10);
       onMove(d.from, d.over);
     },
     [onMove],
   );
 
-  // Once the cards have folded: keep the grabbed one under the finger, and measure every slot.
+  // While the cards fold, the grabbed one stays under the finger. Once they have, measure every
+  // slot: the drag only starts moving things from there.
   const dragging = drag !== null;
   useLayoutEffect(() => {
     const s = session.current;
     const d = latest.current;
-    if (!dragging || !s || !d) return;
-    const grabbed = items()[d.from]?.getBoundingClientRect();
-    if (grabbed) {
-      window.scrollBy({ top: grabbed.top + grabbed.height / 2 - s.clientY, behavior: 'instant' });
-    }
-    const rects = items().map((item) => item.getBoundingClientRect());
-    s.tops = rects.map((r) => r.top + window.scrollY);
-    s.heights = rects.map((r) => r.height);
-    const [first, second] = rects;
-    s.gap = first && second ? second.top - first.bottom : 0;
-    s.startY = s.clientY + window.scrollY;
+    const root = list.current;
+    if (!dragging || !s || !d || !root) return;
+    return pinWhileResizing(
+      root,
+      d.from,
+      () => s.clientY - s.grab,
+      () => {
+        const rects = items().map((item) => item.getBoundingClientRect());
+        s.tops = rects.map((r) => r.top + window.scrollY);
+        s.heights = rects.map((r) => r.height);
+        const [first, second] = rects;
+        s.gap = first && second ? second.top - first.bottom : 0;
+        s.startY = s.clientY + window.scrollY;
+      },
+    );
   }, [dragging]);
+
+  useEffect(() => () => stopLanding.current?.(), []);
 
   useEffect(() => {
     if (!dragging) return;
@@ -121,7 +177,8 @@ export function useReorder(count: number, onMove: (from: number, to: number) => 
     let frame = 0;
     const autoScroll = () => {
       const s = session.current;
-      if (s) {
+      // Not while the cards are still folding.
+      if (s?.tops.length) {
         const y = s.clientY;
         const bottom = window.innerHeight - EDGE_BOTTOM;
         const speed =
@@ -154,16 +211,15 @@ export function useReorder(count: number, onMove: (from: number, to: number) => 
     };
   }, [dragging, finish, update]);
 
-  // After a move: the moved item stays where it was dropped on screen, and keeps the focus.
+  // After a drop: the card stays where it was let go while the others unfold, and a moved one
+  // keeps the focus.
   useLayoutEffect(() => {
     const land = landing.current;
-    if (land && !dragging) {
+    const root = list.current;
+    if (land && !dragging && root) {
       landing.current = null;
-      const item = items()[land.index];
-      if (item) {
-        const top = item.getBoundingClientRect().top;
-        window.scrollBy({ top: top - land.top, behavior: 'instant' });
-      }
+      stopLanding.current?.();
+      stopLanding.current = pinWhileResizing(root, land.index, () => land.top);
     }
     const focus = focusHandle.current;
     if (focus !== null) {
@@ -177,9 +233,12 @@ export function useReorder(count: number, onMove: (from: number, to: number) => 
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       event.preventDefault();
+      stopLanding.current?.();
+      const card = event.currentTarget.closest('[data-sort-item]')?.getBoundingClientRect();
       session.current = {
         pointerId: event.pointerId,
         clientY: event.clientY,
+        grab: card ? event.clientY - card.top : 0,
         tops: [],
         heights: [],
         gap: 0,

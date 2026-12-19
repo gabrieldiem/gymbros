@@ -156,114 +156,119 @@ export function ExerciseCard(props: Props) {
           </button>
         </span>
       </header>
-      <div className={styles.meta}>
-        {/* Only while it holds numbers loaded to beat: not on a repeat, or sets you typed. */}
-        {!past && entry.previous_sets.length > 0 && entry.sets.some(isSuggestion) && (
-          <p className={styles.beat}>
-            <TrendingUp size={15} aria-hidden="true" /> {t('beat')}
-          </p>
-        )}
-        {exercise.barbell && !noWeight && (
-          <label className={styles.bar}>
-            {t('bar_label')}
-            <select
-              value={bar}
-              onChange={(e) => onChange(withBar(entry.sets, Number(e.target.value)))}
-            >
-              {barChoices(bar).map((kg) => (
-                <option key={kg} value={kg}>
-                  {t('bar_option', { n: n(kg) })}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-      <div className={cx(styles.row, styles.headRow)} aria-hidden="true">
-        <span>{t('col_set')}</span>
-        <span>{t('col_repeat')}</span>
-        <span>{t(exercise.barbell ? 'col_disks' : colA)}</span>
-        <span>{timed ? '' : t(colB)}</span>
-        <span />
-      </div>
-      {entry.sets.map((set, i) => {
-        const source = repeatSource(entry.sets, entry.previous_sets, i);
-        const sourceText = formatPrevious(exercise, source, n);
-        return (
-          <Fragment key={i}>
-            <div className={cx(styles.row, set.done && styles.done)}>
-              <span className={styles.n}>{i + 1}</span>
-              <button
-                type="button"
-                className={styles.prev}
-                disabled={!source}
-                aria-label={source ? t('repeat_set', { x: sourceText, n: i + 1 }) : undefined}
-                onClick={() => source && repeat(i, source)}
-              >
-                {source && <Repeat2 size={15} aria-hidden="true" />}
-                <span>{sourceText}</span>
-              </button>
-              {[fieldA, fieldB].map((field, f) =>
-                timed && f === 1 ? (
-                  <span key={field} />
-                ) : (
-                  <input
-                    key={field}
-                    className={styles.input}
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    step={field === 'load_kg' ? 2.5 : field === 'km' ? 0.1 : 1}
-                    disabled={field === 'load_kg' && set.load_kg === 0}
-                    value={
-                      isSuggestion(set) || (field === 'load_kg' && set.load_kg === 0)
-                        ? ''
-                        : (number(set, field) ?? '')
-                    }
-                    placeholder={
-                      field === 'load_kg' && set.load_kg === 0
-                        ? 'BW'
-                        : isSuggestion(set)
-                          ? String(number(set, field) ?? '')
-                          : undefined
-                    }
-                    onChange={(e) => setValue(i, field, e.target.value)}
-                    aria-label={t('set_field', {
-                      name,
-                      n: i + 1,
-                      field: t(f ? colB : exercise.barbell ? 'col_disks' : colA),
-                    })}
-                  />
-                ),
-              )}
-              {entry.sets.length > 1 ? (
-                <button
-                  type="button"
-                  className={styles.removeSet}
-                  aria-label={t('remove_set', { n: i + 1 })}
-                  onClick={() => removeSet(i)}
-                >
-                  <Trash2 size={18} aria-hidden="true" />
-                </button>
-              ) : (
-                <span />
-              )}
-            </div>
-            {exercise.barbell && i === nextSet && Boolean(set.load_kg) && (
-              <p className={styles.barDetail}>
-                {t('bar_detail', {
-                  kg: n(set.load_kg ?? 0),
-                  side: n((number(set, 'load_kg') ?? 0) / 2),
-                })}
+      {/* Folds away while an exercise is dragged. */}
+      <div className={styles.fold}>
+        <div className={styles.foldInner}>
+          <div className={styles.meta}>
+            {/* Only while it holds numbers loaded to beat: not on a repeat, or sets you typed. */}
+            {!past && entry.previous_sets.length > 0 && entry.sets.some(isSuggestion) && (
+              <p className={styles.beat}>
+                <TrendingUp size={15} aria-hidden="true" /> {t('beat')}
               </p>
             )}
-          </Fragment>
-        );
-      })}
-      <button type="button" className={styles.addSet} onClick={addSet}>
-        <Plus size={16} aria-hidden="true" />
-        {t('add_set')}
-      </button>
+            {exercise.barbell && !noWeight && (
+              <label className={styles.bar}>
+                {t('bar_label')}
+                <select
+                  value={bar}
+                  onChange={(e) => onChange(withBar(entry.sets, Number(e.target.value)))}
+                >
+                  {barChoices(bar).map((kg) => (
+                    <option key={kg} value={kg}>
+                      {t('bar_option', { n: n(kg) })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <div className={cx(styles.row, styles.headRow)} aria-hidden="true">
+            <span>{t('col_set')}</span>
+            <span>{t('col_repeat')}</span>
+            <span>{t(exercise.barbell ? 'col_disks' : colA)}</span>
+            <span>{timed ? '' : t(colB)}</span>
+            <span />
+          </div>
+          {entry.sets.map((set, i) => {
+            const source = repeatSource(entry.sets, entry.previous_sets, i);
+            const sourceText = formatPrevious(exercise, source, n);
+            return (
+              <Fragment key={i}>
+                <div className={cx(styles.row, set.done && styles.done)}>
+                  <span className={styles.n}>{i + 1}</span>
+                  <button
+                    type="button"
+                    className={styles.prev}
+                    disabled={!source}
+                    aria-label={source ? t('repeat_set', { x: sourceText, n: i + 1 }) : undefined}
+                    onClick={() => source && repeat(i, source)}
+                  >
+                    {source && <Repeat2 size={15} aria-hidden="true" />}
+                    <span>{sourceText}</span>
+                  </button>
+                  {[fieldA, fieldB].map((field, f) =>
+                    timed && f === 1 ? (
+                      <span key={field} />
+                    ) : (
+                      <input
+                        key={field}
+                        className={styles.input}
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step={field === 'load_kg' ? 2.5 : field === 'km' ? 0.1 : 1}
+                        disabled={field === 'load_kg' && set.load_kg === 0}
+                        value={
+                          isSuggestion(set) || (field === 'load_kg' && set.load_kg === 0)
+                            ? ''
+                            : (number(set, field) ?? '')
+                        }
+                        placeholder={
+                          field === 'load_kg' && set.load_kg === 0
+                            ? 'BW'
+                            : isSuggestion(set)
+                              ? String(number(set, field) ?? '')
+                              : undefined
+                        }
+                        onChange={(e) => setValue(i, field, e.target.value)}
+                        aria-label={t('set_field', {
+                          name,
+                          n: i + 1,
+                          field: t(f ? colB : exercise.barbell ? 'col_disks' : colA),
+                        })}
+                      />
+                    ),
+                  )}
+                  {entry.sets.length > 1 ? (
+                    <button
+                      type="button"
+                      className={styles.removeSet}
+                      aria-label={t('remove_set', { n: i + 1 })}
+                      onClick={() => removeSet(i)}
+                    >
+                      <Trash2 size={18} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                </div>
+                {exercise.barbell && i === nextSet && Boolean(set.load_kg) && (
+                  <p className={styles.barDetail}>
+                    {t('bar_detail', {
+                      kg: n(set.load_kg ?? 0),
+                      side: n((number(set, 'load_kg') ?? 0) / 2),
+                    })}
+                  </p>
+                )}
+              </Fragment>
+            );
+          })}
+          <button type="button" className={styles.addSet} onClick={addSet}>
+            <Plus size={16} aria-hidden="true" />
+            {t('add_set')}
+          </button>
+        </div>
+      </div>
     </article>
   );
 }
