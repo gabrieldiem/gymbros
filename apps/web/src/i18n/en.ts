@@ -482,6 +482,10 @@ export const en = {
   err_steps_out_of_range: 'Steps can only go on today and the last few days.',
   err_steps_too_many: 'That’s more steps than a day can hold. Check the number.',
   err_steps_edit_expired: 'It’s too late to remove these steps.',
+  wn_reorder_title: 'Put your exercises in any order',
+  wn_reorder_body: 'Drag an exercise by its handle to move it, while logging or editing a workout.',
+  wn_reorder_points:
+    'The cards fold to their names while you drag, so the whole workout fits on screen\nYour sets go with the exercise\nOn a keyboard, the up and down arrows move it too',
   wn_festive_title: 'The app dresses up for the holidays',
   wn_festive_body:
     'Christmas lights are up. All year, the app wears something small for each festivity.',
@@ -789,6 +793,9 @@ export const en = {
   plates: 'Plates',
   remove: 'Remove',
   remove_ex: 'Remove {name}',
+  reorder_ex: 'Move {name}',
+  reorder_hint: 'Drag to change the order, or press the up and down arrow keys.',
+  moved_ex: '{name} moved to {n} of {total}.',
   beat: 'Loaded to beat last time',
   past_open: 'Forgot to log one? Log a past workout',
   past_title: 'Which day was it?',

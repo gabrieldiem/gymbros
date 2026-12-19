@@ -8,6 +8,11 @@ export const WHATS_NEW_COPY: Record<
   string,
   { title: MessageKey; body: MessageKey; points: MessageKey }
 > = {
+  'reorder-exercises': {
+    title: 'wn_reorder_title',
+    body: 'wn_reorder_body',
+    points: 'wn_reorder_points',
+  },
   festive: {
     title: 'wn_festive_title',
     body: 'wn_festive_body',

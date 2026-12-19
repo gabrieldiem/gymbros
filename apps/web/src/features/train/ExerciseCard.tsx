@@ -1,5 +1,5 @@
 import { Disc3, PersonStanding, Plus, Repeat2, Trash2, TrendingUp, X } from 'lucide-react';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { useMyStats } from '../../api/compete';
 import type { Exercise, SetData } from '../../api/train';
@@ -27,6 +27,10 @@ type Props = {
   entry: DraftExercise;
   onChange: (sets: SetData[]) => void;
   onRemove: () => void;
+  /** The grip to drag it by, when there's more than one exercise. */
+  handle?: ReactNode;
+  /** Folded to its name while an exercise is being dragged. */
+  compact?: boolean;
   /** This week's event pays extra for this exercise. */
   bonus?: boolean;
   /** Logging a past day: there's nothing to beat, it already happened. */
@@ -64,6 +68,7 @@ const barChoices = (current: number) =>
 
 export function ExerciseCard(props: Props) {
   const { exercise, entry, onChange, onRemove, onPlates, past = false, bonus = false } = props;
+  const { handle, compact = false } = props;
   const { t, n } = useI18n();
   const record = useMyStats().data?.prs.find((pr) => pr.exercise_id === exercise.id);
   const [colA, colB] = COLUMNS[exercise.type];
@@ -101,8 +106,9 @@ export function ExerciseCard(props: Props) {
   const nextSet = entry.sets.findIndex((s) => !s.done && Boolean(s.load_kg));
 
   return (
-    <article className={styles.card} aria-label={name}>
+    <article className={cx(styles.card, compact && styles.compact)} aria-label={name}>
       <header className={styles.head}>
+        {handle}
         <span className={styles.title}>
           <h3>
             {name}

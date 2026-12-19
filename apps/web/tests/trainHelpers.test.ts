@@ -15,6 +15,7 @@ import {
 } from '../src/features/train/barbell';
 import { formatElapsed, formatPrevious, lineItemText } from '../src/features/train/format';
 import { countPlates, platesPerSide } from '../src/features/train/plates';
+import { dropIndex, move } from '../src/features/train/useReorder';
 import { formatNumber, translate } from '../src/i18n/translate';
 
 const EXERCISES: Exercise[] = [
@@ -274,5 +275,25 @@ describe('logging a set without ticking it', () => {
     const logged = repeated(lift, set(), set({ load_kg: 60, bar_kg: 20, reps: 5 }), 20);
     expect(logged).toMatchObject({ load_kg: 60, reps: 5, done: true, started: true });
     expect(forServer([logged])[0]).not.toHaveProperty('started');
+  });
+});
+
+describe('dragging an exercise', () => {
+  // Three folded cards, 60px apart, with their middles at 30, 90 and 150.
+  const centers = [30, 90, 150];
+
+  it('lands after every card whose middle it has passed', () => {
+    expect(dropIndex(centers, 0, 30)).toBe(0);
+    expect(dropIndex(centers, 0, 89)).toBe(0);
+    expect(dropIndex(centers, 0, 91)).toBe(1);
+    expect(dropIndex(centers, 0, 400)).toBe(2);
+    expect(dropIndex(centers, 2, 89)).toBe(1);
+    expect(dropIndex(centers, 2, -50)).toBe(0);
+  });
+
+  it('takes the exercise out and puts it back where it lands', () => {
+    expect(move(['a', 'b', 'c'], 0, 2)).toEqual(['b', 'c', 'a']);
+    expect(move(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+    expect(move(['a', 'b', 'c'], 1, 1)).toEqual(['a', 'b', 'c']);
   });
 });

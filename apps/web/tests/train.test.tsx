@@ -147,6 +147,38 @@ describe('Train: entering sets', () => {
   });
 });
 
+describe('Train: the order of exercises', () => {
+  it('moves an exercise with its sets, keeps your place on it, and saves the new order', async () => {
+    const two = makeWorkout({
+      exercises: [
+        { exercise_id: 'bench', sets: [set(60, 8, true)], previous_sets: [] },
+        { exercise_id: 'squat', sets: [set(100, 5, true), set(100, 5)], previous_sets: [] },
+      ],
+    });
+    const fetchMock = trainApi({
+      'GET /api/workouts/active': [200, two],
+      'PUT /api/workouts/w1': () => [200, two],
+    });
+    renderApp('/train');
+    const user = userEvent.setup();
+    (await screen.findByRole('button', { name: 'Move Back squat' })).focus();
+    await user.keyboard('{ArrowUp}');
+
+    const names = screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'));
+    expect(names).toEqual(['Back squat', 'Bench press']);
+    expect(screen.getByRole('button', { name: 'Move Back squat' })).toHaveFocus();
+    expect(screen.getByText('Back squat moved to 1 of 2.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(bodyOf(fetchMock, 'PUT', '/api/workouts/w1')).toMatchObject({
+        exercises: [
+          { exercise_id: 'squat', sets: [{ load_kg: 100 }, { load_kg: 100 }] },
+          { exercise_id: 'bench', sets: [{ load_kg: 60 }] },
+        ],
+      }),
+    );
+  });
+});
+
 describe('Train: a photo of the workout', () => {
   it('offers to add one, and shows it with a way to remove it once there', async () => {
     trainApi({

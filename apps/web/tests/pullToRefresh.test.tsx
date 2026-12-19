@@ -12,17 +12,18 @@ describe('pull to refresh rules', () => {
     expect(pullOffset(1000)).toBeGreaterThanOrEqual(PULL_TRIGGER);
   });
 
-  it('starts only at the top of the page and outside sheets and maps', () => {
+  it('starts only at the top of the page, outside sheets and maps, and not on a drag handle', () => {
     const root = document.createElement('div');
     root.id = 'root';
     root.innerHTML =
-      '<p id="page">x</p><div role="dialog"><p id="sheet">x</p></div><div class="leaflet-container"><p id="map">x</p></div>';
+      '<p id="page">x</p><div role="dialog"><p id="sheet">x</p></div><div class="leaflet-container"><p id="map">x</p></div><button data-drag-handle><span id="grip">x</span></button>';
     document.body.append(root);
     const at = (id: string) => document.getElementById(id);
     expect(canStartPull(at('page'), 0)).toBe(true);
     expect(canStartPull(at('page'), 120)).toBe(false);
     expect(canStartPull(at('sheet'), 0)).toBe(false);
     expect(canStartPull(at('map'), 0)).toBe(false);
+    expect(canStartPull(at('grip'), 0)).toBe(false);
     root.remove();
   });
 });
